@@ -3,6 +3,7 @@ package frontierstories.client.presentation.systems.background.render;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.assets.loaders.resolvers.ClasspathFileHandleResolver;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Matrix4;
@@ -50,9 +51,10 @@ public final class SpaceBackdrop implements Disposable {
     }
 
     public void draw(Viewport viewport, double animationTime) {
-        float width = viewport.getWorldWidth();
-        float height = viewport.getWorldHeight();
-        var position = viewport.getCamera().position;
+        var camera = (OrthographicCamera) viewport.getCamera();
+        float width = viewport.getWorldWidth() * camera.zoom;
+        float height = viewport.getWorldHeight() * camera.zoom;
+        var position = camera.position;
         float time = (float) (Math.floor(animationTime * updatesPerSecond) / updatesPerSecond);
         batch.setProjectionMatrix(backdropProjection.setToOrtho2D(0, height, width, -height));
         batch.begin();

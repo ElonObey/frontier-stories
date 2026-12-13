@@ -5,11 +5,19 @@ import frontierstories.common.config.Settings;
 public final class CameraSettings extends Settings {
     private final float panSpeed;
     private final float boostMultiplier;
+    private final float minZoom;
+    private final float maxZoom;
+    private final float initialZoom;
+    private final float zoomFactor;
 
     public CameraSettings() {
         super("/config/camera.properties");
         panSpeed = readFloat("panSpeed", 0f, Float.MAX_VALUE);
         boostMultiplier = readFloat("boostMultiplier", 1f, Float.MAX_VALUE);
+        minZoom = readFloat("minZoom", Float.MIN_NORMAL, Float.MAX_VALUE);
+        maxZoom = readFloat("maxZoom", minZoom, Float.MAX_VALUE);
+        initialZoom = readFloat("initialZoom", minZoom, maxZoom);
+        zoomFactor = readFloat("zoomFactor", Math.nextUp(1f), Float.MAX_VALUE);
     }
 
     public float panSpeed() {
@@ -18,5 +26,13 @@ public final class CameraSettings extends Settings {
 
     public float boostMultiplier() {
         return boostMultiplier;
+    }
+
+    public float initialZoom() {
+        return initialZoom;
+    }
+
+    public float adjustZoom(float zoom, float steps) {
+        return (float) Math.clamp(zoom * Math.pow(zoomFactor, steps), minZoom, maxZoom);
     }
 }
