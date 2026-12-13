@@ -1,0 +1,31 @@
+package frontierstories.client.input;
+
+import com.badlogic.gdx.Input;
+
+final class InputBindingParser {
+    InputBinding parse(String property, String token) {
+        String name = token.trim();
+        if (name.startsWith("Scroll:")) {
+            if (name.equals("Scroll:Up")) return InputBinding.SCROLL_UP;
+            if (name.equals("Scroll:Down")) return InputBinding.SCROLL_DOWN;
+        } else if (name.startsWith("Mouse:")) {
+            int button = switch (name.substring("Mouse:".length())) {
+                case "Left" -> Input.Buttons.LEFT;
+                case "Right" -> Input.Buttons.RIGHT;
+                case "Middle" -> Input.Buttons.MIDDLE;
+                case "Back" -> Input.Buttons.BACK;
+                case "Forward" -> Input.Buttons.FORWARD;
+                default -> -1;
+            };
+            if (button >= 0) {
+                return new InputBinding(InputBinding.Type.BUTTON, button);
+            }
+        } else {
+            int code = Input.Keys.valueOf(name);
+            if (code >= 0 && code != Input.Keys.UNKNOWN) {
+                return new InputBinding(InputBinding.Type.KEY, code);
+            }
+        }
+        throw new IllegalArgumentException("Invalid binding for " + property + ": " + token);
+    }
+}
