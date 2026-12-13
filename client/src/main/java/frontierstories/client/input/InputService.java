@@ -17,6 +17,8 @@ public final class InputService extends InputAdapter {
         boolean pressed;
         boolean released;
         float value;
+        int dragX;
+        int dragY;
 
         void release(InputBinding binding) {
             if (held.remove(binding) && held.isEmpty()) {
@@ -28,6 +30,8 @@ public final class InputService extends InputAdapter {
             pressed = false;
             released = false;
             value = 0f;
+            dragX = 0;
+            dragY = 0;
         }
     }
 
@@ -35,6 +39,8 @@ public final class InputService extends InputAdapter {
     private final InputBindingParser parser = new InputBindingParser();
     private final Map<InputAction, State> states = new HashMap<>();
     private final Collection<State> actions = states.values();
+    private int pointerX;
+    private int pointerY;
 
     public InputService(ControlSettings settings) {
         InputActions.registerDefaults(this, settings);
@@ -77,6 +83,14 @@ public final class InputService extends InputAdapter {
         return state(action).value;
     }
 
+    public int dragX(InputAction action) {
+        return state(action).dragX;
+    }
+
+    public int dragY(InputAction action) {
+        return state(action).dragY;
+    }
+
     @Override
     public boolean keyDown(int keycode) {
         return change(new InputBinding(InputBinding.Type.KEY, keycode), true);
@@ -89,11 +103,31 @@ public final class InputService extends InputAdapter {
 
     @Override
     public boolean touchDown(int x, int y, int pointer, int button) {
+        pointerX = x;
+        pointerY = y;
         return change(new InputBinding(InputBinding.Type.BUTTON, button), true);
     }
 
     @Override
+    public boolean touchDragged(int x, int y, int pointer) {
+        boolean handled = false;
+        for (var state : actions) {
+            for (var binding : state.held) {
+                if (binding.type() != InputBinding.Type.BUTTON) continue;
+                state.dragX += x - pointerX;
+                state.dragY += y - pointerY;
+                handled = true;
+                break;
+            }
+        }
+        pointerX = x;
+        pointerY = y;
+        return handled;
+    }
+
+    @Override
     public boolean touchUp(int x, int y, int pointer, int button) {
+        touchDragged(x, y, pointer);
         return change(new InputBinding(InputBinding.Type.BUTTON, button), false);
     }
 

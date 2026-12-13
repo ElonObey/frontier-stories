@@ -34,7 +34,9 @@ public final class CameraControlSystem extends PresentationSystem {
         if (input.isPressed(CAMERA_LEFT)) direction.x--;
         if (input.isPressed(CAMERA_RIGHT)) direction.x++;
         float scale = 1f / zoom;
-        if (direction.isZero() && camera.zoom == scale) {
+        int dragX = input.dragX(CAMERA_DRAG);
+        int dragY = input.dragY(CAMERA_DRAG);
+        if (direction.isZero() && dragX == 0 && dragY == 0 && camera.zoom == scale) {
             return;
         }
 
@@ -44,6 +46,11 @@ public final class CameraControlSystem extends PresentationSystem {
             speed *= settings.boostMultiplier();
         }
         direction.nor().scl(speed * delta * scale);
+        var viewport = context().viewport();
+        if (viewport.getScreenWidth() > 0 && viewport.getScreenHeight() > 0) {
+            direction.x -= dragX * viewport.getWorldWidth() * scale / viewport.getScreenWidth();
+            direction.y -= dragY * viewport.getWorldHeight() * scale / viewport.getScreenHeight();
+        }
         camera.translate(direction.x, direction.y, 0f);
         camera.update();
     }
