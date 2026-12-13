@@ -1,10 +1,6 @@
 package frontierstories.client.screen;
 
 import frontierstories.client.audio.AudioService;
-import frontierstories.client.presentation.PresentationContext;
-import frontierstories.client.presentation.PresentationPipeline;
-import frontierstories.client.presentation.systems.background.SpaceBackdropSystem;
-import frontierstories.client.presentation.systems.camera.CameraControlSystem;
 import frontierstories.common.simulation.SimulationContext;
 import frontierstories.common.simulation.SimulationPipeline;
 
@@ -18,12 +14,6 @@ public class SingleplayerScreen extends GameScreen {
     }
 
     protected void registerSimulationSystems(SimulationPipeline simulation, SimulationContext context) {
-    }
-
-    @Override
-    protected void registerPresentationSystems(PresentationPipeline presentation, PresentationContext context) {
-        presentation.addSystem(new CameraControlSystem(context));
-        presentation.addSystem(new SpaceBackdropSystem(context));
     }
 
     @Override
