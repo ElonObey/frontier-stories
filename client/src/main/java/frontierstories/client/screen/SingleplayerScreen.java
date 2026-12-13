@@ -1,16 +1,24 @@
 package frontierstories.client.screen;
 
 import frontierstories.client.audio.AudioService;
+import frontierstories.client.input.InputAction;
+import frontierstories.client.input.InputActions;
+import frontierstories.client.input.InputService;
+import frontierstories.common.simulation.GameClock;
 import frontierstories.common.simulation.SimulationContext;
 import frontierstories.common.simulation.SimulationPipeline;
 
+import java.util.List;
+
 public class SingleplayerScreen extends GameScreen {
     private final SimulationContext simulationContext;
+    private final List<InputAction> speedActions = clock().speeds().stream().map(InputActions::timeSpeed).toList();
     private SimulationPipeline simulation;
 
     public SingleplayerScreen(AudioService audioService) {
-        super(audioService);
-        simulationContext = new SimulationContext(entityRegistry(), events());
+        super(audioService, new GameClock());
+        simulationContext = new SimulationContext(entityRegistry(), events(), clock());
+        speedActions.forEach(this::registerOptionalAction);
     }
 
     protected void registerSimulationSystems(SimulationPipeline simulation, SimulationContext context) {
@@ -37,9 +45,13 @@ public class SingleplayerScreen extends GameScreen {
     }
 
     @Override
-    public void render(float delta) {
-        simulation.update(delta);
-        super.render(delta);
+    protected void updateGame(InputService input, float delta) {
+        if (input.isJustPressed(InputActions.TIME_PAUSE)) clock().togglePause();
+        for (int i = 0; i < speedActions.size(); i++) {
+            if (input.isJustPressed(speedActions.get(i))) clock().setSpeed(clock().speeds().get(i));
+        }
+        float simulationDelta = clock().advance(delta);
+        if (simulationDelta > 0f) simulation.update(simulationDelta);
     }
 
     @Override

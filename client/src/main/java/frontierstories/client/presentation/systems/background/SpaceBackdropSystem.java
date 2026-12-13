@@ -4,20 +4,21 @@ import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationSystem;
 import frontierstories.client.presentation.systems.background.render.SpaceBackdrop;
 import frontierstories.common.ecs.Entity;
+import frontierstories.common.simulation.GameClock;
 
 public final class SpaceBackdropSystem extends PresentationSystem {
     private final SpaceBackdrop backdrop;
-    private double elapsedSeconds;
+    private final GameClock clock;
 
-    public SpaceBackdropSystem(PresentationContext context) {
+    public SpaceBackdropSystem(PresentationContext context, GameClock clock) {
         super(context);
+        this.clock = clock;
         backdrop = SpaceBackdrop.load();
     }
 
     @Override
     public void update(Iterable<Entity> entities, float delta) {
-        elapsedSeconds += delta;
-        backdrop.draw(context().viewport(), elapsedSeconds);
+        backdrop.draw(context().viewport(), clock.elapsedSeconds());
     }
 
     @Override

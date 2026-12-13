@@ -20,10 +20,22 @@ public abstract class Settings {
         }
     }
 
+    protected final boolean hasProperty(String key) {
+        return properties.containsKey(key);
+    }
+
     protected final String readString(String key) {
         String value = properties.getProperty(key, "").trim();
         if (value.isEmpty()) {
             throw new IllegalArgumentException("Missing value for " + key + " in " + path);
+        }
+        return value;
+    }
+
+    protected final int readInt(String key, int minimum, int maximum) {
+        int value = Integer.parseInt(readString(key));
+        if (value < minimum || value > maximum) {
+            throw new IllegalArgumentException(key + " in " + path + " must be between " + minimum + " and " + maximum);
         }
         return value;
     }

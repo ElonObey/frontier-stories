@@ -3,27 +3,47 @@ package frontierstories.client.screen;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import frontierstories.client.audio.AudioService;
 import frontierstories.client.config.ControlSettings;
+import frontierstories.client.input.InputAction;
 import frontierstories.client.input.InputService;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationPipeline;
 import frontierstories.client.presentation.systems.background.SpaceBackdropSystem;
 import frontierstories.client.presentation.systems.camera.CameraControlSystem;
+import frontierstories.client.presentation.systems.time.GameTimeSystem;
 import frontierstories.common.ecs.EntityRegistry;
 import frontierstories.common.event.EventBus;
+import frontierstories.common.simulation.GameClock;
 
 public abstract class GameScreen extends Screen {
     private final EventBus events = new EventBus();
+    private final GameClock clock;
     private final EntityRegistry entityRegistry = new EntityRegistry();
-    private final InputService input = new InputService(new ControlSettings());
+    private final ControlSettings controls = new ControlSettings();
+    private final InputService input = new InputService(controls);
     private final InputMultiplexer processors = new InputMultiplexer();
     private InputProcessor previousInput;
-    private final PresentationContext presentationContext;
+    private final AudioService audioService;
+    private Stage stage;
     private PresentationPipeline presentation;
 
-    protected GameScreen(AudioService audioService) {
-        presentationContext = new PresentationContext(entityRegistry, events, viewport(), audioService, input);
+    protected GameScreen(AudioService audioService, GameClock clock) {
+        this.clock = clock;
+        this.audioService = audioService;
+    }
+
+    protected void registerOptionalAction(InputAction action) {
+        input.register(action, controls.optionalBindings(action.id().path()));
+    }
+
+    protected GameClock clock() {
+        return clock;
+    }
+
+    protected void updateGame(InputService input, float delta) {
     }
 
     protected EntityRegistry entityRegistry() {
@@ -34,26 +54,32 @@ public abstract class GameScreen extends Screen {
         return events;
     }
 
-    protected void registerPresentationSystems(PresentationPipeline presentation, PresentationContext context) {
+    private void registerPresentationSystems(PresentationPipeline presentation, PresentationContext context) {
         presentation.addSystem(new CameraControlSystem(context));
-        presentation.addSystem(new SpaceBackdropSystem(context));
+        presentation.addSystem(new SpaceBackdropSystem(context, clock));
+        presentation.addSystem(new GameTimeSystem(context, clock));
     }
 
     @Override
     public void show() {
+        if (stage == null) {
+            stage = new Stage(new ScreenViewport());
+        }
         if (Gdx.input.getInputProcessor() != processors) {
             previousInput = Gdx.input.getInputProcessor();
             processors.clear();
             if (previousInput != null) {
                 processors.addProcessor(previousInput);
             }
+            processors.addProcessor(stage);
             processors.addProcessor(input);
             Gdx.input.setInputProcessor(processors);
         }
         if (presentation == null) {
-            presentation = new PresentationPipeline(presentationContext);
             try {
-                registerPresentationSystems(presentation, presentationContext);
+                var context = new PresentationContext(entityRegistry, events, viewport(), audioService, input, stage);
+                presentation = new PresentationPipeline(context);
+                registerPresentationSystems(presentation, context);
             } catch (RuntimeException exception) {
                 try {
                     dispose();
@@ -68,12 +94,24 @@ public abstract class GameScreen extends Screen {
     }
 
     @Override
+    public void resize(int width, int height) {
+        super.resize(width, height);
+        if (stage != null && width > 0 && height > 0) {
+            stage.getViewport().update(width, height, true);
+        }
+    }
+
+    @Override
     public void render(float delta) {
-        events.dispatch();
-        super.render(delta);
         input.beginFrame(Gdx.input);
         try {
+            updateGame(input, delta);
+            events.dispatch();
+            super.render(delta);
             presentation.update(delta);
+            stage.getViewport().apply();
+            stage.act(delta);
+            stage.draw();
         } finally {
             input.endFrame();
         }
@@ -107,6 +145,10 @@ public abstract class GameScreen extends Screen {
             }
         } finally {
             presentation = null;
+            if (stage != null) {
+                stage.dispose();
+                stage = null;
+            }
             entityRegistry.clear();
             events.clear();
             super.dispose();
