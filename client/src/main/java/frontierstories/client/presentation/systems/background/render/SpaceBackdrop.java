@@ -1,12 +1,10 @@
 package frontierstories.client.presentation.systems.background.render;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.assets.loaders.resolvers.ClasspathFileHandleResolver;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.viewport.Viewport;
@@ -22,9 +20,6 @@ public final class SpaceBackdrop implements Disposable {
 
     private final SpriteBatch batch = new SpriteBatch();
     private final Matrix4 backdropProjection = new Matrix4();
-    private final ShaderProgram dustShader = new ShaderProgram(
-        Gdx.files.classpath("shaders/backgrounds/dust.vert"),
-        Gdx.files.classpath("shaders/backgrounds/dust.frag"));
     private final BackgroundSprites sprites;
     private final BackgroundStars stars;
     private final BackgroundDrift drift;
@@ -46,12 +41,6 @@ public final class SpaceBackdrop implements Disposable {
 
     private SpaceBackdrop(AssetManager assets, BackdropData data) {
         this.assets = assets;
-        if (!dustShader.isCompiled()) {
-            String log = dustShader.getLog();
-            disposeGraphics();
-            throw new IllegalStateException(log);
-        }
-
         var settings = data.settings();
         updatesPerSecond = settings.updatesPerSecond();
         layers = data.layers();
@@ -80,8 +69,6 @@ public final class SpaceBackdrop implements Disposable {
         }
         drift.draw(visibleWidth, visibleHeight, cameraX, cameraY, time);
         batch.end();
-        batch.setProjectionMatrix(projection);
-        drawDustOverlay(width, height, (float) animationTime);
     }
 
     private void drawLayer(Layer layer, float width, float height, float cameraX, float cameraY, float time) {
@@ -101,25 +88,10 @@ public final class SpaceBackdrop implements Disposable {
         stars.draw(layer, originX, originY, width, height, time);
     }
 
-    private void drawDustOverlay(float width, float height, float time) {
-        batch.setShader(dustShader);
-        batch.begin();
-        dustShader.setUniformf("u_time", time);
-        dustShader.setUniformf("u_resolution", Gdx.graphics.getBackBufferWidth(), Gdx.graphics.getBackBufferHeight());
-        sprites.drawOverlay(width, height);
-        batch.end();
-        batch.setShader(null);
-    }
-
     @Override
     public void dispose() {
         sprites.dispose();
-        disposeGraphics();
-        assets.dispose();
-    }
-
-    private void disposeGraphics() {
         batch.dispose();
-        dustShader.dispose();
+        assets.dispose();
     }
 }

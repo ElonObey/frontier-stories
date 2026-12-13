@@ -22,11 +22,6 @@ final class BackgroundSprites implements Disposable {
         pixel.dispose();
     }
 
-    void drawOverlay(float width, float height) {
-        batch.setColor(Color.WHITE);
-        batch.draw(white, 0, 0, width, height, 0, 0, 1, 1);
-    }
-
     void rect(float x, float y, float width, float height, int rgb, float alpha) {
         batch.setColor((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, alpha);
         batch.draw(white, floor(x), floor(y), width, height);
