@@ -20,6 +20,14 @@ public abstract class Settings {
         }
     }
 
+    protected final String readString(String key) {
+        String value = properties.getProperty(key, "").trim();
+        if (value.isEmpty()) {
+            throw new IllegalArgumentException("Missing value for " + key + " in " + path);
+        }
+        return value;
+    }
+
     protected final boolean readBoolean(String key) {
         return Boolean.parseBoolean(properties.getProperty(key));
     }

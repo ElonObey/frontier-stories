@@ -14,6 +14,8 @@ public abstract class Screen extends ScreenAdapter {
         var settings = new DisplaySettings();
         var camera = new OrthographicCamera();
         camera.setToOrtho(true, settings.viewportWidth(), settings.viewportHeight());
+        camera.position.setZero();
+        camera.update();
         viewport = new ExtendViewport(settings.viewportWidth(), settings.viewportHeight(), camera);
     }
 
@@ -24,7 +26,7 @@ public abstract class Screen extends ScreenAdapter {
     @Override
     public void resize(int width, int height) {
         if (width > 0 && height > 0) {
-            viewport.update(width, height, true);
+            viewport.update(width, height, false);
         }
     }
 

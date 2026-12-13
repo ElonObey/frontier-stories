@@ -15,9 +15,6 @@ import java.util.List;
 import static frontierstories.client.presentation.systems.background.render.BackgroundSprites.wrap;
 
 public final class SpaceBackdrop implements Disposable {
-    private static final float CAMERA_ORIGIN = 0f;
-    private static final float DEFAULT_ZOOM = 1f;
-
     private final SpriteBatch batch = new SpriteBatch();
     private final Matrix4 backdropProjection = new Matrix4();
     private final BackgroundSprites sprites;
@@ -53,21 +50,16 @@ public final class SpaceBackdrop implements Disposable {
     }
 
     public void draw(Viewport viewport, double animationTime) {
-        draw(viewport.getCamera().combined, viewport.getWorldWidth(), viewport.getWorldHeight(),
-            CAMERA_ORIGIN, CAMERA_ORIGIN, DEFAULT_ZOOM, animationTime);
-    }
-
-    private void draw(Matrix4 projection, float width, float height, float cameraX, float cameraY,
-                      float zoom, double animationTime) {
+        float width = viewport.getWorldWidth();
+        float height = viewport.getWorldHeight();
+        var position = viewport.getCamera().position;
         float time = (float) (Math.floor(animationTime * updatesPerSecond) / updatesPerSecond);
-        float visibleWidth = width / zoom;
-        float visibleHeight = height / zoom;
-        batch.setProjectionMatrix(backdropProjection.set(projection).scale(zoom, zoom, 1f));
+        batch.setProjectionMatrix(backdropProjection.setToOrtho2D(0, height, width, -height));
         batch.begin();
         for (var layer : layers) {
-            drawLayer(layer, visibleWidth, visibleHeight, cameraX, cameraY, time);
+            drawLayer(layer, width, height, position.x, position.y, time);
         }
-        drift.draw(visibleWidth, visibleHeight, cameraX, cameraY, time);
+        drift.draw(width, height, position.x, position.y, time);
         batch.end();
     }
 
