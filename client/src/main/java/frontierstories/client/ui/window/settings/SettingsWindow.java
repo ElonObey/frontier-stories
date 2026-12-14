@@ -13,6 +13,7 @@ import frontierstories.client.input.InputAction;
 import frontierstories.client.input.InputActions;
 import frontierstories.client.localization.Localization;
 import frontierstories.client.ui.kit.UiStage;
+import frontierstories.client.ui.kit.panel.Divider;
 import frontierstories.client.ui.kit.panel.TabPanel;
 import frontierstories.client.ui.kit.text.UiLabel;
 import frontierstories.client.ui.kit.window.ModalWindow;
@@ -35,22 +36,24 @@ public final class SettingsWindow extends ModalWindow {
     private Table general() {
         var general = new GeneralSettings();
         var page = new Table().top();
+        group(page, "settings.group.developer");
         row(page, text("settings.developerMode"), enabled(general.developerMode()));
         return page;
     }
 
     private Table interfacePage() {
         var page = new Table().top();
-        row(page, text("settings.language"), text("language.name"));
         var settings = stage.settings();
+        group(page, "settings.group.preferences");
+        row(page, text("settings.language"), text("language.name"));
         row(page, text("settings.interfaceScale"), settings.scalePercent() + "%");
         row(page, text("settings.showFps"), enabled(settings.showFps()));
+        group(page, "settings.group.windows");
         row(page, text("settings.maxWindowSize"), settings.maxWindowSizePercent() + "%");
         row(page, text("settings.windowOpacity"), settings.windowOpacityPercent() + "%");
         row(page, text("settings.rememberWindowPositions"), enabled(settings.rememberWindowPositions()));
         row(page, text("settings.rememberWindowSizes"), enabled(settings.rememberWindowSizes()));
-        page.add(new UiLabel(text("settings.palette"), stage.theme().title, Align.left))
-            .colspan(2).left().pad(12, 8, 6, 8).row();
+        group(page, "settings.palette");
         page.add(palette()).colspan(2).growX().padLeft(8).padRight(8);
         return page;
     }
@@ -83,14 +86,17 @@ public final class SettingsWindow extends ModalWindow {
             case BORDERLESS -> text("graphics.borderless");
             case FULLSCREEN -> text("graphics.fullscreen");
         };
+        group(page, "settings.group.display");
         row(page, text("graphics.displayMode"), mode);
         String resolution = graphics.displayMode == GraphicsSettings.DisplayMode.WINDOWED
             ? graphics.width + " x " + graphics.height
             : Gdx.graphics.getWidth() + " x " + Gdx.graphics.getHeight();
         row(page, text("graphics.resolution"), resolution);
+        group(page, "settings.group.framerate");
         row(page, text("graphics.vsync"), enabled(graphics.vsync));
         row(page, text("graphics.fpsLimit"), fpsLimit(graphics.fpsLimit));
         row(page, text("graphics.backgroundFpsLimit"), fpsLimit(graphics.backgroundFpsLimit));
+        group(page, "settings.group.rendering");
         row(page, text("graphics.msaa"), graphics.msaa == 0 ? text("ui.off") : graphics.msaa + "x");
         row(page, text("graphics.backgroundAnimation"),
             enabled(graphics.backgroundAnimation));
@@ -104,7 +110,9 @@ public final class SettingsWindow extends ModalWindow {
     private Table audio() {
         var audio = new AudioSettings();
         var page = new Table().top();
+        group(page, "settings.group.playback");
         row(page, text("settings.sound"), audio.enabled() ? text("ui.on") : text("ui.off"));
+        group(page, "settings.group.volume");
         row(page, text("settings.masterVolume"), audio.masterVolume() + "%");
         row(page, text("settings.musicVolume"), audio.musicVolume() + "%");
         return page;
@@ -113,6 +121,7 @@ public final class SettingsWindow extends ModalWindow {
     private Table controls(GameClockSettings clock) {
         var page = new Table().top();
         var keys = new ControlSettings();
+        group(page, "settings.group.camera");
         binding(page, keys, text("controls.up"), InputActions.CAMERA_UP);
         binding(page, keys, text("controls.down"), InputActions.CAMERA_DOWN);
         binding(page, keys, text("controls.left"), InputActions.CAMERA_LEFT);
@@ -121,10 +130,12 @@ public final class SettingsWindow extends ModalWindow {
         binding(page, keys, text("controls.drag"), InputActions.CAMERA_DRAG);
         binding(page, keys, text("controls.zoomIn"), InputActions.CAMERA_ZOOM_IN);
         binding(page, keys, text("controls.zoomOut"), InputActions.CAMERA_ZOOM_OUT);
+        group(page, "settings.group.time");
         binding(page, keys, text("controls.pause"), InputActions.TIME_PAUSE);
         for (float speed : clock.speeds) {
             binding(page, keys, Localization.format("controls.speed", Localization.speedLabel(speed)), InputActions.timeSpeed(speed));
         }
+        group(page, "settings.group.interface");
         row(page, text("controls.menu"), text("controls.escape"));
         return page;
     }
@@ -132,6 +143,14 @@ public final class SettingsWindow extends ModalWindow {
     private void binding(Table page, ControlSettings keys, String name, InputAction action) {
         var bindings = keys.optionalBindings(action.id().path());
         row(page, name, bindings.length == 0 ? text("controls.unbound") : String.join(",", bindings));
+    }
+
+    private void group(Table page, String titleKey) {
+        var theme = stage.theme();
+        var heading = new Table();
+        heading.add(new UiLabel(text(titleKey), theme.title, Align.left)).padRight(10);
+        heading.add(new Divider(theme)).growX().height(1);
+        page.add(heading).colspan(2).growX().pad(0, 8, 4, 8).spaceTop(10).row();
     }
 
     private void row(Table page, String name, Object value) {
