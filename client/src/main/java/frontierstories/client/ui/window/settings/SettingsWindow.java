@@ -1,12 +1,14 @@
 package frontierstories.client.ui.window.settings;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import frontierstories.client.config.AudioSettings;
 import frontierstories.client.config.ControlSettings;
 import frontierstories.client.config.GeneralSettings;
 import frontierstories.client.config.GraphicsSettings;
+import frontierstories.client.config.InterfaceSettings;
 import frontierstories.client.input.InputAction;
 import frontierstories.client.input.InputActions;
 import frontierstories.client.localization.Localization;
@@ -33,15 +35,44 @@ public final class SettingsWindow extends ModalWindow {
     private Table general() {
         var general = new GeneralSettings();
         var page = new Table().top();
-        row(page, text("settings.developerMode"), general.developerMode() ? text("ui.enabled") : text("ui.disabled"));
+        row(page, text("settings.developerMode"), enabled(general.developerMode()));
         return page;
     }
 
     private Table interfacePage() {
         var page = new Table().top();
         row(page, text("settings.language"), text("language.name"));
-        row(page, text("settings.interfaceScale"), stage.scalePercent() + "%");
+        var settings = stage.settings();
+        row(page, text("settings.interfaceScale"), settings.scalePercent() + "%");
+        row(page, text("settings.showFps"), enabled(settings.showFps()));
+        row(page, text("settings.maxWindowSize"), settings.maxWindowSizePercent() + "%");
+        row(page, text("settings.windowOpacity"), settings.windowOpacityPercent() + "%");
+        row(page, text("settings.rememberWindowPositions"), enabled(settings.rememberWindowPositions()));
+        row(page, text("settings.rememberWindowSizes"), enabled(settings.rememberWindowSizes()));
+        page.add(new UiLabel(text("settings.palette"), stage.theme().title, Align.left))
+            .colspan(2).left().pad(12, 8, 6, 8).row();
+        page.add(palette()).colspan(2).growX().padLeft(8).padRight(8);
         return page;
+    }
+
+    private Table palette() {
+        var grid = new Table();
+        var theme = stage.theme();
+        int column = 0;
+        for (String name : InterfaceSettings.PALETTE) {
+            String hex = stage.settings().color(name);
+            var entry = new Table();
+            entry.add(new Image(theme.swatch(hex))).size(16).padRight(8);
+            entry.add(new UiLabel(text("palette." + name), theme.label, Align.left)).expandX().left();
+            entry.add(new UiLabel(hex, theme.label, Align.right)).padLeft(8);
+            grid.add(entry).uniformX().growX().height(26).spaceRight(24);
+            if (++column % 2 == 0) grid.row();
+        }
+        return grid;
+    }
+
+    private String enabled(boolean value) {
+        return text(value ? "ui.enabled" : "ui.disabled");
     }
 
     private Table graphics() {
@@ -57,12 +88,12 @@ public final class SettingsWindow extends ModalWindow {
             ? graphics.width + " x " + graphics.height
             : Gdx.graphics.getWidth() + " x " + Gdx.graphics.getHeight();
         row(page, text("graphics.resolution"), resolution);
-        row(page, text("graphics.vsync"), graphics.vsync ? text("ui.enabled") : text("ui.disabled"));
+        row(page, text("graphics.vsync"), enabled(graphics.vsync));
         row(page, text("graphics.fpsLimit"), fpsLimit(graphics.fpsLimit));
         row(page, text("graphics.backgroundFpsLimit"), fpsLimit(graphics.backgroundFpsLimit));
         row(page, text("graphics.msaa"), graphics.msaa == 0 ? text("ui.off") : graphics.msaa + "x");
         row(page, text("graphics.backgroundAnimation"),
-            graphics.backgroundAnimation ? text("ui.enabled") : text("ui.disabled"));
+            enabled(graphics.backgroundAnimation));
         return page;
     }
 

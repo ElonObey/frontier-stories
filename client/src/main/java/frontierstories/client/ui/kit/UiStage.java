@@ -8,16 +8,17 @@ import frontierstories.client.config.InterfaceSettings;
 import frontierstories.client.ui.kit.window.ModalWindow;
 
 public final class UiStage extends Stage {
-    private final int scalePercent;
-    private final UiTheme theme = new UiTheme();
+    private final InterfaceSettings settings;
+    private final UiTheme theme;
 
     public UiStage() {
-        this(new InterfaceSettings().scalePercent());
+        this(new InterfaceSettings());
     }
 
-    private UiStage(int scalePercent) {
-        super(viewport(scalePercent));
-        this.scalePercent = scalePercent;
+    private UiStage(InterfaceSettings settings) {
+        super(viewport(settings.scalePercent()));
+        this.settings = settings;
+        theme = new UiTheme(settings);
     }
 
     private static ScreenViewport viewport(int scalePercent) {
@@ -26,8 +27,8 @@ public final class UiStage extends Stage {
         return viewport;
     }
 
-    public int scalePercent() {
-        return scalePercent;
+    public InterfaceSettings settings() {
+        return settings;
     }
 
     public UiTheme theme() {
@@ -45,7 +46,7 @@ public final class UiStage extends Stage {
     public void showModal(ModalWindow window) {
         if (window.getStage() != this) {
             addActor(window);
-            window.fitToStage();
+            window.layoutOnOpen();
         }
         window.toFront();
         setKeyboardFocus(window);

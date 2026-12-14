@@ -18,7 +18,6 @@ import frontierstories.client.ui.kit.panel.Divider;
 import frontierstories.client.ui.kit.text.UiLabel;
 
 public abstract class ModalWindow extends Table {
-    private static final float MAX_SCREEN_FRACTION = 0.8f;
     private static final float CONTENT_INSET = 20f;
     private static final float SCROLL_INSET = 7f;
     private static final float RESIZE_EDGE = 6f;
@@ -35,6 +34,7 @@ public abstract class ModalWindow extends Table {
 
     protected ModalWindow(UiStage stage, float contentWidth, String title) {
         this.stage = stage;
+        getColor().a = stage.settings().windowOpacityPercent() / 100f;
         this.contentWidth = contentWidth;
         var theme = stage.theme();
         setTouchable(Touchable.enabled);
@@ -99,30 +99,37 @@ public abstract class ModalWindow extends Table {
 
     @Override
     public float getMaxWidth() {
-        return MathUtils.floor(stage.getWidth() * MAX_SCREEN_FRACTION);
+        return MathUtils.floor(stage.getWidth() * stage.settings().maxWindowSizePercent() / 100f);
     }
 
     @Override
     public float getMaxHeight() {
-        return MathUtils.floor(stage.getHeight() * MAX_SCREEN_FRACTION);
+        return MathUtils.floor(stage.getHeight() * stage.settings().maxWindowSizePercent() / 100f);
+    }
+
+    public void layoutOnOpen() {
+        var settings = stage.settings();
+        boolean restoreSize = !positioned || !settings.rememberWindowSizes();
+        boolean center = !positioned || !settings.rememberWindowPositions();
+        fitToStage(restoreSize, center);
     }
 
     public void fitToStage() {
-        fitToStage(!positioned);
+        fitToStage(false, false);
     }
 
     private void restoreSize() {
         invalidateHierarchy();
-        fitToStage(true);
+        fitToStage(true, false);
     }
 
-    private void fitToStage(boolean restore) {
+    private void fitToStage(boolean restore, boolean center) {
         float width = Math.min(getMaxWidth(), restore ? getMinWidth() : Math.max(getMinWidth(), getWidth()));
         float height = Math.min(getMaxHeight(), restore ? getPrefHeight() : Math.max(getMinHeight(), getHeight()));
         float maxX = stage.getWidth() - width;
         float maxY = stage.getHeight() - height;
-        float x = positioned ? MathUtils.clamp(getX(), 0, maxX) : Math.round(maxX / 2);
-        float y = positioned ? MathUtils.clamp(getTop() - height, 0, maxY) : Math.round(maxY / 2);
+        float x = center ? Math.round(maxX / 2) : MathUtils.clamp(getX(), 0, maxX);
+        float y = center ? Math.round(maxY / 2) : MathUtils.clamp(getTop() - height, 0, maxY);
         setBounds(x, y, width, height);
         positioned = true;
     }

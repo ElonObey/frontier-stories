@@ -15,6 +15,8 @@ import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Disposable;
 
+import frontierstories.client.config.InterfaceSettings;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -29,15 +31,37 @@ public final class UiTheme implements Disposable {
     public final TextButton.TextButtonStyle accent;
     public final TextButton.TextButtonStyle warning;
     public final ScrollPane.ScrollPaneStyle scrollPane = new ScrollPane.ScrollPaneStyle();
-    public final Drawable header = solid("28211e");
+    public final Drawable header;
     public final TextButton.TextButtonStyle restore = new TextButton.TextButtonStyle();
     public final TextButton.TextButtonStyle close = new TextButton.TextButtonStyle();
-    public final Drawable divider = solid("493d34");
-    public final Drawable panel = surface(316, 538, "191617", "514236", false);
+    public final Drawable divider;
+    public final Drawable panel;
     public final TextButton.TextButtonStyle primary;
     public final TextButton.TextButtonStyle danger;
 
-    public UiTheme() {
+    private final TextureRegionDrawable white = solid(Color.WHITE);
+    private final Color shadow;
+    private final Color surface;
+    private final Color raised;
+    private final Color border;
+    private final Color text;
+    private final Color highlight;
+
+    public UiTheme(InterfaceSettings settings) {
+        Color background = Color.valueOf(settings.color("background"));
+        surface = Color.valueOf(settings.color("surface"));
+        raised = Color.valueOf(settings.color("raised"));
+        border = Color.valueOf(settings.color("border"));
+        shadow = Color.valueOf(settings.color("shadow"));
+        text = Color.valueOf(settings.color("text"));
+        Color muted = Color.valueOf(settings.color("muted"));
+        Color accentColor = Color.valueOf(settings.color("accent"));
+        highlight = Color.valueOf(settings.color("highlight"));
+        Color dangerColor = Color.valueOf(settings.color("danger"));
+
+        header = solid(surface);
+        divider = solid(border);
+        panel = framedSurface(316, 538, background, border, false);
         var generator = new FreeTypeFontGenerator(Gdx.files.classpath("assets/fonts/oswald/Oswald.ttf"));
         try {
             var params = new FreeTypeFontGenerator.FreeTypeFontParameter();
@@ -52,51 +76,53 @@ public final class UiTheme implements Disposable {
         } finally {
             generator.dispose();
         }
-        label = new Label.LabelStyle(font, Color.valueOf("cfbcaa"));
-        clockTime = new Label.LabelStyle(clockFont, Color.valueOf("ffd49a"));
-        title = new Label.LabelStyle(font, Color.valueOf("948576"));
-        scrollPane.vScroll = solid("382e28");
-        scrollPane.vScrollKnob = solid("a48568");
+        label = new Label.LabelStyle(font, text);
+        clockTime = new Label.LabelStyle(clockFont, highlight);
+        title = new Label.LabelStyle(font, muted);
+        scrollPane.vScroll = solid(surface);
+        scrollPane.vScrollKnob = solid(accentColor);
         scrollPane.vScrollKnob.setMinWidth(6);
         scrollPane.vScrollKnob.setMinHeight(24);
         var arrows = restoreIcon();
         restore.font = font;
-        restore.up = arrows.tint(label.fontColor);
-        restore.over = arrows.tint(Color.valueOf("ffd49a"));
-        restore.down = arrows.tint(Color.valueOf("a48568"));
+        restore.up = arrows.tint(text);
+        restore.over = arrows.tint(highlight);
+        restore.down = arrows.tint(accentColor);
         var cross = closeIcon();
         close.font = font;
-        close.up = cross.tint(label.fontColor);
-        close.over = cross.tint(Color.valueOf("ff625c"));
-        close.down = cross.tint(Color.valueOf("e33d37"));
-        primary = button("493b32", "89725c", "e3ceb7");
-        danger = button("3b2b26", "724f42", "c6ac98");
-        primary.disabled = surface(270, 38, "282322", "443b34", true);
-        accent = toggleButton("604731", "bc8c56", "ffd49a");
-        warning = toggleButton("5b3228", "b76449", "ffb29a");
-        primary.disabledFontColor = Color.valueOf("948779");
+        close.up = cross.tint(text);
+        close.over = cross.tint(dangerColor);
+        close.down = cross.tint(dangerColor.cpy().lerp(background, 0.25f));
+
+        primary = button(raised, border.cpy().lerp(accentColor, 0.55f));
+        danger = button(surface.cpy().lerp(dangerColor, 0.12f), border.cpy().lerp(dangerColor, 0.35f));
+        primary.disabled = framedSurface(270, 38, surface, border, true);
+        primary.disabledFontColor = muted;
+        accent = toggleButton(accentColor, highlight);
+        warning = toggleButton(dangerColor, text.cpy().lerp(dangerColor, 0.35f));
     }
 
-    private TextButton.TextButtonStyle toggleButton(String face, String edge, String text) {
+    private TextButton.TextButtonStyle toggleButton(Color selection, Color selectedText) {
         var style = new TextButton.TextButtonStyle(primary);
-        style.up = surface(36, 38, "282322", "443b34", true);
-        style.over = surface(36, 38, "493b32", "c4a684", true);
-        style.down = surface(36, 38, "302521", edge, true);
-        style.fontColor = Color.valueOf("c1b09e");
-        style.checked = surface(36, 38, face, edge, true);
-        style.checkedOver = surface(36, 38, face, "d6af87", true);
-        style.checkedFontColor = Color.valueOf(text);
+        style.up = framedSurface(36, 38, surface, border, true);
+        style.over = framedSurface(36, 38, raised, text, true);
+        style.down = framedSurface(36, 38, surface, selection, true);
+        style.fontColor = text;
+        var selectedFace = surface.cpy().lerp(selection, 0.3f);
+        style.checked = framedSurface(36, 38, selectedFace, selection, true);
+        style.checkedOver = framedSurface(36, 38, selectedFace, selectedText, true);
+        style.checkedFontColor = selectedText;
         return style;
     }
 
-    private TextButton.TextButtonStyle button(String face, String edge, String text) {
+    private TextButton.TextButtonStyle button(Color face, Color edge) {
         var style = new TextButton.TextButtonStyle();
         style.font = font;
-        style.fontColor = Color.valueOf(text);
-        style.up = surface(270, 38, face, edge, true);
-        style.over = surface(270, 38, face, "c4a684", true);
-        style.overFontColor = Color.valueOf("fff0da");
-        style.down = surface(270, 38, "302521", edge, true);
+        style.fontColor = text;
+        style.up = framedSurface(270, 38, face, edge, true);
+        style.over = framedSurface(270, 38, face, text, true);
+        style.overFontColor = highlight;
+        style.down = framedSurface(270, 38, surface, edge, true);
         style.pressedOffsetY = -1;
         return style;
     }
@@ -132,19 +158,21 @@ public final class UiTheme implements Disposable {
         return new TextureRegionDrawable(upload(map));
     }
 
-    private Drawable solid(String color) {
+    public Drawable swatch(String hex) {
+        return white.tint(Color.valueOf(hex));
+    }
+
+    private TextureRegionDrawable solid(Color color) {
         var map = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         map.setBlending(Pixmap.Blending.None);
-        map.setColor(Color.valueOf(color));
+        map.setColor(color);
         map.fill();
         return new TextureRegionDrawable(upload(map));
     }
 
-    private Drawable surface(int width, int height, String face, String edge, boolean button) {
+    private Drawable framedSurface(int width, int height, Color base, Color rim, boolean button) {
         var map = new Pixmap(width, height, Pixmap.Format.RGBA8888);
         var random = new Random(42);
-        var base = Color.valueOf(face);
-        var rim = Color.valueOf(edge);
         var tint = new Color();
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
@@ -157,7 +185,7 @@ public final class UiTheme implements Disposable {
                     light *= 0.7f;
                 }
                 tint.set(border ? rim : base);
-                if (button && inset == 0) tint.set(Color.BLACK);
+                if (button && inset == 0) tint.set(shadow);
                 if (button && dx == 5 && dy == 5) tint.set(rim);
                 map.drawPixel(x, y, Color.rgba8888(tint.mul(light, light, light, 1f)));
             }

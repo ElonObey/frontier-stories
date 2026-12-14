@@ -15,6 +15,7 @@ import frontierstories.client.presentation.PresentationPipeline;
 import frontierstories.client.presentation.systems.background.SpaceBackdropSystem;
 import frontierstories.client.presentation.systems.camera.CameraControlSystem;
 import frontierstories.client.presentation.systems.time.GameTimeSystem;
+import frontierstories.client.ui.components.FpsDisplay;
 import frontierstories.client.ui.components.GameBar;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.window.PauseMenu;
@@ -68,6 +69,9 @@ public abstract class GameScreen extends Screen {
         var hud = new Table();
         hud.setFillParent(true);
         hud.bottom();
+        if (stage.settings().showFps()) {
+            hud.add(new FpsDisplay(stage.theme())).expand().top().left().pad(12).row();
+        }
         hud.add(time.panel()).right().padRight(12).padBottom(6).row();
         hud.add(new GameBar(stage.theme(), pauseMenu::open)).growX();
         stage.addActor(hud);
