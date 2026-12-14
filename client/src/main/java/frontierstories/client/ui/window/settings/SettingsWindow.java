@@ -1,10 +1,12 @@
 package frontierstories.client.ui.window.settings;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import frontierstories.client.config.AudioSettings;
 import frontierstories.client.config.ControlSettings;
 import frontierstories.client.config.GeneralSettings;
+import frontierstories.client.config.GraphicsSettings;
 import frontierstories.client.input.InputAction;
 import frontierstories.client.input.InputActions;
 import frontierstories.client.localization.Localization;
@@ -22,7 +24,7 @@ public final class SettingsWindow extends ModalWindow {
         var tabs = new TabPanel(stage.theme());
         tabs.addTab(text("settings.general"), general());
         tabs.addTab(text("settings.interface"), interfacePage());
-        tabs.addTab(text("settings.graphics"), new Table());
+        tabs.addTab(text("settings.graphics"), graphics());
         tabs.addTab(text("settings.audio"), audio());
         tabs.addTab(text("settings.controls"), controls(new GameClockSettings()));
         content.add(tabs).grow().minHeight(400);
@@ -40,6 +42,32 @@ public final class SettingsWindow extends ModalWindow {
         row(page, text("settings.language"), text("language.name"));
         row(page, text("settings.interfaceScale"), stage.scalePercent() + "%");
         return page;
+    }
+
+    private Table graphics() {
+        var graphics = new GraphicsSettings();
+        var page = new Table().top();
+        String mode = switch (graphics.displayMode) {
+            case WINDOWED -> text("graphics.windowed");
+            case BORDERLESS -> text("graphics.borderless");
+            case FULLSCREEN -> text("graphics.fullscreen");
+        };
+        row(page, text("graphics.displayMode"), mode);
+        String resolution = graphics.displayMode == GraphicsSettings.DisplayMode.WINDOWED
+            ? graphics.width + " x " + graphics.height
+            : Gdx.graphics.getWidth() + " x " + Gdx.graphics.getHeight();
+        row(page, text("graphics.resolution"), resolution);
+        row(page, text("graphics.vsync"), graphics.vsync ? text("ui.enabled") : text("ui.disabled"));
+        row(page, text("graphics.fpsLimit"), fpsLimit(graphics.fpsLimit));
+        row(page, text("graphics.backgroundFpsLimit"), fpsLimit(graphics.backgroundFpsLimit));
+        row(page, text("graphics.msaa"), graphics.msaa == 0 ? text("ui.off") : graphics.msaa + "x");
+        row(page, text("graphics.backgroundAnimation"),
+            graphics.backgroundAnimation ? text("ui.enabled") : text("ui.disabled"));
+        return page;
+    }
+
+    private String fpsLimit(int limit) {
+        return limit == 0 ? text("graphics.unlimited") : Integer.toString(limit);
     }
 
     private Table audio() {
