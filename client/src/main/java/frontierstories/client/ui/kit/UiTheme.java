@@ -21,7 +21,6 @@ import java.util.Random;
 public final class UiTheme implements Disposable {
     private final List<Texture> textures = new ArrayList<>();
     private final BitmapFont font;
-    private final BitmapFont heading;
     public final Label.LabelStyle label;
     public final Label.LabelStyle title;
     public final TextButton.TextButtonStyle accent;
@@ -40,15 +39,13 @@ public final class UiTheme implements Disposable {
             params.characters = FreeTypeFontGenerator.DEFAULT_CHARS + "\u00d7";
             params.size = 18;
             font = generator.generateFont(params);
-            params.size = 28;
-            heading = generator.generateFont(params);
         } finally {
             generator.dispose();
         }
         label = new Label.LabelStyle(font, Color.valueOf("e1ebff"));
         accent = textButton("83e5ff");
         warning = textButton("ffbd76");
-        title = new Label.LabelStyle(heading, Color.valueOf("948576"));
+        title = new Label.LabelStyle(font, Color.valueOf("948576"));
         close.font = font;
         close.fontColor = Color.valueOf("cfbcaa");
         close.overFontColor = Color.valueOf("ff625c");
@@ -130,6 +127,5 @@ public final class UiTheme implements Disposable {
     public void dispose() {
         textures.forEach(Texture::dispose);
         font.dispose();
-        heading.dispose();
     }
 }

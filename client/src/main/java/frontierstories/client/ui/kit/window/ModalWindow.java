@@ -15,6 +15,7 @@ import com.badlogic.gdx.utils.Align;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.kit.button.UiButton;
 import frontierstories.client.ui.kit.panel.Divider;
+import frontierstories.client.ui.kit.text.UiLabel;
 
 public abstract class ModalWindow extends Table {
     private static final float RESIZE_EDGE = 6f;
@@ -26,15 +27,23 @@ public abstract class ModalWindow extends Table {
     private boolean positioned;
 
     protected ModalWindow(UiStage stage, float contentWidth) {
+        this(stage, contentWidth, "");
+    }
+
+    protected ModalWindow(UiStage stage, float contentWidth, String title) {
         this.stage = stage;
         this.contentWidth = contentWidth;
         var theme = stage.theme();
         setTouchable(Touchable.enabled);
         header.setTouchable(Touchable.enabled);
         header.setBackground(theme.header);
+        var caption = new UiLabel(title, theme.title, Align.left);
+        caption.setEllipsis(true);
+        caption.setTouchable(Touchable.disabled);
+        header.add(caption).minWidth(0).prefWidth(0).growX().padLeft(10);
         var close = new UiButton("\u00d7", theme.close, this::requestClose);
         close.getLabel().setFontScale(2f);
-        header.add(close).size(32, 28).expandX().right();
+        header.add(close).size(32, 28);
 
         var body = new ScrollPane(content, new ScrollPane.ScrollPaneStyle());
         body.setScrollingDisabled(true, false);
