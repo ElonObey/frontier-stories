@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
@@ -27,7 +28,9 @@ public final class UiTheme implements Disposable {
     public final Label.LabelStyle clockTime;
     public final TextButton.TextButtonStyle accent;
     public final TextButton.TextButtonStyle warning;
+    public final ScrollPane.ScrollPaneStyle scrollPane = new ScrollPane.ScrollPaneStyle();
     public final Drawable header = solid("28211e");
+    public final TextButton.TextButtonStyle restore = new TextButton.TextButtonStyle();
     public final TextButton.TextButtonStyle close = new TextButton.TextButtonStyle();
     public final Drawable divider = solid("493d34");
     public final Drawable panel = surface(316, 538, "191617", "514236", false);
@@ -52,6 +55,15 @@ public final class UiTheme implements Disposable {
         label = new Label.LabelStyle(font, Color.valueOf("cfbcaa"));
         clockTime = new Label.LabelStyle(clockFont, Color.valueOf("ffd49a"));
         title = new Label.LabelStyle(font, Color.valueOf("948576"));
+        scrollPane.vScroll = solid("382e28");
+        scrollPane.vScrollKnob = solid("a48568");
+        scrollPane.vScrollKnob.setMinWidth(6);
+        scrollPane.vScrollKnob.setMinHeight(24);
+        var square = restoreIcon();
+        restore.font = font;
+        restore.up = square.tint(Color.valueOf("cfbcaa"));
+        restore.over = square.tint(Color.valueOf("ffd49a"));
+        restore.down = square.tint(Color.valueOf("a48568"));
         close.font = font;
         close.fontColor = Color.valueOf("cfbcaa");
         close.overFontColor = Color.valueOf("ff625c");
@@ -96,6 +108,14 @@ public final class UiTheme implements Disposable {
         } finally {
             map.dispose();
         }
+    }
+
+    private TextureRegionDrawable restoreIcon() {
+        var map = new Pixmap(32, 28, Pixmap.Format.RGBA8888);
+        map.setColor(Color.WHITE);
+        map.drawRectangle(10, 8, 12, 12);
+        map.drawRectangle(11, 9, 10, 10);
+        return new TextureRegionDrawable(upload(map));
     }
 
     private Drawable solid(String color) {

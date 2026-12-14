@@ -18,6 +18,7 @@ import frontierstories.client.ui.kit.panel.Divider;
 import frontierstories.client.ui.kit.text.UiLabel;
 
 public abstract class ModalWindow extends Table {
+    private static final float MAX_SCREEN_FRACTION = 0.8f;
     private static final float RESIZE_EDGE = 6f;
     private static final float RESIZE_CORNER = 10f;
     protected final UiStage stage;
@@ -41,18 +42,37 @@ public abstract class ModalWindow extends Table {
         caption.setEllipsis(true);
         caption.setTouchable(Touchable.disabled);
         header.add(caption).minWidth(0).prefWidth(0).growX().padLeft(10);
+        header.add(new UiButton("", theme.restore, this::restoreSize)).size(32, 28);
         var close = new UiButton("\u00d7", theme.close, this::requestClose);
         close.getLabel().setFontScale(2f);
         header.add(close).size(32, 28);
 
-        var body = new ScrollPane(content, new ScrollPane.ScrollPaneStyle());
+        var padded = new Table();
+        padded.add(content).grow().padRight(13);
+        var body = new ScrollPane(padded, theme.scrollPane);
+        body.setFadeScrollBars(false);
+        body.setScrollbarsOnTop(true);
+        body.addListener(new InputListener() {
+            @Override
+            public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
+                if (pointer == -1) stage.setScrollFocus(body);
+            }
+
+            @Override
+            public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
+                if (pointer == -1 && stage.getScrollFocus() == body
+                        && (toActor == null || !toActor.isDescendantOf(body))) {
+                    stage.setScrollFocus(null);
+                }
+            }
+        });
         body.setScrollingDisabled(true, false);
         body.setOverscroll(false, false);
         setBackground(theme.panel);
         pad(3);
         add(header).growX().height(28).row();
         add(new Divider(theme)).growX().height(1).row();
-        add(body).grow().pad(16, 20, 16, 20);
+        add(body).grow().pad(16, 20, 16, 7);
         addCaptureListener(new DragListener());
         addListener(event -> event instanceof InputEvent input
             && input.getType() == InputEvent.Type.touchDown);
@@ -63,7 +83,7 @@ public abstract class ModalWindow extends Table {
     }
 
     public void requestClose() {
-        stage.showModal(null);
+        stage.dismissModal(this);
     }
 
     @Override
@@ -73,16 +93,35 @@ public abstract class ModalWindow extends Table {
 
     @Override
     public float getMinHeight() {
-        return Math.max(super.getMinHeight(), getPrefHeight());
+        return Math.max(super.getMinHeight(), Math.min(180, getPrefHeight()));
+    }
+
+    @Override
+    public float getMaxWidth() {
+        return MathUtils.floor(stage.getWidth() * MAX_SCREEN_FRACTION);
+    }
+
+    @Override
+    public float getMaxHeight() {
+        return MathUtils.floor(stage.getHeight() * MAX_SCREEN_FRACTION);
     }
 
     public void fitToStage() {
-        float width = Math.min(stage.getWidth(), Math.max(getMinWidth(), getWidth()));
-        float height = Math.min(stage.getHeight(), Math.max(getMinHeight(), getHeight()));
+        fitToStage(!positioned);
+    }
+
+    private void restoreSize() {
+        invalidateHierarchy();
+        fitToStage(true);
+    }
+
+    private void fitToStage(boolean restore) {
+        float width = Math.min(getMaxWidth(), restore ? getMinWidth() : Math.max(getMinWidth(), getWidth()));
+        float height = Math.min(getMaxHeight(), restore ? getPrefHeight() : Math.max(getMinHeight(), getHeight()));
         float maxX = stage.getWidth() - width;
         float maxY = stage.getHeight() - height;
         float x = positioned ? MathUtils.clamp(getX(), 0, maxX) : Math.round(maxX / 2);
-        float y = positioned ? MathUtils.clamp(getY(), 0, maxY) : Math.round(maxY / 2);
+        float y = positioned ? MathUtils.clamp(getTop() - height, 0, maxY) : Math.round(maxY / 2);
         setBounds(x, y, width, height);
         positioned = true;
     }
@@ -134,6 +173,7 @@ public abstract class ModalWindow extends Table {
             if (button != Buttons.LEFT || edges != 0) {
                 return false;
             }
+            stage.showModal(ModalWindow.this);
             edges = resizeEdges(x, y);
             if (edges == 0 && event.getTarget() == header) edges = Align.center;
             if (edges == 0) {
@@ -161,17 +201,19 @@ public abstract class ModalWindow extends Table {
                     MathUtils.clamp(bottom + dy, 0, Math.max(0, stageHeight - start.height)));
                 return;
             }
-            float minWidth = Math.min(stageWidth, getMinWidth());
-            float minHeight = Math.min(stageHeight, getMinHeight());
+            float maxWidth = getMaxWidth();
+            float maxHeight = getMaxHeight();
+            float minWidth = Math.min(maxWidth, getMinWidth());
+            float minHeight = Math.min(maxHeight, getMinHeight());
             if ((edges & Align.left) != 0) {
-                left = MathUtils.clamp(left + dx, 0f, Math.max(0f, right - minWidth));
+                left = MathUtils.clamp(left + dx, Math.max(0, right - maxWidth), right - minWidth);
             } else if ((edges & Align.right) != 0) {
-                right = MathUtils.clamp(right + dx, Math.min(stageWidth, left + minWidth), stageWidth);
+                right = MathUtils.clamp(right + dx, left + minWidth, Math.min(stageWidth, left + maxWidth));
             }
             if ((edges & Align.bottom) != 0) {
-                bottom = MathUtils.clamp(bottom + dy, 0f, Math.max(0f, top - minHeight));
+                bottom = MathUtils.clamp(bottom + dy, Math.max(0, top - maxHeight), top - minHeight);
             } else if ((edges & Align.top) != 0) {
-                top = MathUtils.clamp(top + dy, Math.min(stageHeight, bottom + minHeight), stageHeight);
+                top = MathUtils.clamp(top + dy, bottom + minHeight, Math.min(stageHeight, bottom + maxHeight));
             }
             setBounds(left, bottom, right - left, top - bottom);
         }

@@ -86,8 +86,7 @@ public abstract class GameScreen extends Screen {
                 @Override
                 public boolean keyDown(int keycode) {
                     if (keycode != Input.Keys.ESCAPE) return false;
-                    if (stage.hasModal()) stage.closeModal();
-                    else pauseMenu.open();
+                    if (!stage.closeTopModal()) pauseMenu.open();
                     return true;
                 }
             });

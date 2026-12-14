@@ -8,7 +8,6 @@ import frontierstories.client.ui.kit.window.ModalWindow;
 
 public final class UiStage extends Stage {
     private final UiTheme theme = new UiTheme();
-    private ModalWindow modal;
 
     public UiStage() {
         super(new ScreenViewport());
@@ -18,30 +17,42 @@ public final class UiStage extends Stage {
         return theme;
     }
 
-    public boolean hasModal() {
-        return modal != null;
+    private ModalWindow topModal() {
+        var actors = getActors();
+        for (int i = actors.size - 1; i >= 0; i--) {
+            if (actors.get(i) instanceof ModalWindow window) return window;
+        }
+        return null;
     }
 
     public void showModal(ModalWindow window) {
-        if (modal != null) {
-            modal.remove();
-            Gdx.graphics.setSystemCursor(SystemCursor.Arrow);
-        }
-        modal = window;
-        if (window != null) {
+        if (window.getStage() != this) {
             addActor(window);
             window.fitToStage();
-            setKeyboardFocus(window);
         }
+        window.toFront();
+        setKeyboardFocus(window);
+    }
+
+    public void dismissModal(ModalWindow window) {
+        if (window.getStage() != this) return;
+        window.remove();
+        Gdx.graphics.setSystemCursor(SystemCursor.Arrow);
+        if (getKeyboardFocus() == null) setKeyboardFocus(topModal());
     }
 
     public void resize(int width, int height) {
         getViewport().update(width, height, true);
-        if (modal != null) modal.fitToStage();
+        for (var actor : getActors()) {
+            if (actor instanceof ModalWindow window) window.fitToStage();
+        }
     }
 
-    public void closeModal() {
-        if (modal != null) modal.requestClose();
+    public boolean closeTopModal() {
+        var window = topModal();
+        if (window == null) return false;
+        window.requestClose();
+        return true;
     }
 
     @Override
