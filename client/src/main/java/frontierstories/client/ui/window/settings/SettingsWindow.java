@@ -18,7 +18,7 @@ public final class SettingsWindow extends ModalWindow {
         super(stage, 560, "SETTINGS");
         var tabs = new TabPanel(stage.theme());
         tabs.addTab("GENERAL", general());
-        tabs.addTab("INTERFACE", new Table());
+        tabs.addTab("INTERFACE", interfacePage());
         tabs.addTab("GRAPHICS", new Table());
         tabs.addTab("AUDIO", audio());
         tabs.addTab("CONTROLS", controls(new GameClockSettings()));
@@ -29,6 +29,12 @@ public final class SettingsWindow extends ModalWindow {
         var general = new GeneralSettings();
         var page = new Table().top();
         row(page, "Developer mode", general.developerMode() ? "Enabled" : "Disabled");
+        return page;
+    }
+
+    private Table interfacePage() {
+        var page = new Table().top();
+        row(page, "Interface size", stage.scalePercent() + "%");
         return page;
     }
 

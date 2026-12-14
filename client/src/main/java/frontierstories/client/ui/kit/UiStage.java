@@ -4,13 +4,30 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Cursor.SystemCursor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import frontierstories.client.config.InterfaceSettings;
 import frontierstories.client.ui.kit.window.ModalWindow;
 
 public final class UiStage extends Stage {
+    private final int scalePercent;
     private final UiTheme theme = new UiTheme();
 
     public UiStage() {
-        super(new ScreenViewport());
+        this(new InterfaceSettings().scalePercent());
+    }
+
+    private UiStage(int scalePercent) {
+        super(viewport(scalePercent));
+        this.scalePercent = scalePercent;
+    }
+
+    private static ScreenViewport viewport(int scalePercent) {
+        var viewport = new ScreenViewport();
+        viewport.setUnitsPerPixel(100f / scalePercent);
+        return viewport;
+    }
+
+    public int scalePercent() {
+        return scalePercent;
     }
 
     public UiTheme theme() {
