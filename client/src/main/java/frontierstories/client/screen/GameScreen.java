@@ -86,7 +86,6 @@ public abstract class GameScreen extends Screen {
                 @Override
                 public boolean keyDown(int keycode) {
                     if (keycode != Input.Keys.ESCAPE) return false;
-                    input.reset();
                     if (stage.hasModal()) stage.closeModal();
                     else pauseMenu.open();
                     return true;
@@ -129,9 +128,6 @@ public abstract class GameScreen extends Screen {
     public void render(float delta) {
         input.beginFrame(Gdx.input);
         try {
-            if (stage.hasModal()) {
-                input.reset();
-            }
             updateGame(input, delta);
             events.dispatch();
             super.render(delta);

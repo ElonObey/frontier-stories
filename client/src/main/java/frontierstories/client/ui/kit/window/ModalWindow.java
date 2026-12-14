@@ -54,6 +54,8 @@ public abstract class ModalWindow extends Table {
         add(new Divider(theme)).growX().height(1).row();
         add(body).grow().pad(16, 20, 16, 20);
         addCaptureListener(new DragListener());
+        addListener(event -> event instanceof InputEvent input
+            && input.getType() == InputEvent.Type.touchDown);
     }
 
     public void open() {
@@ -62,12 +64,6 @@ public abstract class ModalWindow extends Table {
 
     public void requestClose() {
         stage.showModal(null);
-    }
-
-    @Override
-    public Actor hit(float x, float y, boolean touchable) {
-        Actor hit = super.hit(x, y, touchable);
-        return hit == null && isVisible() ? this : hit;
     }
 
     @Override

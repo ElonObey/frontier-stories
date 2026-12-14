@@ -29,7 +29,6 @@ public final class UiStage extends Stage {
         }
         modal = window;
         if (window != null) {
-            cancelTouchFocus();
             addActor(window);
             window.fitToStage();
             setKeyboardFocus(window);
