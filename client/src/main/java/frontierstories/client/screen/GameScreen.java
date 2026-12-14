@@ -5,6 +5,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import frontierstories.client.audio.AudioService;
 import frontierstories.client.config.ControlSettings;
 import frontierstories.client.input.InputAction;
@@ -14,6 +15,7 @@ import frontierstories.client.presentation.PresentationPipeline;
 import frontierstories.client.presentation.systems.background.SpaceBackdropSystem;
 import frontierstories.client.presentation.systems.camera.CameraControlSystem;
 import frontierstories.client.presentation.systems.time.GameTimeSystem;
+import frontierstories.client.ui.components.GameBar;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.window.PauseMenu;
 import frontierstories.common.ecs.EntityRegistry;
@@ -60,7 +62,15 @@ public abstract class GameScreen extends Screen {
     private void registerPresentationSystems(PresentationPipeline presentation, PresentationContext context) {
         presentation.addSystem(new CameraControlSystem(context));
         presentation.addSystem(new SpaceBackdropSystem(context, clock));
-        presentation.addSystem(new GameTimeSystem(context, clock));
+        var time = new GameTimeSystem(context, clock);
+        presentation.addSystem(time);
+
+        var hud = new Table();
+        hud.setFillParent(true);
+        hud.bottom();
+        hud.add(time.panel()).right().padRight(12).padBottom(6).row();
+        hud.add(new GameBar(stage.theme(), pauseMenu::open)).growX();
+        stage.addActor(hud);
     }
 
     @Override
