@@ -15,7 +15,7 @@ public final class GameTimeSystem extends PresentationSystem {
     private final Table panel = new Table();
     private final TimeDisplay display = new TimeDisplay(font);
     private final TimeControls controls;
-    private long displayedHour = -1;
+    private long displayedMinute = -1;
 
     public GameTimeSystem(PresentationContext context, GameClock clock) {
         super(context);
@@ -30,8 +30,8 @@ public final class GameTimeSystem extends PresentationSystem {
 
     @Override
     public void update(Iterable<Entity> entities, float delta) {
-        if (displayedHour != clock.elapsedHours()) {
-            displayedHour = clock.elapsedHours();
+        if (displayedMinute != clock.elapsedMinutes()) {
+            displayedMinute = clock.elapsedMinutes();
             display.setDate(clock.date());
         }
         controls.setSpeed(clock.speed());

@@ -21,17 +21,22 @@ public final class GameClock {
         return elapsedSeconds;
     }
 
+    public long elapsedMinutes() {
+        return (long) (elapsedSeconds * 60 / settings.secondsPerHour);
+    }
+
     public long elapsedHours() {
-        return (long) (elapsedSeconds / settings.secondsPerHour);
+        return elapsedMinutes() / 60;
     }
 
     public Date date() {
-        long hours = elapsedHours();
+        long minutes = elapsedMinutes();
+        long hours = minutes / 60;
         long days = hours / settings.hoursPerDay;
         long seasons = days / settings.daysPerSeason;
         int count = settings.seasons.size();
         return new Date(settings.startYear + seasons / count, settings.seasons.get((int) (seasons % count)),
-            (int) (days % settings.daysPerSeason) + 1, (int) (hours % settings.hoursPerDay));
+            (int) (days % settings.daysPerSeason) + 1, (int) (hours % settings.hoursPerDay), (int) (minutes % 60));
     }
 
     public List<Float> speeds() {
@@ -54,5 +59,5 @@ public final class GameClock {
         setSpeed(speed == 0 ? resumeSpeed : 0);
     }
 
-    public record Date(long year, String season, int day, int hour) {}
+    public record Date(long year, String season, int day, int hour, int minute) {}
 }

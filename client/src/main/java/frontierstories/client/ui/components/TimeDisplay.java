@@ -15,7 +15,7 @@ public final class TimeDisplay extends Label {
     }
 
     public void setDate(GameClock.Date current) {
-        setText(String.format(Locale.ROOT, "%d  /  %s  /  Day %d  /  %02d:00",
-            current.year(), current.season(), current.day(), current.hour()));
+        setText(String.format(Locale.ROOT, "%d  /  %s  /  Day %d  /  %02d:%02d",
+            current.year(), current.season(), current.day(), current.hour(), current.minute()));
     }
 }
