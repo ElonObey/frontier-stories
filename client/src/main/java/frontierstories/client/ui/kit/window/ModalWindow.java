@@ -1,0 +1,180 @@
+package frontierstories.client.ui.kit.window;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input.Buttons;
+import com.badlogic.gdx.graphics.Cursor.SystemCursor;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.utils.Align;
+import frontierstories.client.ui.kit.UiStage;
+import frontierstories.client.ui.kit.button.UiButton;
+import frontierstories.client.ui.kit.panel.Divider;
+
+public abstract class ModalWindow extends Table {
+    private static final float RESIZE_EDGE = 6f;
+    private static final float RESIZE_CORNER = 10f;
+    protected final UiStage stage;
+    protected final Table content = new Table();
+    private final Table header = new Table();
+    private final float contentWidth;
+    private boolean positioned;
+
+    protected ModalWindow(UiStage stage, float contentWidth) {
+        this.stage = stage;
+        this.contentWidth = contentWidth;
+        var theme = stage.theme();
+        setTouchable(Touchable.enabled);
+        header.setTouchable(Touchable.enabled);
+        header.setBackground(theme.header);
+        var close = new UiButton("\u00d7", theme.close, this::requestClose);
+        close.getLabel().setFontScale(2f);
+        header.add(close).size(32, 28).expandX().right();
+
+        var body = new ScrollPane(content, new ScrollPane.ScrollPaneStyle());
+        body.setScrollingDisabled(true, false);
+        body.setOverscroll(false, false);
+        setBackground(theme.panel);
+        pad(3);
+        add(header).growX().height(28).row();
+        add(new Divider(theme)).growX().height(1).row();
+        add(body).grow().pad(16, 20, 16, 20);
+        addCaptureListener(new DragListener());
+    }
+
+    public void open() {
+        stage.showModal(this);
+    }
+
+    public void requestClose() {
+        stage.showModal(null);
+    }
+
+    @Override
+    public Actor hit(float x, float y, boolean touchable) {
+        Actor hit = super.hit(x, y, touchable);
+        return hit == null && isVisible() ? this : hit;
+    }
+
+    @Override
+    public float getMinWidth() {
+        return Math.max(super.getMinWidth(), contentWidth + 40 + getPadX());
+    }
+
+    @Override
+    public float getMinHeight() {
+        return Math.max(super.getMinHeight(), getPrefHeight());
+    }
+
+    public void fitToStage() {
+        float width = Math.min(stage.getWidth(), Math.max(getMinWidth(), getWidth()));
+        float height = Math.min(stage.getHeight(), Math.max(getMinHeight(), getHeight()));
+        float maxX = stage.getWidth() - width;
+        float maxY = stage.getHeight() - height;
+        float x = positioned ? MathUtils.clamp(getX(), 0, maxX) : Math.round(maxX / 2);
+        float y = positioned ? MathUtils.clamp(getY(), 0, maxY) : Math.round(maxY / 2);
+        setBounds(x, y, width, height);
+        positioned = true;
+    }
+
+    private int resizeEdges(float x, float y) {
+        float right = getWidth() - x;
+        float top = getHeight() - y;
+        if (x < 0f || right < 0f || y < 0f || top < 0f) {
+            return 0;
+        }
+        float horizontalBand = Math.min(y, top) < RESIZE_CORNER ? RESIZE_CORNER : RESIZE_EDGE;
+        float verticalBand = Math.min(x, right) < RESIZE_CORNER ? RESIZE_CORNER : RESIZE_EDGE;
+        int horizontal = x < horizontalBand ? Align.left : right < horizontalBand ? Align.right : 0;
+        int vertical = y < verticalBand ? Align.bottom : top < verticalBand ? Align.top : 0;
+        return horizontal | vertical;
+    }
+
+    private static SystemCursor cursorFor(int edges) {
+        return switch (edges) {
+            case Align.left, Align.right -> SystemCursor.HorizontalResize;
+            case Align.top, Align.bottom -> SystemCursor.VerticalResize;
+            case Align.topLeft, Align.bottomRight -> SystemCursor.NWSEResize;
+            case Align.topRight, Align.bottomLeft -> SystemCursor.NESWResize;
+            default -> SystemCursor.Arrow;
+        };
+    }
+
+    private final class DragListener extends InputListener {
+        private final Rectangle start = new Rectangle();
+        private float pointerX;
+        private float pointerY;
+        private int edges;
+
+        @Override
+        public boolean mouseMoved(InputEvent event, float x, float y) {
+            Gdx.graphics.setSystemCursor(cursorFor(resizeEdges(x, y)));
+            return false;
+        }
+
+        @Override
+        public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
+            if (pointer == -1 && edges == 0 && (toActor == null || !toActor.isDescendantOf(ModalWindow.this))) {
+                Gdx.graphics.setSystemCursor(SystemCursor.Arrow);
+            }
+        }
+
+        @Override
+        public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+            if (button != Buttons.LEFT || edges != 0) {
+                return false;
+            }
+            edges = resizeEdges(x, y);
+            if (edges == 0 && event.getTarget() == header) edges = Align.center;
+            if (edges == 0) {
+                return false;
+            }
+            start.set(getX(), getY(), getWidth(), getHeight());
+            pointerX = event.getStageX();
+            pointerY = event.getStageY();
+            event.stop();
+            return true;
+        }
+
+        @Override
+        public void touchDragged(InputEvent event, float x, float y, int pointer) {
+            float dx = Math.round(event.getStageX() - pointerX);
+            float dy = Math.round(event.getStageY() - pointerY);
+            float left = start.x;
+            float right = start.x + start.width;
+            float bottom = start.y;
+            float top = start.y + start.height;
+            float stageWidth = getStage().getWidth();
+            float stageHeight = getStage().getHeight();
+            if (edges == Align.center) {
+                setPosition(MathUtils.clamp(left + dx, 0, Math.max(0, stageWidth - start.width)),
+                    MathUtils.clamp(bottom + dy, 0, Math.max(0, stageHeight - start.height)));
+                return;
+            }
+            float minWidth = Math.min(stageWidth, getMinWidth());
+            float minHeight = Math.min(stageHeight, getMinHeight());
+            if ((edges & Align.left) != 0) {
+                left = MathUtils.clamp(left + dx, 0f, Math.max(0f, right - minWidth));
+            } else if ((edges & Align.right) != 0) {
+                right = MathUtils.clamp(right + dx, Math.min(stageWidth, left + minWidth), stageWidth);
+            }
+            if ((edges & Align.bottom) != 0) {
+                bottom = MathUtils.clamp(bottom + dy, 0f, Math.max(0f, top - minHeight));
+            } else if ((edges & Align.top) != 0) {
+                top = MathUtils.clamp(top + dy, Math.min(stageHeight, bottom + minHeight), stageHeight);
+            }
+            setBounds(left, bottom, right - left, top - bottom);
+        }
+
+        @Override
+        public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
+            edges = 0;
+            Gdx.graphics.setSystemCursor(event.isTouchFocusCancel() ? SystemCursor.Arrow : cursorFor(resizeEdges(x, y)));
+        }
+    }
+}

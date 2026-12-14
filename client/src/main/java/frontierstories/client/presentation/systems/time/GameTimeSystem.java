@@ -1,6 +1,5 @@
 package frontierstories.client.presentation.systems.time;
 
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationSystem;
@@ -11,16 +10,17 @@ import frontierstories.common.simulation.GameClock;
 
 public final class GameTimeSystem extends PresentationSystem {
     private final GameClock clock;
-    private final BitmapFont font = new BitmapFont();
     private final Table panel = new Table();
-    private final TimeDisplay display = new TimeDisplay(font);
+    private final TimeDisplay display;
     private final TimeControls controls;
     private long displayedMinute = -1;
 
     public GameTimeSystem(PresentationContext context, GameClock clock) {
         super(context);
         this.clock = clock;
-        controls = new TimeControls(font, clock.speeds(), clock::setSpeed);
+        var theme = context.stage().theme();
+        display = new TimeDisplay(theme);
+        controls = new TimeControls(theme, clock.speeds(), clock::setSpeed);
         panel.setFillParent(true);
         panel.bottom().right().padRight(18).padBottom(12);
         panel.add(display).right().padBottom(4).row();
@@ -40,6 +40,5 @@ public final class GameTimeSystem extends PresentationSystem {
     @Override
     public void dispose() {
         panel.remove();
-        font.dispose();
     }
 }

@@ -1,10 +1,10 @@
 package frontierstories.client.screen;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
-import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import frontierstories.client.audio.AudioService;
 import frontierstories.client.config.ControlSettings;
 import frontierstories.client.input.InputAction;
@@ -14,6 +14,8 @@ import frontierstories.client.presentation.PresentationPipeline;
 import frontierstories.client.presentation.systems.background.SpaceBackdropSystem;
 import frontierstories.client.presentation.systems.camera.CameraControlSystem;
 import frontierstories.client.presentation.systems.time.GameTimeSystem;
+import frontierstories.client.ui.kit.UiStage;
+import frontierstories.client.ui.window.PauseMenu;
 import frontierstories.common.ecs.EntityRegistry;
 import frontierstories.common.event.EventBus;
 import frontierstories.common.simulation.GameClock;
@@ -27,7 +29,8 @@ public abstract class GameScreen extends Screen {
     private final InputMultiplexer processors = new InputMultiplexer();
     private InputProcessor previousInput;
     private final AudioService audioService;
-    private Stage stage;
+    private UiStage stage;
+    private PauseMenu pauseMenu;
     private PresentationPipeline presentation;
 
     protected GameScreen(AudioService audioService, GameClock clock) {
@@ -63,11 +66,22 @@ public abstract class GameScreen extends Screen {
     @Override
     public void show() {
         if (stage == null) {
-            stage = new Stage(new ScreenViewport());
+            stage = new UiStage();
+            pauseMenu = new PauseMenu(stage);
         }
         if (Gdx.input.getInputProcessor() != processors) {
             previousInput = Gdx.input.getInputProcessor();
             processors.clear();
+            processors.addProcessor(new InputAdapter() {
+                @Override
+                public boolean keyDown(int keycode) {
+                    if (keycode != Input.Keys.ESCAPE) return false;
+                    input.reset();
+                    if (stage.hasModal()) stage.closeModal();
+                    else pauseMenu.open();
+                    return true;
+                }
+            });
             if (previousInput != null) {
                 processors.addProcessor(previousInput);
             }
@@ -97,7 +111,7 @@ public abstract class GameScreen extends Screen {
     public void resize(int width, int height) {
         super.resize(width, height);
         if (stage != null && width > 0 && height > 0) {
-            stage.getViewport().update(width, height, true);
+            stage.resize(width, height);
         }
     }
 
@@ -105,6 +119,9 @@ public abstract class GameScreen extends Screen {
     public void render(float delta) {
         input.beginFrame(Gdx.input);
         try {
+            if (stage.hasModal()) {
+                input.reset();
+            }
             updateGame(input, delta);
             events.dispatch();
             super.render(delta);
@@ -146,6 +163,7 @@ public abstract class GameScreen extends Screen {
         } finally {
             presentation = null;
             if (stage != null) {
+                pauseMenu = null;
                 stage.dispose();
                 stage = null;
             }
