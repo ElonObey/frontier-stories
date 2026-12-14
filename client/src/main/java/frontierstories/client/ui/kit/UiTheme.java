@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.ProgressBar;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
@@ -30,6 +31,7 @@ public final class UiTheme implements Disposable {
     public final Label.LabelStyle clockTime;
     public final TextButton.TextButtonStyle accent;
     public final TextButton.TextButtonStyle warning;
+    public final ProgressBar.ProgressBarStyle progress = new ProgressBar.ProgressBarStyle();
     public final ScrollPane.ScrollPaneStyle scrollPane = new ScrollPane.ScrollPaneStyle();
     public final Drawable header;
     public final TextButton.TextButtonStyle restore = new TextButton.TextButtonStyle();
@@ -79,6 +81,10 @@ public final class UiTheme implements Disposable {
         label = new Label.LabelStyle(font, text);
         clockTime = new Label.LabelStyle(clockFont, highlight);
         title = new Label.LabelStyle(font, muted);
+        progress.background = white.tint(border);
+        progress.background.setMinHeight(8);
+        progress.knobBefore = white.tint(accentColor);
+        progress.knobBefore.setMinHeight(8);
         scrollPane.vScroll = solid(surface);
         scrollPane.vScrollKnob = solid(accentColor);
         scrollPane.vScrollKnob.setMinWidth(6);
@@ -125,6 +131,18 @@ public final class UiTheme implements Disposable {
         style.down = framedSurface(270, 38, surface, edge, true);
         style.pressedOffsetY = -1;
         return style;
+    }
+
+    public static BitmapFont titleFont(String title) {
+        var generator = new FreeTypeFontGenerator(Gdx.files.classpath("assets/fonts/oswald/Oswald.ttf"));
+        try {
+            var params = new FreeTypeFontGenerator.FreeTypeFontParameter();
+            params.size = 48;
+            params.characters = title;
+            return generator.generateFont(params);
+        } finally {
+            generator.dispose();
+        }
     }
 
     private Texture upload(Pixmap map) {

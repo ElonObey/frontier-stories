@@ -12,10 +12,10 @@ public final class SpaceBackdropSystem extends PresentationSystem {
     private final boolean animated = new GraphicsSettings().backgroundAnimation;
     private final GameClock clock;
 
-    public SpaceBackdropSystem(PresentationContext context, GameClock clock) {
+    public SpaceBackdropSystem(PresentationContext context, GameClock clock, SpaceBackdrop backdrop) {
         super(context);
         this.clock = clock;
-        backdrop = SpaceBackdrop.load();
+        this.backdrop = backdrop;
     }
 
     @Override

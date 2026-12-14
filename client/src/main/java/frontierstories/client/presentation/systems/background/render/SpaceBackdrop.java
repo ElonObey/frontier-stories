@@ -1,7 +1,6 @@
 package frontierstories.client.presentation.systems.background.render;
 
 import com.badlogic.gdx.assets.AssetManager;
-import com.badlogic.gdx.assets.loaders.resolvers.ClasspathFileHandleResolver;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
@@ -12,6 +11,7 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import frontierstories.client.presentation.systems.background.render.BackdropData.Layer;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 import static frontierstories.client.presentation.systems.background.render.BackgroundSprites.wrap;
 
@@ -23,22 +23,13 @@ public final class SpaceBackdrop implements Disposable {
     private final BackgroundDrift drift;
     private final List<Layer> layers;
     private final float updatesPerSecond;
-    private final AssetManager assets;
 
-    public static SpaceBackdrop load() {
-        var assets = new AssetManager(new ClasspathFileHandleResolver());
-        try {
-            var data = BackdropData.queueAssets(assets);
-            assets.finishLoading();
-            return new SpaceBackdrop(assets, data);
-        } catch (RuntimeException exception) {
-            assets.dispose();
-            throw exception;
-        }
+    public static Supplier<SpaceBackdrop> queue(AssetManager assets) {
+        var data = BackdropData.queueAssets(assets);
+        return () -> new SpaceBackdrop(assets, data);
     }
 
     private SpaceBackdrop(AssetManager assets, BackdropData data) {
-        this.assets = assets;
         var settings = data.settings();
         updatesPerSecond = settings.updatesPerSecond();
         layers = data.layers();
@@ -86,6 +77,5 @@ public final class SpaceBackdrop implements Disposable {
     public void dispose() {
         sprites.dispose();
         batch.dispose();
-        assets.dispose();
     }
 }

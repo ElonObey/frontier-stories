@@ -13,6 +13,7 @@ import frontierstories.client.input.InputService;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationPipeline;
 import frontierstories.client.presentation.systems.background.SpaceBackdropSystem;
+import frontierstories.client.presentation.systems.background.render.SpaceBackdrop;
 import frontierstories.client.presentation.systems.camera.CameraControlSystem;
 import frontierstories.client.presentation.systems.time.GameTimeSystem;
 import frontierstories.client.ui.components.FpsDisplay;
@@ -33,12 +34,14 @@ public abstract class GameScreen extends Screen {
     private InputProcessor previousInput;
     private final AudioService audioService;
     private final Runnable returnToMenu;
+    private final SpaceBackdrop backdrop;
     private UiStage stage;
     private PauseMenu pauseMenu;
     private PresentationPipeline presentation;
 
-    protected GameScreen(AudioService audioService, GameClock clock, Runnable returnToMenu) {
+    protected GameScreen(AudioService audioService, GameClock clock, Runnable returnToMenu, SpaceBackdrop backdrop) {
         this.returnToMenu = returnToMenu;
+        this.backdrop = backdrop;
         this.clock = clock;
         this.audioService = audioService;
     }
@@ -64,7 +67,7 @@ public abstract class GameScreen extends Screen {
 
     private void registerPresentationSystems(PresentationPipeline presentation, PresentationContext context) {
         presentation.addSystem(new CameraControlSystem(context));
-        presentation.addSystem(new SpaceBackdropSystem(context, clock));
+        presentation.addSystem(new SpaceBackdropSystem(context, clock, backdrop));
         var time = new GameTimeSystem(context, clock);
         presentation.addSystem(time);
 
@@ -137,9 +140,7 @@ public abstract class GameScreen extends Screen {
             events.dispatch();
             super.render(delta);
             presentation.update(delta);
-            stage.getViewport().apply();
-            stage.act(delta);
-            stage.draw();
+            drawStage(stage, delta);
         } finally {
             input.endFrame();
         }
