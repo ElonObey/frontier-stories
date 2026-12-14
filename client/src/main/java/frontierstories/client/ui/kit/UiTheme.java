@@ -21,8 +21,10 @@ import java.util.Random;
 public final class UiTheme implements Disposable {
     private final List<Texture> textures = new ArrayList<>();
     private final BitmapFont font;
+    private final BitmapFont clockFont;
     public final Label.LabelStyle label;
     public final Label.LabelStyle title;
+    public final Label.LabelStyle clockTime;
     public final TextButton.TextButtonStyle accent;
     public final TextButton.TextButtonStyle warning;
     public final Drawable header = solid("28211e");
@@ -39,12 +41,16 @@ public final class UiTheme implements Disposable {
             params.characters = FreeTypeFontGenerator.DEFAULT_CHARS + "\u00d7";
             params.size = 18;
             font = generator.generateFont(params);
+
+            params.characters = "0123456789:";
+            params.kerning = false;
+            clockFont = generator.generateFont(params);
+            clockFont.setFixedWidthGlyphs("0123456789");
         } finally {
             generator.dispose();
         }
-        label = new Label.LabelStyle(font, Color.valueOf("e1ebff"));
-        accent = textButton("83e5ff");
-        warning = textButton("ffbd76");
+        label = new Label.LabelStyle(font, Color.valueOf("cfbcaa"));
+        clockTime = new Label.LabelStyle(clockFont, Color.valueOf("ffd49a"));
         title = new Label.LabelStyle(font, Color.valueOf("948576"));
         close.font = font;
         close.fontColor = Color.valueOf("cfbcaa");
@@ -53,16 +59,20 @@ public final class UiTheme implements Disposable {
         primary = button("493b32", "89725c", "e3ceb7");
         danger = button("3b2b26", "724f42", "c6ac98");
         primary.disabled = surface(270, 38, "282322", "443b34", true);
+        accent = toggleButton("604731", "bc8c56", "ffd49a");
+        warning = toggleButton("5b3228", "b76449", "ffb29a");
         primary.disabledFontColor = Color.valueOf("948779");
     }
 
-    private TextButton.TextButtonStyle textButton(String checked) {
-        var style = new TextButton.TextButtonStyle();
-        style.font = font;
-        style.fontColor = Color.valueOf("abb9cb");
-        style.overFontColor = Color.WHITE;
-        style.downFontColor = Color.valueOf("70abbf");
-        style.checkedFontColor = Color.valueOf(checked);
+    private TextButton.TextButtonStyle toggleButton(String face, String edge, String text) {
+        var style = new TextButton.TextButtonStyle(primary);
+        style.up = surface(36, 38, "282322", "443b34", true);
+        style.over = surface(36, 38, "493b32", "c4a684", true);
+        style.down = surface(36, 38, "302521", edge, true);
+        style.fontColor = Color.valueOf("c1b09e");
+        style.checked = surface(36, 38, face, edge, true);
+        style.checkedOver = surface(36, 38, face, "d6af87", true);
+        style.checkedFontColor = Color.valueOf(text);
         return style;
     }
 
@@ -119,6 +129,7 @@ public final class UiTheme implements Disposable {
             }
         }
         var background = new NinePatchDrawable(new NinePatch(upload(map), 7, 7, 7, 7));
+        if (!button) background.setMinWidth(14);
         background.setMinHeight(14);
         return background;
     }
@@ -126,6 +137,7 @@ public final class UiTheme implements Disposable {
     @Override
     public void dispose() {
         textures.forEach(Texture::dispose);
+        clockFont.dispose();
         font.dispose();
     }
 }

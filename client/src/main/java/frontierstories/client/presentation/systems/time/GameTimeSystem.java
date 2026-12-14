@@ -22,9 +22,9 @@ public final class GameTimeSystem extends PresentationSystem {
         display = new TimeDisplay(theme);
         controls = new TimeControls(theme, clock.speeds(), clock::setSpeed);
         panel.setFillParent(true);
-        panel.bottom().right().padRight(18).padBottom(12);
-        panel.add(display).right().padBottom(4).row();
-        panel.add(controls).right();
+        panel.bottom().right().padRight(12).padBottom(12);
+        panel.add(controls).fillY().spaceRight(6);
+        panel.add(display).fillY();
         context.stage().addActor(panel);
     }
 
