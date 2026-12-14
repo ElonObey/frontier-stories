@@ -32,11 +32,13 @@ public abstract class GameScreen extends Screen {
     private final InputMultiplexer processors = new InputMultiplexer();
     private InputProcessor previousInput;
     private final AudioService audioService;
+    private final Runnable returnToMenu;
     private UiStage stage;
     private PauseMenu pauseMenu;
     private PresentationPipeline presentation;
 
-    protected GameScreen(AudioService audioService, GameClock clock) {
+    protected GameScreen(AudioService audioService, GameClock clock, Runnable returnToMenu) {
+        this.returnToMenu = returnToMenu;
         this.clock = clock;
         this.audioService = audioService;
     }
@@ -81,7 +83,7 @@ public abstract class GameScreen extends Screen {
     public void show() {
         if (stage == null) {
             stage = new UiStage();
-            pauseMenu = new PauseMenu(stage);
+            pauseMenu = new PauseMenu(stage, returnToMenu);
         }
         if (Gdx.input.getInputProcessor() != processors) {
             previousInput = Gdx.input.getInputProcessor();

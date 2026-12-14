@@ -15,8 +15,8 @@ public class SingleplayerScreen extends GameScreen {
     private final List<InputAction> speedActions = clock().speeds().stream().map(InputActions::timeSpeed).toList();
     private SimulationPipeline simulation;
 
-    public SingleplayerScreen(AudioService audioService) {
-        super(audioService, new GameClock());
+    public SingleplayerScreen(AudioService audioService, Runnable returnToMenu) {
+        super(audioService, new GameClock(), returnToMenu);
         simulationContext = new SimulationContext(entityRegistry(), events(), clock());
         speedActions.forEach(this::registerOptionalAction);
     }

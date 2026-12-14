@@ -1,6 +1,7 @@
 package frontierstories.client;
 
 import frontierstories.client.audio.AudioService;
+import frontierstories.client.screen.MainMenuScreen;
 import frontierstories.client.screen.Screen;
 import frontierstories.client.screen.SingleplayerScreen;
 
@@ -12,11 +13,15 @@ public class FrontierStories extends com.badlogic.gdx.Game {
     @Override
     public void create() {
         audioService.start();
-        showSingleplayer();
+        showMainMenu();
+    }
+
+    public void showMainMenu() {
+        showScreen(new MainMenuScreen(this::showSingleplayer));
     }
 
     public void showSingleplayer() {
-        showScreen(new SingleplayerScreen(audioService));
+        showScreen(new SingleplayerScreen(audioService, this::showMainMenu));
     }
 
     public void showScreen(Screen next) {

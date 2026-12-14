@@ -13,7 +13,7 @@ import static frontierstories.client.localization.Localization.text;
 public final class PauseMenu extends ModalWindow {
     private SettingsWindow settings;
 
-    public PauseMenu(UiStage stage) {
+    public PauseMenu(UiStage stage, Runnable returnToMenu) {
         super(stage, 270, text("menu.title"));
         var theme = stage.theme();
         var quit = new ConfirmationWindow(stage, text("menu.confirmQuit"), text("menu.quit"), () -> Gdx.app.exit());
@@ -28,7 +28,9 @@ public final class PauseMenu extends ModalWindow {
         disabled(text("menu.credits"));
         disabled(text("menu.changelog"));
         divider();
-        disabled(text("menu.mainMenu"));
+        var leave = new ConfirmationWindow(stage, text("menu.confirmReturn"), text("menu.mainMenu"),
+            () -> Gdx.app.postRunnable(returnToMenu));
+        content.add(new UiButton(text("menu.mainMenu"), theme.primary, leave::open)).row();
         content.add(new UiButton(text("menu.quit"), theme.danger, quit::open));
     }
 
