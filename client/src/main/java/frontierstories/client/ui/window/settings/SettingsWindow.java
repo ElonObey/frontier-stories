@@ -7,68 +7,72 @@ import frontierstories.client.config.ControlSettings;
 import frontierstories.client.config.GeneralSettings;
 import frontierstories.client.input.InputAction;
 import frontierstories.client.input.InputActions;
+import frontierstories.client.localization.Localization;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.kit.panel.TabPanel;
 import frontierstories.client.ui.kit.text.UiLabel;
 import frontierstories.client.ui.kit.window.ModalWindow;
 import frontierstories.common.config.GameClockSettings;
 
+import static frontierstories.client.localization.Localization.text;
+
 public final class SettingsWindow extends ModalWindow {
     public SettingsWindow(UiStage stage) {
-        super(stage, 560, "SETTINGS");
+        super(stage, 560, text("menu.settings"));
         var tabs = new TabPanel(stage.theme());
-        tabs.addTab("GENERAL", general());
-        tabs.addTab("INTERFACE", interfacePage());
-        tabs.addTab("GRAPHICS", new Table());
-        tabs.addTab("AUDIO", audio());
-        tabs.addTab("CONTROLS", controls(new GameClockSettings()));
+        tabs.addTab(text("settings.general"), general());
+        tabs.addTab(text("settings.interface"), interfacePage());
+        tabs.addTab(text("settings.graphics"), new Table());
+        tabs.addTab(text("settings.audio"), audio());
+        tabs.addTab(text("settings.controls"), controls(new GameClockSettings()));
         content.add(tabs).grow().minHeight(400);
     }
 
     private Table general() {
         var general = new GeneralSettings();
         var page = new Table().top();
-        row(page, "Developer mode", general.developerMode() ? "Enabled" : "Disabled");
+        row(page, text("settings.developerMode"), general.developerMode() ? text("ui.enabled") : text("ui.disabled"));
         return page;
     }
 
     private Table interfacePage() {
         var page = new Table().top();
-        row(page, "Interface size", stage.scalePercent() + "%");
+        row(page, text("settings.language"), text("language.name"));
+        row(page, text("settings.interfaceScale"), stage.scalePercent() + "%");
         return page;
     }
 
     private Table audio() {
         var audio = new AudioSettings();
         var page = new Table().top();
-        row(page, "Audio", audio.enabled() ? "On" : "Off");
-        row(page, "Master volume", audio.masterVolume() + "%");
-        row(page, "Music volume", audio.musicVolume() + "%");
+        row(page, text("settings.sound"), audio.enabled() ? text("ui.on") : text("ui.off"));
+        row(page, text("settings.masterVolume"), audio.masterVolume() + "%");
+        row(page, text("settings.musicVolume"), audio.musicVolume() + "%");
         return page;
     }
 
     private Table controls(GameClockSettings clock) {
         var page = new Table().top();
         var keys = new ControlSettings();
-        binding(page, keys, "Move up", InputActions.CAMERA_UP);
-        binding(page, keys, "Move down", InputActions.CAMERA_DOWN);
-        binding(page, keys, "Move left", InputActions.CAMERA_LEFT);
-        binding(page, keys, "Move right", InputActions.CAMERA_RIGHT);
-        binding(page, keys, "Camera boost", InputActions.CAMERA_BOOST);
-        binding(page, keys, "Drag camera", InputActions.CAMERA_DRAG);
-        binding(page, keys, "Zoom in", InputActions.CAMERA_ZOOM_IN);
-        binding(page, keys, "Zoom out", InputActions.CAMERA_ZOOM_OUT);
-        binding(page, keys, "Pause", InputActions.TIME_PAUSE);
+        binding(page, keys, text("controls.up"), InputActions.CAMERA_UP);
+        binding(page, keys, text("controls.down"), InputActions.CAMERA_DOWN);
+        binding(page, keys, text("controls.left"), InputActions.CAMERA_LEFT);
+        binding(page, keys, text("controls.right"), InputActions.CAMERA_RIGHT);
+        binding(page, keys, text("controls.boost"), InputActions.CAMERA_BOOST);
+        binding(page, keys, text("controls.drag"), InputActions.CAMERA_DRAG);
+        binding(page, keys, text("controls.zoomIn"), InputActions.CAMERA_ZOOM_IN);
+        binding(page, keys, text("controls.zoomOut"), InputActions.CAMERA_ZOOM_OUT);
+        binding(page, keys, text("controls.pause"), InputActions.TIME_PAUSE);
         for (float speed : clock.speeds) {
-            binding(page, keys, "Speed " + speed + "x", InputActions.timeSpeed(speed));
+            binding(page, keys, Localization.format("controls.speed", Localization.speedLabel(speed)), InputActions.timeSpeed(speed));
         }
-        row(page, "Menu", "Esc");
+        row(page, text("controls.menu"), text("controls.escape"));
         return page;
     }
 
     private void binding(Table page, ControlSettings keys, String name, InputAction action) {
         var bindings = keys.optionalBindings(action.id().path());
-        row(page, name, bindings.length == 0 ? "Unbound" : String.join(",", bindings));
+        row(page, name, bindings.length == 0 ? text("controls.unbound") : String.join(",", bindings));
     }
 
     private void row(Table page, String name, Object value) {

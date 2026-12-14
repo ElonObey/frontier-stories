@@ -8,26 +8,28 @@ import frontierstories.client.ui.kit.window.ConfirmationWindow;
 import frontierstories.client.ui.kit.window.ModalWindow;
 import frontierstories.client.ui.window.settings.SettingsWindow;
 
+import static frontierstories.client.localization.Localization.text;
+
 public final class PauseMenu extends ModalWindow {
     private SettingsWindow settings;
 
     public PauseMenu(UiStage stage) {
-        super(stage, 270, "MENU");
+        super(stage, 270, text("menu.title"));
         var theme = stage.theme();
-        var quit = new ConfirmationWindow(stage, "QUIT GAME?", "QUIT GAME", () -> Gdx.app.exit());
+        var quit = new ConfirmationWindow(stage, text("menu.confirmQuit"), text("menu.quit"), () -> Gdx.app.exit());
         content.defaults().growX().height(38).spaceBottom(5);
-        content.add(new UiButton("CONTINUE", theme.primary, this::requestClose)).row();
-        disabled("QUICK SAVE");
-        disabled("SAVE GAME");
+        content.add(new UiButton(text("menu.continue"), theme.primary, this::requestClose)).row();
+        disabled(text("menu.quickSave"));
+        disabled(text("menu.saveGame"));
         divider();
-        disabled("LOAD GAME");
-        content.add(new UiButton("SETTINGS", theme.primary, this::openSettings)).row();
-        disabled("GUIDE");
-        disabled("CREDITS");
-        disabled("CHANGELOG");
+        disabled(text("menu.loadGame"));
+        content.add(new UiButton(text("menu.settings"), theme.primary, this::openSettings)).row();
+        disabled(text("menu.guide"));
+        disabled(text("menu.credits"));
+        disabled(text("menu.changelog"));
         divider();
-        disabled("RETURN TO MAIN MENU");
-        content.add(new UiButton("QUIT GAME", theme.danger, quit::open));
+        disabled(text("menu.mainMenu"));
+        content.add(new UiButton(text("menu.quit"), theme.danger, quit::open));
     }
 
     private void openSettings() {

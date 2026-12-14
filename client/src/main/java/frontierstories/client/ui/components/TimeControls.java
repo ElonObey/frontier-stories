@@ -1,6 +1,7 @@
 package frontierstories.client.ui.components;
 
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import frontierstories.client.localization.Localization;
 import frontierstories.client.ui.kit.UiTheme;
 import frontierstories.client.ui.kit.button.UiButton;
 
@@ -19,7 +20,7 @@ public final class TimeControls extends Table {
         for (int i = 0; i < buttons.length; i++) {
             float speed = speeds.get(i);
             var style = speed == 0 ? theme.warning : theme.accent;
-            String label = Float.toString(speed).replaceFirst("\\.0$", "") + "x";
+            String label = Localization.speedLabel(speed);
             var button = new UiButton(label, style, () -> onSpeedSelected.accept(speed));
             button.setProgrammaticChangeEvents(false);
             buttons[i] = button;

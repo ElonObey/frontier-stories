@@ -2,11 +2,10 @@ package frontierstories.client.ui.components;
 
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
+import frontierstories.client.localization.Localization;
 import frontierstories.client.ui.kit.UiTheme;
 import frontierstories.client.ui.kit.text.UiLabel;
 import frontierstories.common.simulation.GameClock;
-
-import java.util.Locale;
 
 public final class TimeDisplay extends Table {
     private final UiLabel year;
@@ -33,8 +32,8 @@ public final class TimeDisplay extends Table {
 
     public void setDate(GameClock.Date current) {
         year.setText(Long.toString(current.year()));
-        season.setText(current.season().toUpperCase(Locale.ROOT));
-        day.setText("DAY " + current.day());
-        time.setText(String.format(Locale.ROOT, "%02d:%02d", current.hour(), current.minute()));
+        season.setText(Localization.seasonName(current.season()));
+        day.setText(Localization.format("time.day", current.day()));
+        time.setText(Localization.format("time.clock", current.hour(), current.minute()));
     }
 }
