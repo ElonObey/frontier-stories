@@ -59,15 +59,16 @@ public final class UiTheme implements Disposable {
         scrollPane.vScrollKnob = solid("a48568");
         scrollPane.vScrollKnob.setMinWidth(6);
         scrollPane.vScrollKnob.setMinHeight(24);
-        var square = restoreIcon();
+        var arrows = restoreIcon();
         restore.font = font;
-        restore.up = square.tint(Color.valueOf("cfbcaa"));
-        restore.over = square.tint(Color.valueOf("ffd49a"));
-        restore.down = square.tint(Color.valueOf("a48568"));
+        restore.up = arrows.tint(label.fontColor);
+        restore.over = arrows.tint(Color.valueOf("ffd49a"));
+        restore.down = arrows.tint(Color.valueOf("a48568"));
+        var cross = closeIcon();
         close.font = font;
-        close.fontColor = Color.valueOf("cfbcaa");
-        close.overFontColor = Color.valueOf("ff625c");
-        close.downFontColor = Color.valueOf("e33d37");
+        close.up = cross.tint(label.fontColor);
+        close.over = cross.tint(Color.valueOf("ff625c"));
+        close.down = cross.tint(Color.valueOf("e33d37"));
         primary = button("493b32", "89725c", "e3ceb7");
         danger = button("3b2b26", "724f42", "c6ac98");
         primary.disabled = surface(270, 38, "282322", "443b34", true);
@@ -111,10 +112,23 @@ public final class UiTheme implements Disposable {
     }
 
     private TextureRegionDrawable restoreIcon() {
-        var map = new Pixmap(32, 28, Pixmap.Format.RGBA8888);
+        var map = new Pixmap(22, 28, Pixmap.Format.RGBA8888);
         map.setColor(Color.WHITE);
-        map.drawRectangle(10, 8, 12, 12);
-        map.drawRectangle(11, 9, 10, 10);
+        map.drawLine(16, 8, 12, 12);
+        map.drawLine(12, 9, 12, 12);
+        map.drawLine(12, 12, 15, 12);
+
+        map.drawLine(5, 19, 9, 15);
+        map.drawLine(6, 15, 9, 15);
+        map.drawLine(9, 15, 9, 18);
+        return new TextureRegionDrawable(upload(map));
+    }
+
+    private TextureRegionDrawable closeIcon() {
+        var map = new Pixmap(22, 28, Pixmap.Format.RGBA8888);
+        map.setColor(Color.WHITE);
+        map.drawLine(5, 8, 16, 19);
+        map.drawLine(5, 19, 16, 8);
         return new TextureRegionDrawable(upload(map));
     }
 

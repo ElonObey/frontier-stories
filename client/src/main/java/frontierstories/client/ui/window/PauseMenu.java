@@ -12,7 +12,7 @@ public final class PauseMenu extends ModalWindow {
     private SettingsWindow settings;
 
     public PauseMenu(UiStage stage) {
-        super(stage, 270);
+        super(stage, 270, "MENU");
         var theme = stage.theme();
         var quit = new ConfirmationWindow(stage, "QUIT GAME?", "QUIT GAME", () -> Gdx.app.exit());
         content.defaults().growX().height(38).spaceBottom(5);

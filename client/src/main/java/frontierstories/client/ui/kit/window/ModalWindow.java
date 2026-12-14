@@ -19,6 +19,8 @@ import frontierstories.client.ui.kit.text.UiLabel;
 
 public abstract class ModalWindow extends Table {
     private static final float MAX_SCREEN_FRACTION = 0.8f;
+    private static final float CONTENT_INSET = 20f;
+    private static final float SCROLL_INSET = 7f;
     private static final float RESIZE_EDGE = 6f;
     private static final float RESIZE_CORNER = 10f;
     protected final UiStage stage;
@@ -38,17 +40,16 @@ public abstract class ModalWindow extends Table {
         setTouchable(Touchable.enabled);
         header.setTouchable(Touchable.enabled);
         header.setBackground(theme.header);
+        header.padLeft(CONTENT_INSET).padRight(CONTENT_INSET);
         var caption = new UiLabel(title, theme.title, Align.left);
         caption.setEllipsis(true);
         caption.setTouchable(Touchable.disabled);
-        header.add(caption).minWidth(0).prefWidth(0).growX().padLeft(10);
-        header.add(new UiButton("", theme.restore, this::restoreSize)).size(32, 28);
-        var close = new UiButton("\u00d7", theme.close, this::requestClose);
-        close.getLabel().setFontScale(2f);
-        header.add(close).size(32, 28);
+        header.add(caption).minWidth(0).prefWidth(0).growX();
+        header.add(new UiButton("", theme.restore, this::restoreSize)).size(22, 28);
+        header.add(new UiButton("", theme.close, this::requestClose)).size(22, 28);
 
         var padded = new Table();
-        padded.add(content).grow().padRight(13);
+        padded.add(content).grow().padRight(CONTENT_INSET - SCROLL_INSET);
         var body = new ScrollPane(padded, theme.scrollPane);
         body.setFadeScrollBars(false);
         body.setScrollbarsOnTop(true);
@@ -72,7 +73,7 @@ public abstract class ModalWindow extends Table {
         pad(3);
         add(header).growX().height(28).row();
         add(new Divider(theme)).growX().height(1).row();
-        add(body).grow().pad(16, 20, 16, 7);
+        add(body).grow().pad(16, CONTENT_INSET, 16, SCROLL_INSET);
         addCaptureListener(new DragListener());
         addListener(event -> event instanceof InputEvent input
             && input.getType() == InputEvent.Type.touchDown);
@@ -88,7 +89,7 @@ public abstract class ModalWindow extends Table {
 
     @Override
     public float getMinWidth() {
-        return Math.max(super.getMinWidth(), contentWidth + 40 + getPadX());
+        return Math.max(super.getMinWidth(), contentWidth + 2 * CONTENT_INSET + getPadX());
     }
 
     @Override
