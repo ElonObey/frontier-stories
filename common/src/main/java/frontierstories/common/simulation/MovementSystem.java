@@ -1,0 +1,79 @@
+package frontierstories.common.simulation;
+
+import frontierstories.common.components.MovementComponent;
+import frontierstories.common.components.MovementComponent.Target;
+import frontierstories.common.components.SquadComponent;
+import frontierstories.common.components.TransformComponent;
+import frontierstories.common.components.TransformComponent.Direction;
+import frontierstories.common.ecs.Entity;
+import frontierstories.common.event.EventRegistry.Subscription;
+
+import java.util.UUID;
+
+public final class MovementSystem implements SimulationSystem {
+    public record Order(UUID playerId, Entity member, Target target) {}
+
+    private final Subscription orders;
+
+    public MovementSystem(SimulationContext context) {
+        orders = context.events().subscribe(Order.class, order -> {
+            var member = order.member();
+            var squad = member.get(SquadComponent.class);
+            var motion = member.get(MovementComponent.class);
+            if (squad == null || !squad.playerId().equals(order.playerId()) || motion == null
+                    || !context.entityRegistry().contains(member) || member.get(TransformComponent.class) == null) return;
+            member.add(new MovementComponent(motion.speed(), motion.velocityX(), motion.velocityY(), order.target()));
+        });
+    }
+
+    @Override
+    public void update(Iterable<Entity> entities, float delta) {
+        if (!(delta > 0) || !Float.isFinite(delta)) return;
+        int steps = (int) Math.ceil(delta * 60);
+        for (var entity : entities) {
+            var motion = entity.get(MovementComponent.class);
+            if (motion == null || motion.target() == null) continue;
+            var transform = entity.get(TransformComponent.class);
+            if (transform != null) move(entity, transform, motion, steps, delta / steps);
+        }
+    }
+
+    private static void move(Entity entity, TransformComponent transform, MovementComponent motion,
+                             int steps, float dt) {
+        float x = transform.x(), y = transform.y();
+        float vx = motion.velocityX(), vy = motion.velocityY();
+        float acceleration = motion.speed() * 5f;
+        var target = motion.target();
+        var direction = transform.direction();
+        for (int i = 0; i < steps; i++) {
+            float dx = target.x() - x, dy = target.y() - y;
+            float distance = (float) Math.hypot(dx, dy);
+            if (distance <= 2f) {
+                x = target.x();
+                y = target.y();
+                vx = vy = 0;
+                target = null;
+                break;
+            }
+            float speed = Math.min(motion.speed(), (float) Math.sqrt(2 * acceleration * distance));
+            float changeX = dx / distance * speed - vx;
+            float changeY = dy / distance * speed - vy;
+            float change = (float) Math.hypot(changeX, changeY);
+            float factor = change > acceleration * dt ? acceleration * dt / change : 1f;
+            float nextX = vx + changeX * factor, nextY = vy + changeY * factor;
+            x += (vx + nextX) * 0.5f * dt;
+            y += (vy + nextY) * 0.5f * dt;
+            vx = nextX;
+            vy = nextY;
+            if (Math.abs(vx) > Math.abs(vy)) direction = vx > 0 ? Direction.EAST : Direction.WEST;
+            else if (vy != 0) direction = vy > 0 ? Direction.SOUTH : Direction.NORTH;
+        }
+        entity.add(new TransformComponent(x, y, direction));
+        entity.add(new MovementComponent(motion.speed(), vx, vy, target));
+    }
+
+    @Override
+    public void dispose() {
+        orders.close();
+    }
+}

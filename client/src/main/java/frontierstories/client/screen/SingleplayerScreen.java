@@ -11,6 +11,7 @@ import frontierstories.common.components.NameComponent;
 import frontierstories.common.components.SquadComponent;
 import frontierstories.common.prototypes.PrototypeRegistry;
 import frontierstories.common.simulation.GameClock;
+import frontierstories.common.simulation.MovementSystem;
 import frontierstories.common.simulation.SimulationContext;
 import frontierstories.common.simulation.SimulationPipeline;
 
@@ -37,6 +38,7 @@ public class SingleplayerScreen extends GameScreen {
     }
 
     protected void registerSimulationSystems(SimulationPipeline simulation, SimulationContext context) {
+        simulation.addSystem(new MovementSystem(context));
     }
 
     @Override

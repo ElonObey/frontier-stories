@@ -67,6 +67,10 @@ public final class InputService extends InputAdapter {
         return state;
     }
 
+    boolean matchesButton(InputAction action, int button) {
+        return state(action).bindings.contains(new InputBinding(InputBinding.Type.BUTTON, button));
+    }
+
     public boolean isPressed(InputAction action) {
         return !state(action).held.isEmpty();
     }

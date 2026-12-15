@@ -18,6 +18,10 @@ public class EntityRegistry {
         return entity;
     }
 
+    public boolean contains(Entity entity) {
+        return entities.contains(entity);
+    }
+
     public boolean removeEntity(Entity entity) {
         return entities.remove(entity);
     }

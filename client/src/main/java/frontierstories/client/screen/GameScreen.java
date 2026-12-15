@@ -5,16 +5,19 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import frontierstories.client.audio.AudioService;
 import frontierstories.client.config.ControlSettings;
 import frontierstories.client.input.InputAction;
 import frontierstories.client.input.InputService;
+import frontierstories.client.input.SquadOrders;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationPipeline;
 import frontierstories.client.presentation.systems.background.SpaceBackdropSystem;
 import frontierstories.client.presentation.systems.background.render.SpaceBackdrop;
 import frontierstories.client.presentation.systems.camera.CameraControlSystem;
+import frontierstories.client.presentation.systems.movement.RouteRenderSystem;
 import frontierstories.client.presentation.systems.sprites.BodySpriteSystem;
 import frontierstories.client.presentation.systems.sprites.SpriteRenderSystem;
 import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
@@ -24,10 +27,13 @@ import frontierstories.client.ui.components.GameBar;
 import frontierstories.client.ui.components.SquadBar;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.window.PauseMenu;
+import frontierstories.common.ecs.Entity;
 import frontierstories.common.ecs.EntityRegistry;
 import frontierstories.common.event.EventBus;
 import frontierstories.common.simulation.GameClock;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.UUID;
 
 public abstract class GameScreen extends Screen {
@@ -43,6 +49,8 @@ public abstract class GameScreen extends Screen {
     private final SpaceBackdrop backdrop;
     private final SpriteRegistry sprites;
     private final UUID localPlayerId;
+    private final Set<Entity> selected = new LinkedHashSet<>();
+    private SquadOrders orders;
     private UiStage stage;
     private PauseMenu pauseMenu;
     private PresentationPipeline presentation;
@@ -84,16 +92,20 @@ public abstract class GameScreen extends Screen {
         presentation.addSystem(new CameraControlSystem(context));
         presentation.addSystem(new SpaceBackdropSystem(context, clock, backdrop));
         presentation.addSystem(new BodySpriteSystem(context));
+        orders = new SquadOrders(context, localPlayerId, selected);
+        presentation.addSystem(new RouteRenderSystem(context, selected, orders));
         presentation.addSystem(new SpriteRenderSystem(context, sprites));
         var time = new GameTimeSystem(context, clock);
         presentation.addSystem(time);
 
         var hud = new Table();
         hud.setFillParent(true);
+        hud.setTouchable(Touchable.childrenOnly);
         hud.bottom();
-        var squad = new SquadBar(stage.theme(), entityRegistry, localPlayerId, sprites, viewport().getCamera(), input);
+        var squad = new SquadBar(stage.theme(), entityRegistry, localPlayerId, sprites, viewport().getCamera(), input, selected);
         hud.add(squad).grow().pad(12, 12, 6, 6);
         var right = new Table();
+        right.setTouchable(Touchable.childrenOnly);
         if (stage.settings().showFps()) {
             right.add(new FpsDisplay(stage.theme())).top().right().padTop(12).row();
         }
@@ -108,24 +120,6 @@ public abstract class GameScreen extends Screen {
         if (stage == null) {
             stage = new UiStage();
             pauseMenu = new PauseMenu(stage, returnToMenu);
-        }
-        if (Gdx.input.getInputProcessor() != processors) {
-            previousInput = Gdx.input.getInputProcessor();
-            processors.clear();
-            processors.addProcessor(new InputAdapter() {
-                @Override
-                public boolean keyDown(int keycode) {
-                    if (keycode != Input.Keys.ESCAPE) return false;
-                    if (!stage.closeTopModal()) pauseMenu.open();
-                    return true;
-                }
-            });
-            if (previousInput != null) {
-                processors.addProcessor(previousInput);
-            }
-            processors.addProcessor(stage);
-            processors.addProcessor(input);
-            Gdx.input.setInputProcessor(processors);
         }
         if (presentation == null) {
             try {
@@ -142,6 +136,25 @@ public abstract class GameScreen extends Screen {
                 }
                 throw exception;
             }
+        }
+        if (Gdx.input.getInputProcessor() != processors) {
+            previousInput = Gdx.input.getInputProcessor();
+            processors.clear();
+            processors.addProcessor(new InputAdapter() {
+                @Override
+                public boolean keyDown(int keycode) {
+                    if (keycode != Input.Keys.ESCAPE) return false;
+                    if (!orders.cancel() && !stage.closeTopModal()) pauseMenu.open();
+                    return true;
+                }
+            });
+            if (previousInput != null) {
+                processors.addProcessor(previousInput);
+            }
+            processors.addProcessor(stage);
+            processors.addProcessor(orders);
+            processors.addProcessor(input);
+            Gdx.input.setInputProcessor(processors);
         }
     }
 
@@ -169,6 +182,7 @@ public abstract class GameScreen extends Screen {
 
     @Override
     public void pause() {
+        if (orders != null) orders.cancel();
         input.reset();
     }
 
@@ -178,6 +192,7 @@ public abstract class GameScreen extends Screen {
     }
 
     private void detachInput() {
+        if (orders != null) orders.cancel();
         if (Gdx.input.getInputProcessor() == processors) {
             Gdx.input.setInputProcessor(previousInput);
         }
@@ -195,6 +210,8 @@ public abstract class GameScreen extends Screen {
             }
         } finally {
             presentation = null;
+            orders = null;
+            selected.clear();
             if (stage != null) {
                 pauseMenu = null;
                 stage.dispose();

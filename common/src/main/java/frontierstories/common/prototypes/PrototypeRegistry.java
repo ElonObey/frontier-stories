@@ -7,6 +7,7 @@ import com.google.gson.Strictness;
 import frontierstories.common.Identifier;
 import frontierstories.common.components.AppearanceComponent;
 import frontierstories.common.components.BodyComponent;
+import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.SpriteComponent;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
@@ -98,6 +99,15 @@ public final class PrototypeRegistry {
 
     private ComponentFactory component(String type, JsonObject data) {
         return switch (type) {
+            case "movement" -> {
+                var value = data.get("speed");
+                if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()
+                        || !(value.getAsFloat() >= 1 && value.getAsFloat() <= 512)) {
+                    throw new IllegalArgumentException("Expected movement.speed between 1 and 512");
+                }
+                float speed = value.getAsFloat();
+                yield (x, y) -> new MovementComponent(speed);
+            }
             case "transform" -> {
                 var direction = TransformComponent.Direction.valueOf(
                     requiredString(data, "direction").toUpperCase(Locale.ROOT));

@@ -23,7 +23,6 @@ import frontierstories.common.ecs.Entity;
 import frontierstories.common.ecs.EntityRegistry;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -38,11 +37,12 @@ public final class SquadBar extends WidgetGroup {
     private final Button.ButtonStyle style;
     private final List<Entity> visible = new ArrayList<>();
     private final List<Card> cards = new ArrayList<>();
-    private final Set<Entity> selected = new LinkedHashSet<>();
+    private final Set<Entity> selected;
     private final InputService input;
 
     public SquadBar(UiTheme theme, EntityRegistry entities, UUID playerId, SpriteRegistry sprites, Camera camera,
-                    InputService input) {
+                    InputService input, Set<Entity> selected) {
+        this.selected = selected;
         this.input = input;
         this.entities = entities;
         this.playerId = playerId;

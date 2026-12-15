@@ -4,6 +4,9 @@
     "transform": {
       "direction": "south"
     },
+    "movement": {
+      "speed": 64
+    },
     "body": {
       "parts": {
         "head": "frontierstories:human/head",
