@@ -1,0 +1,29 @@
+{
+  "id": "frontierstories:diona",
+  "components": {
+    "transform": {
+      "direction": "south"
+    },
+    "movement": {
+      "speed": 64
+    },
+    "body": {
+      "parts": {
+        "head": "frontierstories:diona/head",
+        "torso": "frontierstories:diona/torso",
+        "leftArm": "frontierstories:diona/left_arm",
+        "rightArm": "frontierstories:diona/right_arm",
+        "leftHand": "frontierstories:diona/left_hand",
+        "rightHand": "frontierstories:diona/right_hand",
+        "leftLeg": "frontierstories:diona/left_leg",
+        "rightLeg": "frontierstories:diona/right_leg",
+        "leftFoot": "frontierstories:diona/left_foot",
+        "rightFoot": "frontierstories:diona/right_foot"
+      }
+    },
+    "appearance": {
+      "bodyType": "male",
+      "skinColor": "#CDB369"
+    }
+  }
+}

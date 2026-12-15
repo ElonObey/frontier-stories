@@ -1,0 +1,12 @@
+{
+  "frontierstories:slime/head": "head",
+  "frontierstories:slime/torso": "torso",
+  "frontierstories:slime/left_arm": "leftArm",
+  "frontierstories:slime/right_arm": "rightArm",
+  "frontierstories:slime/left_hand": "leftHand",
+  "frontierstories:slime/right_hand": "rightHand",
+  "frontierstories:slime/left_leg": "leftLeg",
+  "frontierstories:slime/right_leg": "rightLeg",
+  "frontierstories:slime/left_foot": "leftFoot",
+  "frontierstories:slime/right_foot": "rightFoot"
+}

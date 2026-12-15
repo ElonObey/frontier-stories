@@ -1,0 +1,12 @@
+{
+  "frontierstories:diona/head": "head",
+  "frontierstories:diona/torso": "torso",
+  "frontierstories:diona/left_arm": "leftArm",
+  "frontierstories:diona/right_arm": "rightArm",
+  "frontierstories:diona/left_hand": "leftHand",
+  "frontierstories:diona/right_hand": "rightHand",
+  "frontierstories:diona/left_leg": "leftLeg",
+  "frontierstories:diona/right_leg": "rightLeg",
+  "frontierstories:diona/left_foot": "leftFoot",
+  "frontierstories:diona/right_foot": "rightFoot"
+}

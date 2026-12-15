@@ -1,0 +1,12 @@
+{
+  "frontierstories:moth/head": "head",
+  "frontierstories:moth/torso": "torso",
+  "frontierstories:moth/left_arm": "leftArm",
+  "frontierstories:moth/right_arm": "rightArm",
+  "frontierstories:moth/left_hand": "leftHand",
+  "frontierstories:moth/right_hand": "rightHand",
+  "frontierstories:moth/left_leg": "leftLeg",
+  "frontierstories:moth/right_leg": "rightLeg",
+  "frontierstories:moth/left_foot": "leftFoot",
+  "frontierstories:moth/right_foot": "rightFoot"
+}

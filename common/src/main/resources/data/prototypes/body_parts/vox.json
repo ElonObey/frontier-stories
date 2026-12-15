@@ -1,0 +1,12 @@
+{
+  "frontierstories:vox/head": "head",
+  "frontierstories:vox/torso": "torso",
+  "frontierstories:vox/left_arm": "leftArm",
+  "frontierstories:vox/right_arm": "rightArm",
+  "frontierstories:vox/left_hand": "leftHand",
+  "frontierstories:vox/right_hand": "rightHand",
+  "frontierstories:vox/left_leg": "leftLeg",
+  "frontierstories:vox/right_leg": "rightLeg",
+  "frontierstories:vox/left_foot": "leftFoot",
+  "frontierstories:vox/right_foot": "rightFoot"
+}

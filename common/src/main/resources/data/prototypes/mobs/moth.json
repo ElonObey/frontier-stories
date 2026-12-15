@@ -1,0 +1,29 @@
+{
+  "id": "frontierstories:moth",
+  "components": {
+    "transform": {
+      "direction": "south"
+    },
+    "movement": {
+      "speed": 64
+    },
+    "body": {
+      "parts": {
+        "head": "frontierstories:moth/head",
+        "torso": "frontierstories:moth/torso",
+        "leftArm": "frontierstories:moth/left_arm",
+        "rightArm": "frontierstories:moth/right_arm",
+        "leftHand": "frontierstories:moth/left_hand",
+        "rightHand": "frontierstories:moth/right_hand",
+        "leftLeg": "frontierstories:moth/left_leg",
+        "rightLeg": "frontierstories:moth/right_leg",
+        "leftFoot": "frontierstories:moth/left_foot",
+        "rightFoot": "frontierstories:moth/right_foot"
+      }
+    },
+    "appearance": {
+      "bodyType": "male",
+      "skinColor": "#FFDA93"
+    }
+  }
+}

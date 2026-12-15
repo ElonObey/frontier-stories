@@ -1,0 +1,29 @@
+{
+  "id": "frontierstories:vox",
+  "components": {
+    "transform": {
+      "direction": "south"
+    },
+    "movement": {
+      "speed": 64
+    },
+    "body": {
+      "parts": {
+        "head": "frontierstories:vox/head",
+        "torso": "frontierstories:vox/torso",
+        "leftArm": "frontierstories:vox/left_arm",
+        "rightArm": "frontierstories:vox/right_arm",
+        "leftHand": "frontierstories:vox/left_hand",
+        "rightHand": "frontierstories:vox/right_hand",
+        "leftLeg": "frontierstories:vox/left_leg",
+        "rightLeg": "frontierstories:vox/right_leg",
+        "leftFoot": "frontierstories:vox/left_foot",
+        "rightFoot": "frontierstories:vox/right_foot"
+      }
+    },
+    "appearance": {
+      "bodyType": "male",
+      "skinColor": "#6C741D"
+    }
+  }
+}

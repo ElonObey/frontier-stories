@@ -1,0 +1,12 @@
+{
+  "frontierstories:vulpkanin/head": "head",
+  "frontierstories:vulpkanin/torso": "torso",
+  "frontierstories:vulpkanin/left_arm": "leftArm",
+  "frontierstories:vulpkanin/right_arm": "rightArm",
+  "frontierstories:vulpkanin/left_hand": "leftHand",
+  "frontierstories:vulpkanin/right_hand": "rightHand",
+  "frontierstories:vulpkanin/left_leg": "leftLeg",
+  "frontierstories:vulpkanin/right_leg": "rightLeg",
+  "frontierstories:vulpkanin/left_foot": "leftFoot",
+  "frontierstories:vulpkanin/right_foot": "rightFoot"
+}

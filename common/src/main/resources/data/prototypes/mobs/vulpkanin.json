@@ -1,0 +1,29 @@
+{
+  "id": "frontierstories:vulpkanin",
+  "components": {
+    "transform": {
+      "direction": "south"
+    },
+    "movement": {
+      "speed": 64
+    },
+    "body": {
+      "parts": {
+        "head": "frontierstories:vulpkanin/head",
+        "torso": "frontierstories:vulpkanin/torso",
+        "leftArm": "frontierstories:vulpkanin/left_arm",
+        "rightArm": "frontierstories:vulpkanin/right_arm",
+        "leftHand": "frontierstories:vulpkanin/left_hand",
+        "rightHand": "frontierstories:vulpkanin/right_hand",
+        "leftLeg": "frontierstories:vulpkanin/left_leg",
+        "rightLeg": "frontierstories:vulpkanin/right_leg",
+        "leftFoot": "frontierstories:vulpkanin/left_foot",
+        "rightFoot": "frontierstories:vulpkanin/right_foot"
+      }
+    },
+    "appearance": {
+      "bodyType": "male",
+      "skinColor": "#5A3F2D"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "frontierstories:arachnid",
+  "components": {
+    "transform": {
+      "direction": "south"
+    },
+    "movement": {
+      "speed": 64
+    },
+    "body": {
+      "parts": {
+        "head": "frontierstories:arachnid/head",
+        "torso": "frontierstories:arachnid/torso",
+        "leftArm": "frontierstories:arachnid/left_arm",
+        "rightArm": "frontierstories:arachnid/right_arm",
+        "leftHand": "frontierstories:arachnid/left_hand",
+        "rightHand": "frontierstories:arachnid/right_hand",
+        "leftLeg": "frontierstories:arachnid/left_leg",
+        "rightLeg": "frontierstories:arachnid/right_leg",
+        "leftFoot": "frontierstories:arachnid/left_foot",
+        "rightFoot": "frontierstories:arachnid/right_foot"
+      }
+    },
+    "appearance": {
+      "bodyType": "male",
+      "skinColor": "#385878"
+    }
+  }
+}

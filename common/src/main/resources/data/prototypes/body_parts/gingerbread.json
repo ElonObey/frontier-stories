@@ -1,0 +1,12 @@
+{
+  "frontierstories:gingerbread/head": "head",
+  "frontierstories:gingerbread/torso": "torso",
+  "frontierstories:gingerbread/left_arm": "leftArm",
+  "frontierstories:gingerbread/right_arm": "rightArm",
+  "frontierstories:gingerbread/left_hand": "leftHand",
+  "frontierstories:gingerbread/right_hand": "rightHand",
+  "frontierstories:gingerbread/left_leg": "leftLeg",
+  "frontierstories:gingerbread/right_leg": "rightLeg",
+  "frontierstories:gingerbread/left_foot": "leftFoot",
+  "frontierstories:gingerbread/right_foot": "rightFoot"
+}

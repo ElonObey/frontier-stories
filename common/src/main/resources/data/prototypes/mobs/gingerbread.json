@@ -1,0 +1,29 @@
+{
+  "id": "frontierstories:gingerbread",
+  "components": {
+    "transform": {
+      "direction": "south"
+    },
+    "movement": {
+      "speed": 64
+    },
+    "body": {
+      "parts": {
+        "head": "frontierstories:gingerbread/head",
+        "torso": "frontierstories:gingerbread/torso",
+        "leftArm": "frontierstories:gingerbread/left_arm",
+        "rightArm": "frontierstories:gingerbread/right_arm",
+        "leftHand": "frontierstories:gingerbread/left_hand",
+        "rightHand": "frontierstories:gingerbread/right_hand",
+        "leftLeg": "frontierstories:gingerbread/left_leg",
+        "rightLeg": "frontierstories:gingerbread/right_leg",
+        "leftFoot": "frontierstories:gingerbread/left_foot",
+        "rightFoot": "frontierstories:gingerbread/right_foot"
+      }
+    },
+    "appearance": {
+      "bodyType": "male",
+      "skinColor": "#9A7C5A"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "frontierstories:reptilian",
+  "components": {
+    "transform": {
+      "direction": "south"
+    },
+    "movement": {
+      "speed": 64
+    },
+    "body": {
+      "parts": {
+        "head": "frontierstories:reptilian/head",
+        "torso": "frontierstories:reptilian/torso",
+        "leftArm": "frontierstories:reptilian/left_arm",
+        "rightArm": "frontierstories:reptilian/right_arm",
+        "leftHand": "frontierstories:reptilian/left_hand",
+        "rightHand": "frontierstories:reptilian/right_hand",
+        "leftLeg": "frontierstories:reptilian/left_leg",
+        "rightLeg": "frontierstories:reptilian/right_leg",
+        "leftFoot": "frontierstories:reptilian/left_foot",
+        "rightFoot": "frontierstories:reptilian/right_foot"
+      }
+    },
+    "appearance": {
+      "bodyType": "male",
+      "skinColor": "#34A223"
+    }
+  }
+}

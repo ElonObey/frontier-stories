@@ -1,0 +1,12 @@
+{
+  "frontierstories:arachnid/head": "head",
+  "frontierstories:arachnid/torso": "torso",
+  "frontierstories:arachnid/left_arm": "leftArm",
+  "frontierstories:arachnid/right_arm": "rightArm",
+  "frontierstories:arachnid/left_hand": "leftHand",
+  "frontierstories:arachnid/right_hand": "rightHand",
+  "frontierstories:arachnid/left_leg": "leftLeg",
+  "frontierstories:arachnid/right_leg": "rightLeg",
+  "frontierstories:arachnid/left_foot": "leftFoot",
+  "frontierstories:arachnid/right_foot": "rightFoot"
+}

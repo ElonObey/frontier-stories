@@ -1,0 +1,29 @@
+{
+  "id": "frontierstories:slime",
+  "components": {
+    "transform": {
+      "direction": "south"
+    },
+    "movement": {
+      "speed": 64
+    },
+    "body": {
+      "parts": {
+        "head": "frontierstories:slime/head",
+        "torso": "frontierstories:slime/torso",
+        "leftArm": "frontierstories:slime/left_arm",
+        "rightArm": "frontierstories:slime/right_arm",
+        "leftHand": "frontierstories:slime/left_hand",
+        "rightHand": "frontierstories:slime/right_hand",
+        "leftLeg": "frontierstories:slime/left_leg",
+        "rightLeg": "frontierstories:slime/right_leg",
+        "leftFoot": "frontierstories:slime/left_foot",
+        "rightFoot": "frontierstories:slime/right_foot"
+      }
+    },
+    "appearance": {
+      "bodyType": "male",
+      "skinColor": "#B8B8B8"
+    }
+  }
+}
