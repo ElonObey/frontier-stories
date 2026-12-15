@@ -1,12 +1,82 @@
-{
-  "frontierstories:vox/head": "head",
-  "frontierstories:vox/torso": "torso",
-  "frontierstories:vox/left_arm": "leftArm",
-  "frontierstories:vox/right_arm": "rightArm",
-  "frontierstories:vox/left_hand": "leftHand",
-  "frontierstories:vox/right_hand": "rightHand",
-  "frontierstories:vox/left_leg": "leftLeg",
-  "frontierstories:vox/right_leg": "rightLeg",
-  "frontierstories:vox/left_foot": "leftFoot",
-  "frontierstories:vox/right_foot": "rightFoot"
-}
+[
+  {
+    "id": "frontierstories:vox/head",
+    "components": {
+      "transform": {"direction": "south"},
+      "bodyPart": {"slot": "head"},
+      "sprite": {"layers": [{"sprite": "frontierstories:sprites/vox/head", "rgb": "#6C741D"}, "frontierstories:sprites/vox/eyes"]}
+    }
+  },
+  {
+    "id": "frontierstories:vox/torso",
+    "components": {
+      "transform": {"direction": "south"},
+      "bodyPart": {"slot": "torso"},
+      "sprite": {"layers": [{"sprite": "frontierstories:sprites/vox/torso", "rgb": "#6C741D"}]}
+    }
+  },
+  {
+    "id": "frontierstories:vox/left_arm",
+    "components": {
+      "transform": {"direction": "south"},
+      "bodyPart": {"slot": "leftArm"},
+      "sprite": {"layers": [{"sprite": "frontierstories:sprites/vox/l_arm", "rgb": "#6C741D"}]}
+    }
+  },
+  {
+    "id": "frontierstories:vox/right_arm",
+    "components": {
+      "transform": {"direction": "south"},
+      "bodyPart": {"slot": "rightArm"},
+      "sprite": {"layers": [{"sprite": "frontierstories:sprites/vox/r_arm", "rgb": "#6C741D"}]}
+    }
+  },
+  {
+    "id": "frontierstories:vox/left_hand",
+    "components": {
+      "transform": {"direction": "south"},
+      "bodyPart": {"slot": "leftHand"},
+      "sprite": {"layers": [{"sprite": "frontierstories:sprites/vox/l_hand", "rgb": "#6C741D"}]}
+    }
+  },
+  {
+    "id": "frontierstories:vox/right_hand",
+    "components": {
+      "transform": {"direction": "south"},
+      "bodyPart": {"slot": "rightHand"},
+      "sprite": {"layers": [{"sprite": "frontierstories:sprites/vox/r_hand", "rgb": "#6C741D"}]}
+    }
+  },
+  {
+    "id": "frontierstories:vox/left_leg",
+    "components": {
+      "transform": {"direction": "south"},
+      "bodyPart": {"slot": "leftLeg"},
+      "sprite": {"layers": [{"sprite": "frontierstories:sprites/vox/l_leg", "rgb": "#6C741D"}]}
+    }
+  },
+  {
+    "id": "frontierstories:vox/right_leg",
+    "components": {
+      "transform": {"direction": "south"},
+      "bodyPart": {"slot": "rightLeg"},
+      "sprite": {"layers": [{"sprite": "frontierstories:sprites/vox/r_leg", "rgb": "#6C741D"}]}
+    }
+  },
+  {
+    "id": "frontierstories:vox/left_foot",
+    "components": {
+      "transform": {"direction": "south"},
+      "bodyPart": {"slot": "leftFoot"},
+      "sprite": {"layers": [{"sprite": "frontierstories:sprites/vox/l_foot", "rgb": "#6C741D"}]}
+    }
+  },
+  {
+    "id": "frontierstories:vox/right_foot",
+    "components": {
+      "transform": {"direction": "south"},
+      "bodyPart": {"slot": "rightFoot"},
+      "sprite": {"layers": [{"sprite": "frontierstories:sprites/vox/r_foot", "rgb": "#6C741D"}]}
+    }
+  }
+]

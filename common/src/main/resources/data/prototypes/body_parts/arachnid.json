@@ -1,12 +1,82 @@
-{
-  "frontierstories:arachnid/head": "head",
-  "frontierstories:arachnid/torso": "torso",
-  "frontierstories:arachnid/left_arm": "leftArm",
-  "frontierstories:arachnid/right_arm": "rightArm",
-  "frontierstories:arachnid/left_hand": "leftHand",
-  "frontierstories:arachnid/right_hand": "rightHand",
-  "frontierstories:arachnid/left_leg": "leftLeg",
-  "frontierstories:arachnid/right_leg": "rightLeg",
-  "frontierstories:arachnid/left_foot": "leftFoot",
-  "frontierstories:arachnid/right_foot": "rightFoot"
-}
+[
+  {
+    "id": "frontierstories:arachnid/head",
+    "components": {
+      "transform": {"direction": "south"},
+      "bodyPart": {"slot": "head"},
+      "sprite": {"layers": [{"sprite": "frontierstories:sprites/arachnid/head", "rgb": "#385878"}, "frontierstories:sprites/arachnid/eyes"]}
+    }
+  },
+  {
+    "id": "frontierstories:arachnid/torso",
+    "components": {
+      "transform": {"direction": "south"},
+      "bodyPart": {"slot": "torso"},
+      "sprite": {"layers": [{"sprite": "frontierstories:sprites/arachnid/torso", "rgb": "#385878"}]}
+    }
+  },
+  {
+    "id": "frontierstories:arachnid/left_arm",
+    "components": {
+      "transform": {"direction": "south"},
+      "bodyPart": {"slot": "leftArm"},
+      "sprite": {"layers": [{"sprite": "frontierstories:sprites/arachnid/l_arm", "rgb": "#385878"}]}
+    }
+  },
+  {
+    "id": "frontierstories:arachnid/right_arm",
+    "components": {
+      "transform": {"direction": "south"},
+      "bodyPart": {"slot": "rightArm"},
+      "sprite": {"layers": [{"sprite": "frontierstories:sprites/arachnid/r_arm", "rgb": "#385878"}]}
+    }
+  },
+  {
+    "id": "frontierstories:arachnid/left_hand",
+    "components": {
+      "transform": {"direction": "south"},
+      "bodyPart": {"slot": "leftHand"},
+      "sprite": {"layers": [{"sprite": "frontierstories:sprites/arachnid/l_hand", "rgb": "#385878"}]}
+    }
+  },
+  {
+    "id": "frontierstories:arachnid/right_hand",
+    "components": {
+      "transform": {"direction": "south"},
+      "bodyPart": {"slot": "rightHand"},
+      "sprite": {"layers": [{"sprite": "frontierstories:sprites/arachnid/r_hand", "rgb": "#385878"}]}
+    }
+  },
+  {
+    "id": "frontierstories:arachnid/left_leg",
+    "components": {
+      "transform": {"direction": "south"},
+      "bodyPart": {"slot": "leftLeg"},
+      "sprite": {"layers": [{"sprite": "frontierstories:sprites/arachnid/l_leg", "rgb": "#385878"}]}
+    }
+  },
+  {
+    "id": "frontierstories:arachnid/right_leg",
+    "components": {
+      "transform": {"direction": "south"},
+      "bodyPart": {"slot": "rightLeg"},
+      "sprite": {"layers": [{"sprite": "frontierstories:sprites/arachnid/r_leg", "rgb": "#385878"}]}
+    }
+  },
+  {
+    "id": "frontierstories:arachnid/left_foot",
+    "components": {
+      "transform": {"direction": "south"},
+      "bodyPart": {"slot": "leftFoot"},
+      "sprite": {"layers": [{"sprite": "frontierstories:sprites/arachnid/l_foot", "rgb": "#385878"}]}
+    }
+  },
+  {
+    "id": "frontierstories:arachnid/right_foot",
+    "components": {
+      "transform": {"direction": "south"},
+      "bodyPart": {"slot": "rightFoot"},
+      "sprite": {"layers": [{"sprite": "frontierstories:sprites/arachnid/r_foot", "rgb": "#385878"}]}
+    }
+  }
+]

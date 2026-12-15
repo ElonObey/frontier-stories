@@ -2,11 +2,13 @@ package frontierstories.common.prototypes;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.Strictness;
 import frontierstories.common.Identifier;
 import frontierstories.common.components.AppearanceComponent;
 import frontierstories.common.components.BodyComponent;
+import frontierstories.common.components.BodyPartComponent;
 import frontierstories.common.components.ComponentForm;
 import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.SpriteComponent;
@@ -31,16 +33,19 @@ public final class PrototypeRegistry {
     private static final String ROOT = "/data/prototypes/";
     private static final Gson JSON = new GsonBuilder().setStrictness(Strictness.STRICT).create();
     private final Map<Identifier, EntityPrototype> prototypes = new HashMap<>();
-    private final Map<Identifier, BodyComponent.Slot> bodyParts = new HashMap<>();
+    private final Map<Identifier, BodyPartComponent> bodyParts = new HashMap<>();
 
     private PrototypeRegistry() {}
 
     public static PrototypeRegistry load() {
         var registry = new PrototypeRegistry();
         try (var index = reader("index.txt")) {
-            var files = index.lines().filter(file -> !file.isBlank()).toList();
-            for (var file : files) if (file.startsWith("body_parts/")) registry.loadFile(file);
-            for (var file : files) if (!file.startsWith("body_parts/")) registry.loadFile(file);
+            var definitions = new ArrayList<Definition>();
+            for (var file : index.lines().filter(file -> !file.isBlank()).toList()) {
+                registry.loadFile(file, definitions);
+            }
+            // Resolve body references only after all part slots have been indexed.
+            for (var definition : definitions) registry.register(definition);
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot read prototype index", e);
         }
@@ -48,14 +53,14 @@ public final class PrototypeRegistry {
     }
 
     public List<Identifier> bodyParts(BodyComponent.Slot slot) {
-        return bodyParts.keySet().stream().filter(id -> bodyParts.get(id) == slot)
+        return bodyParts.keySet().stream().filter(id -> bodyParts.get(id).slot() == slot)
             .sorted(java.util.Comparator.comparing(Identifier::toString)).toList();
     }
 
     public BodyComponent.Slot bodySlot(Identifier id) {
-        var slot = bodyParts.get(id);
-        if (slot == null) throw new IllegalArgumentException("Unknown body part: " + id);
-        return slot;
+        var part = bodyParts.get(id);
+        if (part == null) throw new IllegalArgumentException("Unknown body part: " + id);
+        return part.slot();
     }
 
     public List<Identifier> entityIds() {
@@ -74,42 +79,62 @@ public final class PrototypeRegistry {
         return new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8));
     }
 
-    private void loadFile(String file) {
+    private record Definition(String file, Identifier id, JsonObject components) {}
+
+    private void loadFile(String file, List<Definition> definitions) {
         try (var reader = reader(file)) {
-            var data = JSON.fromJson(reader, JsonObject.class);
+            var data = JSON.fromJson(reader, JsonElement.class);
             if (data == null) throw new IllegalArgumentException("Empty prototype file");
-            if (file.startsWith("body_parts/")) {
-                for (var key : data.keySet()) {
-                    var id = Identifier.parse(key);
-                    var slot = BodyComponent.Slot.parse(requiredString(data, key));
-                    if (bodyParts.putIfAbsent(id, slot) != null) {
-                        throw new IllegalArgumentException("Duplicate body part: " + id);
-                    }
-                }
-                return;
-            }
-            if (!data.has("components") || !data.get("components").isJsonObject()) {
-                throw new IllegalArgumentException("Expected a components object");
-            }
-            var id = Identifier.parse(requiredString(data, "id"));
-            var components = new ArrayList<ComponentFactory>();
-            for (var entry : data.getAsJsonObject("components").entrySet()) {
-                if (!entry.getValue().isJsonObject()) {
-                    throw new IllegalArgumentException("Expected an object for " + entry.getKey());
-                }
-                components.add(component(entry.getKey(), entry.getValue().getAsJsonObject()));
-            }
-            if (components.isEmpty()) throw new IllegalArgumentException("Empty prototype: " + id);
-            if (prototypes.putIfAbsent(id, new EntityPrototype(id, components)) != null) {
-                throw new IllegalArgumentException("Duplicate prototype: " + id);
+            if (data.isJsonArray()) {
+                for (var item : data.getAsJsonArray()) definitions.add(readDefinition(file, item.getAsJsonObject()));
+            } else {
+                definitions.add(readDefinition(file, data.getAsJsonObject()));
             }
         } catch (IOException | RuntimeException e) {
             throw new IllegalArgumentException("Cannot load " + ROOT + file + ": " + e.getMessage(), e);
         }
     }
 
-    private ComponentFactory component(String type, JsonObject data) {
+    private Definition readDefinition(String file, JsonObject data) {
+        var id = Identifier.parse(requiredString(data, "id"));
+        if (!data.has("components") || !data.get("components").isJsonObject()) {
+            throw new IllegalArgumentException("Expected a components object for " + id);
+        }
+        var components = data.getAsJsonObject("components");
+        if (components.has("bodyPart")) {
+            var slot = BodyComponent.Slot.parse(requiredString(components.getAsJsonObject("bodyPart"), "slot"));
+            if (bodyParts.putIfAbsent(id, new BodyPartComponent(slot)) != null) {
+                throw new IllegalArgumentException("Duplicate body part: " + id);
+            }
+        }
+        return new Definition(file, id, components);
+    }
+
+    private void register(Definition definition) {
+        var id = definition.id();
+        try {
+            var components = new ArrayList<ComponentFactory>();
+            for (var entry : definition.components().entrySet()) {
+                if (!entry.getValue().isJsonObject()) {
+                    throw new IllegalArgumentException("Expected an object for " + entry.getKey());
+                }
+                components.add(component(id, entry.getKey(), entry.getValue().getAsJsonObject()));
+            }
+            if (components.isEmpty()) throw new IllegalArgumentException("Empty prototype: " + id);
+            if (prototypes.putIfAbsent(id, new EntityPrototype(id, components)) != null) {
+                throw new IllegalArgumentException("Duplicate prototype: " + id);
+            }
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException("Cannot load " + id + " from " + definition.file() + ": " + e.getMessage(), e);
+        }
+    }
+
+    private ComponentFactory component(Identifier prototypeId, String type, JsonObject data) {
         return switch (type) {
+            case "bodyPart" -> {
+                var part = bodyParts.get(prototypeId);
+                yield (x, y) -> part;
+            }
             case "movement" -> {
                 var value = data.get("speed");
                 if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) {
@@ -129,6 +154,13 @@ public final class PrototypeRegistry {
                 }
                 var layers = new ArrayList<SpriteComponent.Layer>();
                 for (var value : data.getAsJsonArray("layers")) {
+                    if (value.isJsonObject()) {
+                        var layer = value.getAsJsonObject();
+                        var sprite = Identifier.parse(requiredString(layer, "sprite"));
+                        int rgb = ComponentForm.parseColor(requiredString(layer, "rgb"));
+                        layers.add(new SpriteComponent.Layer(sprite, rgb));
+                        continue;
+                    }
                     if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString()) {
                         throw new IllegalArgumentException("Expected a sprite ID in sprite.layers");
                     }
