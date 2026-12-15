@@ -15,6 +15,7 @@ public final class InputActions {
     public static final InputAction CAMERA_ZOOM_IN = new InputAction("frontier:camera.zoomIn");
     public static final InputAction CAMERA_ZOOM_OUT = new InputAction("frontier:camera.zoomOut");
 
+    public static final InputAction MENU = new InputAction("frontier:interface.menu");
     public static final InputAction TIME_PAUSE = new InputAction("frontier:time.pause");
     public static final InputAction SQUAD_SELECT = new InputAction("frontier:squad.select");
     public static final InputAction SQUAD_MOVE = new InputAction("frontier:squad.move");
@@ -32,10 +33,10 @@ public final class InputActions {
         for (var action : List.of(CAMERA_UP, CAMERA_DOWN, CAMERA_LEFT, CAMERA_RIGHT,
                 CAMERA_BOOST, CAMERA_DRAG, CAMERA_ZOOM_IN, CAMERA_ZOOM_OUT, TIME_PAUSE,
                 SQUAD_SELECT, SQUAD_MOVE, SQUAD_PREVIOUS, SQUAD_NEXT, SQUAD_SWITCH, SQUAD_ALL, SQUAD_MULTI)) {
-            input.register(action, settings.bindings(action.id().path()));
+            input.register(action, settings.bindings(action));
         }
         for (var action : SQUAD_MEMBERS) {
-            input.register(action, settings.optionalBindings(action.id().path()));
+            input.register(action, settings.bindings(action));
         }
     }
 

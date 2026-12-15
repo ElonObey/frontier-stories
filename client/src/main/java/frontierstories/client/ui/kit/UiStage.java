@@ -1,6 +1,10 @@
 package frontierstories.client.ui.kit;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import frontierstories.client.input.BindingCapture;
+import frontierstories.client.input.InputActions;
+import frontierstories.client.input.InputBinding;
 import com.badlogic.gdx.graphics.Cursor.SystemCursor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.SelectBox;
@@ -15,6 +19,7 @@ import java.util.Map;
 import com.badlogic.gdx.math.Rectangle;
 
 public final class UiStage extends Stage {
+    private final BindingCapture capture = new BindingCapture();
     private final SessionSettings session;
     private UiTheme theme;
     private Runnable rebuild;
@@ -29,6 +34,13 @@ public final class UiStage extends Stage {
         super(viewport(session.ui().scalePercent()), new UiBatch(theme));
         this.session = session;
         this.theme = theme;
+    }
+
+    public BindingCapture bindingCapture() { return capture; }
+
+    public boolean isMenuKey(int keycode) {
+        if (keycode != Input.Keys.ESCAPE && getKeyboardFocus() instanceof TextField) return false;
+        return session.controls().bindings(InputActions.MENU).contains(new InputBinding(InputBinding.Type.KEY, keycode));
     }
 
     public SessionSettings session() { return session; }

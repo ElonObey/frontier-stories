@@ -1,14 +1,12 @@
 package frontierstories.client.screen;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import frontierstories.client.audio.AudioService;
-import frontierstories.client.config.ControlSettings;
 import frontierstories.client.config.SessionSettings;
 import frontierstories.client.input.DeveloperInput;
 import frontierstories.client.input.InputAction;
@@ -46,8 +44,7 @@ public abstract class GameScreen extends Screen {
     private final EventBus events = new EventBus();
     private final GameClock clock;
     private final EntityRegistry entityRegistry = new EntityRegistry();
-    private final ControlSettings controls = new ControlSettings();
-    private final InputService input = new InputService(controls);
+    private final InputService input;
     private final InputMultiplexer processors = new InputMultiplexer();
     private InputProcessor previousInput;
     private final AudioService audioService;
@@ -68,6 +65,7 @@ public abstract class GameScreen extends Screen {
                          SpaceBackdrop backdrop, SpriteRegistry sprites, UUID localPlayerId, PrototypeRegistry prototypes) {
         this.prototypes = prototypes;
         this.session = session;
+        input = new InputService(session.controls());
         this.localPlayerId = localPlayerId;
         roster = new SquadRoster(entityRegistry, localPlayerId);
         this.returnToMenu = returnToMenu;
@@ -78,7 +76,7 @@ public abstract class GameScreen extends Screen {
     }
 
     protected void registerOptionalAction(InputAction action) {
-        input.register(action, controls.optionalBindings(action.id().path()));
+        input.register(action, session.controls().bindings(action));
     }
 
     protected UUID localPlayerId() {
@@ -112,6 +110,7 @@ public abstract class GameScreen extends Screen {
         presentation.addSystem(time);
         buildHud(context, selection, time);
         stage.onRebuild(() -> {
+            input.apply(session.controls());
             if (developer != null) {
                 processors.removeProcessor(developer);
                 developer.cancel();
@@ -153,6 +152,7 @@ public abstract class GameScreen extends Screen {
         bar.restoreWindows(stage);
         if (developerWindow != null) developerWindow.restoreWindows();
         stage.onSettingsChanged(() -> {
+            input.apply(session.controls());
             fps.setVisible(stage.settings().showFps());
             if (session.general().developerMode() == (developer != null)) return;
             if (developer == null) {
@@ -200,10 +200,11 @@ public abstract class GameScreen extends Screen {
         if (Gdx.input.getInputProcessor() != processors) {
             previousInput = Gdx.input.getInputProcessor();
             processors.clear();
+            processors.addProcessor(stage.bindingCapture());
             processors.addProcessor(new InputAdapter() {
                 @Override
                 public boolean keyDown(int keycode) {
-                    if (keycode != Input.Keys.ESCAPE) return false;
+                    if (!stage.isMenuKey(keycode)) return false;
                     if (developer != null && developer.cancel()) return true;
                     if (!squadInput.cancel() && !stage.closeTopModal()) pauseMenu.open();
                     return true;

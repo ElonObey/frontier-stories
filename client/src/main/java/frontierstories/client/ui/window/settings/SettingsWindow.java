@@ -14,6 +14,7 @@ import frontierstories.client.config.GraphicsSettings.DisplayMode;
 import frontierstories.client.config.InterfaceSettings;
 import frontierstories.client.input.InputAction;
 import frontierstories.client.input.InputActions;
+import frontierstories.client.input.InputBinding;
 import frontierstories.client.localization.Localization;
 import frontierstories.client.ui.kit.UiSelector;
 import frontierstories.client.ui.kit.UiStage;
@@ -64,6 +65,7 @@ public final class SettingsWindow extends ModalWindow {
     private final UiLabel status;
     private final UiButton revert;
     private TabPanel tabs;
+    private ControlSettings keys;
 
     public SettingsWindow(UiStage stage) {
         super(stage, 560, text("menu.settings"));
@@ -101,11 +103,9 @@ public final class SettingsWindow extends ModalWindow {
         tabs.addTab(text("settings.interface"), interfacePage(stage.settings()));
         tabs.addTab(text("settings.graphics"), graphics(stage.session().graphics()));
         tabs.addTab(text("settings.audio"), audio(stage.session().audio()));
+        keys = new ControlSettings(stage.session().controls());
         tabs.addTab(text("settings.controls"), controls(new GameClockSettings()));
-        tabs.onSelect(() -> {
-            revert.setDisabled(tabs.selectedIndex() == 4);
-            status.setText("");
-        });
+        tabs.onSelect(() -> status.setText(""));
         tabs.select(index);
         content.add(tabs).grow().minHeight(400);
         body.setScrollX(0);
@@ -120,6 +120,10 @@ public final class SettingsWindow extends ModalWindow {
             case 1 -> interfacePage(new InterfaceSettings());
             case 2 -> graphics(new GraphicsSettings());
             case 3 -> audio(new AudioSettings());
+            case 4 -> {
+                keys = new ControlSettings();
+                yield controls(new GameClockSettings());
+            }
             default -> null;
         };
         if (defaults == null) return;
@@ -131,6 +135,7 @@ public final class SettingsWindow extends ModalWindow {
 
     @Override
     public void requestClose() {
+        stage.bindingCapture().cancel();
         super.requestClose();
         build(tabs.selectedIndex());
     }
@@ -150,7 +155,7 @@ public final class SettingsWindow extends ModalWindow {
             var nextUi = new InterfaceSettings(ui.values());
             var nextGraphics = new GraphicsSettings(graphics.values());
             var nextAudio = new AudioSettings(audio.values());
-            session.apply(nextGeneral, nextUi, nextGraphics, nextAudio);
+            session.apply(nextGeneral, nextUi, nextGraphics, nextAudio, keys);
         } catch (IllegalArgumentException ex) {
             status.setText("settings.displayError".equals(ex.getMessage()) ? text("settings.displayError") : ex.getMessage());
             return;
@@ -345,48 +350,101 @@ public final class SettingsWindow extends ModalWindow {
 
     private Table controls(GameClockSettings clock) {
         var page = new Table().top();
-        var keys = new ControlSettings();
         group(page, "settings.group.camera");
-        binding(page, keys, text("controls.up"), InputActions.CAMERA_UP);
-        binding(page, keys, text("controls.down"), InputActions.CAMERA_DOWN);
-        binding(page, keys, text("controls.left"), InputActions.CAMERA_LEFT);
-        binding(page, keys, text("controls.right"), InputActions.CAMERA_RIGHT);
-        binding(page, keys, text("controls.boost"), InputActions.CAMERA_BOOST);
-        binding(page, keys, text("controls.drag"), InputActions.CAMERA_DRAG);
-        binding(page, keys, text("controls.zoomIn"), InputActions.CAMERA_ZOOM_IN);
-        binding(page, keys, text("controls.zoomOut"), InputActions.CAMERA_ZOOM_OUT);
+        binding(page, text("controls.up"), InputActions.CAMERA_UP);
+        binding(page, text("controls.down"), InputActions.CAMERA_DOWN);
+        binding(page, text("controls.left"), InputActions.CAMERA_LEFT);
+        binding(page, text("controls.right"), InputActions.CAMERA_RIGHT);
+        binding(page, text("controls.boost"), InputActions.CAMERA_BOOST);
+        binding(page, text("controls.drag"), InputActions.CAMERA_DRAG);
+        binding(page, text("controls.zoomIn"), InputActions.CAMERA_ZOOM_IN);
+        binding(page, text("controls.zoomOut"), InputActions.CAMERA_ZOOM_OUT);
         group(page, "settings.group.squad");
-        binding(page, keys, text("controls.squadSelect"), InputActions.SQUAD_SELECT);
-        binding(page, keys, text("controls.squadMove"), InputActions.SQUAD_MOVE);
-        binding(page, keys, text("controls.squadPrevious"), InputActions.SQUAD_PREVIOUS);
-        binding(page, keys, text("controls.squadNext"), InputActions.SQUAD_NEXT);
-        squadShortcut(page, keys, "controls.previousSquad", InputActions.SQUAD_PREVIOUS);
-        squadShortcut(page, keys, "controls.nextSquad", InputActions.SQUAD_NEXT);
-        binding(page, keys, text("controls.squadAll"), InputActions.SQUAD_ALL);
-        binding(page, keys, text("controls.squadMulti"), InputActions.SQUAD_MULTI);
+        binding(page, text("controls.squadSelect"), InputActions.SQUAD_SELECT);
+        binding(page, text("controls.squadMove"), InputActions.SQUAD_MOVE);
+        binding(page, text("controls.squadPrevious"), InputActions.SQUAD_PREVIOUS);
+        binding(page, text("controls.squadNext"), InputActions.SQUAD_NEXT);
+        binding(page, text("controls.switchModifier"), InputActions.SQUAD_SWITCH);
+        binding(page, text("controls.squadAll"), InputActions.SQUAD_ALL);
+        binding(page, text("controls.squadMulti"), InputActions.SQUAD_MULTI);
         for (int i = 0; i < InputActions.SQUAD_MEMBERS.size(); i++) {
-            binding(page, keys, Localization.format("controls.squadMember", Integer.toString(i + 1)),
+            binding(page, Localization.format("controls.squadMember", Integer.toString(i + 1)),
                 InputActions.SQUAD_MEMBERS.get(i));
         }
         group(page, "settings.group.time");
-        binding(page, keys, text("controls.pause"), InputActions.TIME_PAUSE);
+        binding(page, text("controls.pause"), InputActions.TIME_PAUSE);
         for (float speed : clock.speeds) {
-            binding(page, keys, Localization.format("controls.speed", Localization.speedLabel(speed)), InputActions.timeSpeed(speed));
+            binding(page, Localization.format("controls.speed", Localization.speedLabel(speed)), InputActions.timeSpeed(speed));
         }
         group(page, "settings.group.interface");
-        row(page, text("controls.menu"), text("controls.escape"));
+        binding(page, text("controls.menu"), InputActions.MENU);
         return page;
     }
 
-    private void squadShortcut(Table page, ControlSettings keys, String label, InputAction action) {
-        var modifiers = String.join(",", keys.bindings(InputActions.SQUAD_SWITCH.id().path()));
-        if (modifiers.replace(" ", "").equals("L-Shift,R-Shift")) modifiers = "Shift";
-        row(page, text(label), modifiers + " + " + String.join(",", keys.bindings(action.id().path())));
+    private void binding(Table page, String name, InputAction action) {
+        var line = new Table().top();
+        line.add(new UiLabel(name, stage.theme().label, Align.left)).expandX().left().top().height(FIELD_HEIGHT);
+        var buttons = new Table();
+        line.add(buttons).right().top();
+        line.add(new UiButton("+", stage.theme().accent, () -> capture(buttons, action, -1)))
+            .size(FIELD_HEIGHT).top().padLeft(FIELD_GAP);
+        page.add(line).growX().pad(FIELD_GAP, ROW_INSET, 0, ROW_INSET).row();
+        refreshBindings(buttons, action);
     }
 
-    private void binding(Table page, ControlSettings keys, String name, InputAction action) {
-        var bindings = keys.optionalBindings(action.id().path());
-        row(page, name, bindings.length == 0 ? text("controls.unbound") : String.join(",", bindings));
+    private void refreshBindings(Table buttons, InputAction action) {
+        buttons.clearChildren();
+        var values = keys.bindings(action);
+        var theme = stage.theme();
+        if (values.isEmpty()) {
+            buttons.add(new UiLabel(text("controls.unbound"), theme.title, Align.right)).height(FIELD_HEIGHT);
+        }
+        for (int i = 0; i < values.size(); i++) {
+            int index = i;
+            if (i > 0 && i % 2 == 0) buttons.row();
+            var edit = new UiButton(values.get(i).label(), theme.primary, () -> capture(buttons, action, index));
+            buttons.add(edit).size(118, FIELD_HEIGHT).space(FIELD_GAP);
+            buttons.add(new UiButton("-", theme.danger, () -> {
+                var next = new ArrayList<>(keys.bindings(action));
+                next.remove(index);
+                keys.setBindings(action, next);
+                status.setText("");
+                refreshBindings(buttons, action);
+            })).size(FIELD_HEIGHT).space(FIELD_GAP);
+        }
+        buttons.invalidateHierarchy();
+    }
+
+    private void capture(Table buttons, InputAction action, int index) {
+        boolean mouseOnly = action.equals(InputActions.CAMERA_DRAG) || action.equals(InputActions.SQUAD_SELECT)
+            || action.equals(InputActions.SQUAD_MOVE);
+        boolean menu = action.equals(InputActions.MENU);
+        status.setText(text(mouseOnly ? "controls.pressMouse" : menu ? "controls.pressKey" : "controls.press"));
+        stage.bindingCapture().begin(binding -> {
+            status.setText("");
+            if (binding == null) return;
+            if ((mouseOnly && binding.type() != InputBinding.Type.BUTTON)
+                || (menu && binding.type() != InputBinding.Type.KEY)
+                || (binding.type() == InputBinding.Type.SCROLL && !allowsScroll(action))) {
+                status.setText(text("controls.unsupported"));
+                return;
+            }
+            var next = new ArrayList<>(keys.bindings(action));
+            if (next.contains(binding)) {
+                if (next.indexOf(binding) != index) status.setText(text("controls.duplicate"));
+                return;
+            }
+            if (index < 0) next.add(binding);
+            else next.set(index, binding);
+            keys.setBindings(action, next);
+            refreshBindings(buttons, action);
+        });
+    }
+
+    private boolean allowsScroll(InputAction action) {
+        return !List.of(InputActions.CAMERA_UP, InputActions.CAMERA_DOWN, InputActions.CAMERA_LEFT,
+            InputActions.CAMERA_RIGHT, InputActions.CAMERA_BOOST, InputActions.SQUAD_SWITCH,
+            InputActions.SQUAD_MULTI).contains(action);
     }
 
     private void group(Table page, String titleKey) {
@@ -396,10 +454,5 @@ public final class SettingsWindow extends ModalWindow {
         heading.add(new Divider(theme)).growX().height(1);
         float gap = page.getChildren().size == 0 ? 0 : GROUP_GAP;
         page.add(heading).growX().height(24).pad(gap, ROW_INSET, 0, ROW_INSET).row();
-    }
-
-    private void row(Table page, String name, Object value) {
-        var line = settingsRow(page, name);
-        line.add(new UiLabel(value.toString(), stage.theme().label, Align.right)).right();
     }
 }

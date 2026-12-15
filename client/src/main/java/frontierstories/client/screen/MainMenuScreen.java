@@ -1,7 +1,6 @@
 package frontierstories.client.screen;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
@@ -89,10 +88,11 @@ public final class MainMenuScreen extends Screen {
         scroll.setOverscroll(false, false);
         scroll.setScrollingDisabled(true, false);
         stage.addActor(scroll);
+        input.addProcessor(stage.bindingCapture());
         input.addProcessor(new InputAdapter() {
             @Override
             public boolean keyDown(int keycode) {
-                if (keycode != Input.Keys.ESCAPE) return false;
+                if (!stage.isMenuKey(keycode)) return false;
                 if (!stage.closeTopModal()) quit.open();
                 return true;
             }

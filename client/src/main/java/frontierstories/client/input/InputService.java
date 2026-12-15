@@ -36,7 +36,6 @@ public final class InputService extends InputAdapter {
     }
 
     private final InputActionRegistry registry = new InputActionRegistry();
-    private final InputBindingParser parser = new InputBindingParser();
     private final Map<InputAction, State> states = new HashMap<>();
     private final Collection<State> actions = states.values();
     private int pointerX;
@@ -50,13 +49,22 @@ public final class InputService extends InputAdapter {
         return registry;
     }
 
-    public void register(InputAction action, String... bindings) {
+    public void register(InputAction action, Collection<InputBinding> bindings) {
         var state = new State();
-        for (String token : bindings) {
-            state.bindings.add(parser.parse(action.id().toString(), token));
-        }
+        state.bindings.addAll(bindings);
         registry.register(action);
         states.put(action, state);
+    }
+
+    public void apply(ControlSettings settings) {
+        states.forEach((action, state) -> {
+            var next = settings.bindings(action);
+            if (state.bindings.size() == next.size() && state.bindings.containsAll(next)) return;
+            state.held.clear();
+            state.endFrame();
+            state.bindings.clear();
+            state.bindings.addAll(next);
+        });
     }
 
     private State state(InputAction action) {

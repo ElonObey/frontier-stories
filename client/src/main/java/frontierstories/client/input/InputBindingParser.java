@@ -2,8 +2,8 @@ package frontierstories.client.input;
 
 import com.badlogic.gdx.Input;
 
-final class InputBindingParser {
-    InputBinding parse(String property, String token) {
+public final class InputBindingParser {
+    public static InputBinding parse(String property, String token) {
         String name = token.trim();
         if (name.startsWith("Scroll:")) {
             if (name.equals("Scroll:Up")) return InputBinding.SCROLL_UP;

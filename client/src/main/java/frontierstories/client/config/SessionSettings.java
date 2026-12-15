@@ -13,6 +13,7 @@ public final class SessionSettings {
 
     private final Display display;
     private final AudioService audioService;
+    private ControlSettings controls = new ControlSettings();
     private InterfaceSettings ui = new InterfaceSettings();
     private GeneralSettings general = new GeneralSettings();
     private AudioSettings audio = new AudioSettings();
@@ -23,16 +24,19 @@ public final class SessionSettings {
         this.audioService = audioService;
     }
 
+    public ControlSettings controls() { return controls; }
     public InterfaceSettings ui() { return ui; }
     public GeneralSettings general() { return general; }
     public AudioSettings audio() { return audio; }
     public GraphicsSettings graphics() { return graphics; }
     public int maxSamples() { return display.maxSamples(); }
 
-    public void apply(GeneralSettings general, InterfaceSettings ui, GraphicsSettings graphics, AudioSettings audio) {
+    public void apply(GeneralSettings general, InterfaceSettings ui, GraphicsSettings graphics, AudioSettings audio,
+                      ControlSettings controls) {
         if (!this.graphics.sameValues(graphics)) display.apply(graphics);
         if (!this.audio.sameValues(audio)) audioService.apply(audio);
         if (!this.ui.sameValues(ui)) this.ui = ui;
+        this.controls = new ControlSettings(controls);
         this.general = general;
         this.graphics = graphics;
         this.audio = audio;
