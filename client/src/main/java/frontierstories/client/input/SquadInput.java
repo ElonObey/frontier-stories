@@ -5,7 +5,6 @@ import com.badlogic.gdx.math.Vector2;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.MovementComponent.Target;
-import frontierstories.common.components.SquadComponent;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.simulation.MovementSystem.Order;
@@ -14,15 +13,16 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
-public final class SquadOrders extends InputAdapter {
+public final class SquadInput extends InputAdapter {
     private static final float SPACING = 48f;
     private static final float DRAG_THRESHOLD = 6f;
     private final PresentationContext context;
     private final UUID playerId;
-    private final Set<Entity> selected;
+    private final SquadSelection selection;
+    private boolean selecting;
+    private boolean extend;
     private final Vector2 start = new Vector2();
     private final Vector2 pointer = new Vector2();
     private final Vector2 origin = new Vector2();
@@ -31,28 +31,34 @@ public final class SquadOrders extends InputAdapter {
     private boolean dragging;
     private int activeButton = -1;
 
-    public SquadOrders(PresentationContext context, UUID playerId, Set<Entity> selected) {
+    public SquadInput(PresentationContext context, UUID playerId, SquadSelection selection) {
         this.context = context;
         this.playerId = playerId;
-        this.selected = selected;
+        this.selection = selection;
     }
 
     private boolean canMove(Entity member) {
-        var squad = member.get(SquadComponent.class);
-        return squad != null && playerId.equals(squad.playerId()) && context.entityRegistry().contains(member)
+        return selection.owns(member) && context.entityRegistry().contains(member)
             && member.get(TransformComponent.class) != null && member.get(MovementComponent.class) != null;
     }
 
     @Override
     public boolean touchDown(int x, int y, int pointerId, int button) {
-        if (pointerId != 0 || !ordered.isEmpty()
-                || !context.inputService().matchesButton(InputActions.SQUAD_MOVE, button)) return false;
+        if (pointerId != 0) return false;
+        var input = context.inputService();
+        boolean select = input.matchesButton(InputActions.SQUAD_SELECT, button);
+        if (!select && !input.matchesButton(InputActions.SQUAD_MOVE, button)) return false;
+        if (activeButton != -1) return true;
         var stage = context.stage();
         var point = stage.screenToStageCoordinates(world.set(x, y));
         var hit = stage.hit(point.x, point.y, true);
         if (hit != null && hit != stage.getRoot()) return false;
-        ordered = selected.stream().filter(this::canMove).toList();
-        if (ordered.isEmpty()) return false;
+        selecting = select;
+        extend = input.isPressed(InputActions.SQUAD_MULTI);
+        if (!selecting) {
+            ordered = selection.members().stream().filter(this::canMove).toList();
+            if (ordered.isEmpty()) return false;
+        }
         activeButton = button;
         start.set(x, y);
         pointer.set(start);
@@ -63,7 +69,7 @@ public final class SquadOrders extends InputAdapter {
 
     @Override
     public boolean touchDragged(int x, int y, int pointerId) {
-        if (pointerId != 0 || ordered.isEmpty()) return false;
+        if (pointerId != 0 || activeButton == -1) return false;
         pointer.set(x, y);
         dragging |= pointer.dst2(start) >= DRAG_THRESHOLD * DRAG_THRESHOLD;
         return true;
@@ -72,7 +78,16 @@ public final class SquadOrders extends InputAdapter {
     @Override
     public boolean touchUp(int x, int y, int pointerId, int button) {
         if (button != activeButton || !touchDragged(x, y, pointerId)) return false;
-        destinations().forEach((member, target) -> context.events().publish(new Order(playerId, member, target)));
+        if (selecting) {
+            context.viewport().unproject(world.set(pointer));
+            if (dragging) context.viewport().unproject(origin.set(start));
+            else origin.set(world);
+            selection.selectWorld(context.entityRegistry().entities(), origin.x, origin.y, world.x, world.y,
+                dragging, extend);
+        } else {
+            destinations().forEach((member, target) ->
+                context.events().publish(new Order(playerId, member, target, extend)));
+        }
         return cancel();
     }
 
@@ -82,15 +97,27 @@ public final class SquadOrders extends InputAdapter {
     }
 
     public boolean cancel() {
-        boolean active = !ordered.isEmpty();
+        boolean active = activeButton != -1;
+        selecting = false;
         activeButton = -1;
         ordered = List.of();
         dragging = false;
         return active;
     }
 
+    public boolean selectionBox(Vector2 first, Vector2 last) {
+        if (!selecting || !dragging) return false;
+        context.stage().screenToStageCoordinates(first.set(start));
+        context.stage().screenToStageCoordinates(last.set(pointer));
+        return true;
+    }
+
+    public boolean appendingRoute() {
+        return !ordered.isEmpty() && extend;
+    }
+
     public Map<Entity, Target> preview() {
-        return dragging ? destinations() : Map.of();
+        return dragging && !selecting ? destinations() : Map.of();
     }
 
     private Map<Entity, Target> destinations() {

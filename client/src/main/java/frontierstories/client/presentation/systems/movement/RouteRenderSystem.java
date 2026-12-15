@@ -3,7 +3,7 @@ package frontierstories.client.presentation.systems.movement;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import frontierstories.client.input.SquadOrders;
+import frontierstories.client.input.SquadInput;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationSystem;
 import frontierstories.common.components.MovementComponent;
@@ -16,9 +16,9 @@ import java.util.Set;
 public final class RouteRenderSystem extends PresentationSystem {
     private final ShapeRenderer lines = new ShapeRenderer();
     private final Set<Entity> selected;
-    private final SquadOrders orders;
+    private final SquadInput orders;
 
-    public RouteRenderSystem(PresentationContext context, Set<Entity> selected, SquadOrders orders) {
+    public RouteRenderSystem(PresentationContext context, Set<Entity> selected, SquadInput orders) {
         super(context);
         this.selected = selected;
         this.orders = orders;
@@ -39,9 +39,18 @@ public final class RouteRenderSystem extends PresentationSystem {
             var position = member.get(TransformComponent.class);
             var motion = member.get(MovementComponent.class);
             if (position == null || motion == null) continue;
-            var target = preview.getOrDefault(member, motion.target());
-            if (target != null) {
-                lines.rectLine(position.x(), position.y(), target.x(), target.y(), pixel);
+            float x = position.x(), y = position.y();
+            var destination = preview.get(member);
+            if (destination == null || orders.appendingRoute()) {
+                for (var point : motion.route()) {
+                    if (x != point.x() || y != point.y()) lines.rectLine(x, y, point.x(), point.y(), pixel);
+                    lines.circle(point.x(), point.y(), 2 * pixel, 12);
+                    x = point.x();
+                    y = point.y();
+                }
+            }
+            if (destination != null && (x != destination.x() || y != destination.y())) {
+                lines.rectLine(x, y, destination.x(), destination.y(), pixel);
             }
         }
         Target previous = null;

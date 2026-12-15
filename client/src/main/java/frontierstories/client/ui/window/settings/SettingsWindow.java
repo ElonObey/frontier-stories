@@ -133,6 +133,7 @@ public final class SettingsWindow extends ModalWindow {
         binding(page, keys, text("controls.zoomIn"), InputActions.CAMERA_ZOOM_IN);
         binding(page, keys, text("controls.zoomOut"), InputActions.CAMERA_ZOOM_OUT);
         group(page, "settings.group.squad");
+        binding(page, keys, text("controls.squadSelect"), InputActions.SQUAD_SELECT);
         binding(page, keys, text("controls.squadMove"), InputActions.SQUAD_MOVE);
         binding(page, keys, text("controls.squadAll"), InputActions.SQUAD_ALL);
         binding(page, keys, text("controls.squadMulti"), InputActions.SQUAD_MULTI);

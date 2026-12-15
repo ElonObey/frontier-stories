@@ -11,7 +11,7 @@ import frontierstories.common.event.EventRegistry.Subscription;
 import java.util.UUID;
 
 public final class MovementSystem implements SimulationSystem {
-    public record Order(UUID playerId, Entity member, Target target) {}
+    public record Order(UUID playerId, Entity member, Target target, boolean append) {}
 
     private final Subscription orders;
 
@@ -22,7 +22,7 @@ public final class MovementSystem implements SimulationSystem {
             var motion = member.get(MovementComponent.class);
             if (squad == null || !squad.playerId().equals(order.playerId()) || motion == null
                     || !context.entityRegistry().contains(member) || member.get(TransformComponent.class) == null) return;
-            member.add(new MovementComponent(motion.speed(), motion.velocityX(), motion.velocityY(), order.target()));
+            member.add(motion.withDestination(order.target(), order.append()));
         });
     }
 
@@ -32,7 +32,7 @@ public final class MovementSystem implements SimulationSystem {
         int steps = (int) Math.ceil(delta * 60);
         for (var entity : entities) {
             var motion = entity.get(MovementComponent.class);
-            if (motion == null || motion.target() == null) continue;
+            if (motion == null || motion.route().isEmpty()) continue;
             var transform = entity.get(TransformComponent.class);
             if (transform != null) move(entity, transform, motion, steps, delta / steps);
         }
@@ -43,17 +43,19 @@ public final class MovementSystem implements SimulationSystem {
         float x = transform.x(), y = transform.y();
         float vx = motion.velocityX(), vy = motion.velocityY();
         float acceleration = motion.speed() * 5f;
-        var target = motion.target();
+        var route = motion.route();
+        int next = 0;
         var direction = transform.direction();
         for (int i = 0; i < steps; i++) {
+            var target = route.get(next);
             float dx = target.x() - x, dy = target.y() - y;
             float distance = (float) Math.hypot(dx, dy);
             if (distance <= 2f) {
                 x = target.x();
                 y = target.y();
                 vx = vy = 0;
-                target = null;
-                break;
+                if (++next == route.size()) break;
+                continue;
             }
             float speed = Math.min(motion.speed(), (float) Math.sqrt(2 * acceleration * distance));
             float changeX = dx / distance * speed - vx;
@@ -69,7 +71,8 @@ public final class MovementSystem implements SimulationSystem {
             else if (vy != 0) direction = vy > 0 ? Direction.SOUTH : Direction.NORTH;
         }
         entity.add(new TransformComponent(x, y, direction));
-        entity.add(new MovementComponent(motion.speed(), vx, vy, target));
+        entity.add(new MovementComponent(motion.speed(), vx, vy,
+            next == 0 ? route : route.subList(next, route.size())));
     }
 
     @Override

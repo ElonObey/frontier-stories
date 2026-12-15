@@ -11,41 +11,37 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import frontierstories.client.input.InputActions;
 import frontierstories.client.input.InputService;
+import frontierstories.client.input.SquadSelection;
 import frontierstories.client.presentation.systems.sprites.PortraitComponent;
 import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
 import frontierstories.client.ui.kit.UiTheme;
 import frontierstories.client.ui.kit.text.UiLabel;
 import frontierstories.common.components.NameComponent;
 import frontierstories.common.components.SpriteComponent;
-import frontierstories.common.components.SquadComponent;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.ecs.EntityRegistry;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.UUID;
 
 public final class SquadBar extends WidgetGroup {
     private static final float WIDTH = 140, HEIGHT = 30, GAP = 2;
     private final EntityRegistry entities;
-    private final UUID playerId;
     private final SpriteRegistry sprites;
     private final Camera camera;
     private final UiTheme theme;
     private final Button.ButtonStyle style;
     private final List<Entity> visible = new ArrayList<>();
     private final List<Card> cards = new ArrayList<>();
-    private final Set<Entity> selected;
+    private final SquadSelection selection;
     private final InputService input;
 
-    public SquadBar(UiTheme theme, EntityRegistry entities, UUID playerId, SpriteRegistry sprites, Camera camera,
-                    InputService input, Set<Entity> selected) {
-        this.selected = selected;
+    public SquadBar(UiTheme theme, EntityRegistry entities, SpriteRegistry sprites, Camera camera,
+                    InputService input, SquadSelection selection) {
+        this.selection = selection;
         this.input = input;
         this.entities = entities;
-        this.playerId = playerId;
         this.sprites = sprites;
         this.camera = camera;
         this.theme = theme;
@@ -73,8 +69,7 @@ public final class SquadBar extends WidgetGroup {
     public void act(float delta) {
         visible.clear();
         for (var entity : entities.entities()) {
-            var squad = entity.get(SquadComponent.class);
-            if (squad != null && playerId.equals(squad.playerId())) visible.add(entity);
+            if (selection.owns(entity)) visible.add(entity);
         }
         boolean rebuild = cards.size() != visible.size();
         for (int i = 0; !rebuild && i < cards.size(); i++) {
@@ -83,7 +78,7 @@ public final class SquadBar extends WidgetGroup {
         if (rebuild) {
             clearChildren();
             cards.clear();
-            selected.retainAll(visible);
+            selection.retain(visible);
             for (var member : visible) {
                 var card = createCard(member);
                 cards.add(card);
@@ -92,8 +87,7 @@ public final class SquadBar extends WidgetGroup {
             invalidateHierarchy();
         }
         if (input.isJustPressed(InputActions.SQUAD_ALL)) {
-            if (selected.containsAll(visible)) selected.clear();
-            else selected.addAll(visible);
+            selection.toggleAll(visible);
         } else {
             int count = Math.min(visible.size(), InputActions.SQUAD_MEMBERS.size());
             for (int i = 0; i < count; i++) {
@@ -103,14 +97,13 @@ public final class SquadBar extends WidgetGroup {
         for (var card : cards) {
             var name = card.member().get(NameComponent.class);
             card.name().setText(name == null ? "" : name.nickname());
-            card.button().setChecked(selected.contains(card.member()));
+            card.button().setChecked(selection.members().contains(card.member()));
         }
         super.act(delta);
     }
 
     private void select(Entity member) {
-        if (!input.isPressed(InputActions.SQUAD_MULTI)) selected.clear();
-        if (!selected.add(member)) selected.remove(member);
+        selection.select(member, input.isPressed(InputActions.SQUAD_MULTI));
     }
 
     private Card createCard(Entity member) {
