@@ -92,7 +92,7 @@ public abstract class GameScreen extends Screen {
         var hud = new Table();
         hud.setFillParent(true);
         hud.bottom();
-        var squad = new SquadBar(stage.theme(), entityRegistry, localPlayerId, sprites, viewport().getCamera());
+        var squad = new SquadBar(stage.theme(), entityRegistry, localPlayerId, sprites, viewport().getCamera(), input);
         var list = new ScrollPane(squad, stage.theme().scrollPane);
         list.setScrollingDisabled(true, false);
         list.setFadeScrollBars(false);

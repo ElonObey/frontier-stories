@@ -21,7 +21,7 @@ final class InputBindingParser {
                 return new InputBinding(InputBinding.Type.BUTTON, button);
             }
         } else {
-            int code = Input.Keys.valueOf(name);
+            int code = name.equals("~") ? Input.Keys.GRAVE : Input.Keys.valueOf(name);
             if (code >= 0 && code != Input.Keys.UNKNOWN) {
                 return new InputBinding(InputBinding.Type.KEY, code);
             }

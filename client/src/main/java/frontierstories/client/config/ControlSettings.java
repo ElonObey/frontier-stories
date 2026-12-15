@@ -8,7 +8,8 @@ public final class ControlSettings extends Settings {
     }
 
     public String[] optionalBindings(String property) {
-        return hasProperty(property) ? bindings(property) : new String[0];
+        String value = readOptionalString(property);
+        return value.isEmpty() ? new String[0] : value.split(",", -1);
     }
 
     public String[] bindings(String property) {

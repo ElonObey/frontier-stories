@@ -9,6 +9,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
+import frontierstories.client.input.InputActions;
+import frontierstories.client.input.InputService;
 import frontierstories.client.presentation.systems.sprites.PortraitComponent;
 import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
 import frontierstories.client.ui.kit.UiTheme;
@@ -21,7 +23,9 @@ import frontierstories.common.ecs.Entity;
 import frontierstories.common.ecs.EntityRegistry;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 public final class SquadBar extends Table {
@@ -34,9 +38,12 @@ public final class SquadBar extends Table {
     private final Button.ButtonStyle style;
     private final List<Entity> visible = new ArrayList<>();
     private final List<Card> cards = new ArrayList<>();
-    private Entity selected;
+    private final Set<Entity> selected = new LinkedHashSet<>();
+    private final InputService input;
 
-    public SquadBar(UiTheme theme, EntityRegistry entities, UUID playerId, SpriteRegistry sprites, Camera camera) {
+    public SquadBar(UiTheme theme, EntityRegistry entities, UUID playerId, SpriteRegistry sprites, Camera camera,
+                    InputService input) {
+        this.input = input;
         this.entities = entities;
         this.playerId = playerId;
         this.sprites = sprites;
@@ -63,7 +70,7 @@ public final class SquadBar extends Table {
         if (rebuild) {
             clearChildren();
             cards.clear();
-            if (!visible.contains(selected)) selected = null;
+            selected.retainAll(visible);
             for (var member : visible) {
                 var card = createCard(member);
                 cards.add(card);
@@ -71,12 +78,26 @@ public final class SquadBar extends Table {
             }
             invalidateHierarchy();
         }
+        if (input.isJustPressed(InputActions.SQUAD_ALL)) {
+            if (selected.containsAll(visible)) selected.clear();
+            else selected.addAll(visible);
+        } else {
+            int count = Math.min(visible.size(), InputActions.SQUAD_MEMBERS.size());
+            for (int i = 0; i < count; i++) {
+                if (input.isJustPressed(InputActions.SQUAD_MEMBERS.get(i))) select(visible.get(i));
+            }
+        }
         for (var card : cards) {
             var name = card.member().get(NameComponent.class);
             card.name().setText(name == null ? "" : name.nickname());
-            card.button().setChecked(card.member() == selected);
+            card.button().setChecked(selected.contains(card.member()));
         }
         super.act(delta);
+    }
+
+    private void select(Entity member) {
+        if (!input.isPressed(InputActions.SQUAD_MULTI)) selected.clear();
+        if (!selected.add(member)) selected.remove(member);
     }
 
     private Card createCard(Entity member) {
@@ -111,7 +132,7 @@ public final class SquadBar extends Table {
         button.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                selected = member;
+                select(member);
                 var transform = member.get(TransformComponent.class);
                 if (getTapCount() == 2 && transform != null) {
                     camera.position.set(transform.x(), transform.y(), camera.position.z);

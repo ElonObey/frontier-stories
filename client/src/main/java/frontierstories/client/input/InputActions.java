@@ -3,6 +3,7 @@ package frontierstories.client.input;
 import frontierstories.client.config.ControlSettings;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 public final class InputActions {
     public static final InputAction CAMERA_UP = new InputAction("frontier:camera.up");
@@ -15,13 +16,20 @@ public final class InputActions {
     public static final InputAction CAMERA_ZOOM_OUT = new InputAction("frontier:camera.zoomOut");
 
     public static final InputAction TIME_PAUSE = new InputAction("frontier:time.pause");
+    public static final InputAction SQUAD_ALL = new InputAction("frontier:squad.all");
+    public static final InputAction SQUAD_MULTI = new InputAction("frontier:squad.multi");
+    public static final List<InputAction> SQUAD_MEMBERS = IntStream.rangeClosed(1, 16)
+        .mapToObj(index -> new InputAction("frontier:squad.member" + index)).toList();
 
     private InputActions() {}
 
     static void registerDefaults(InputService input, ControlSettings settings) {
         for (var action : List.of(CAMERA_UP, CAMERA_DOWN, CAMERA_LEFT, CAMERA_RIGHT,
-                CAMERA_BOOST, CAMERA_DRAG, CAMERA_ZOOM_IN, CAMERA_ZOOM_OUT, TIME_PAUSE)) {
+                CAMERA_BOOST, CAMERA_DRAG, CAMERA_ZOOM_IN, CAMERA_ZOOM_OUT, TIME_PAUSE, SQUAD_ALL, SQUAD_MULTI)) {
             input.register(action, settings.bindings(action.id().path()));
+        }
+        for (var action : SQUAD_MEMBERS) {
+            input.register(action, settings.optionalBindings(action.id().path()));
         }
     }
 

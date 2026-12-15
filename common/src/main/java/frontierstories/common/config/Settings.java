@@ -24,8 +24,12 @@ public abstract class Settings {
         return properties.containsKey(key);
     }
 
+    protected final String readOptionalString(String key) {
+        return properties.getProperty(key, "").trim();
+    }
+
     protected final String readString(String key) {
-        String value = properties.getProperty(key, "").trim();
+        String value = readOptionalString(key);
         if (value.isEmpty()) {
             throw new IllegalArgumentException("Missing value for " + key + " in " + path);
         }

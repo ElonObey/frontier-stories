@@ -130,6 +130,13 @@ public final class SettingsWindow extends ModalWindow {
         binding(page, keys, text("controls.drag"), InputActions.CAMERA_DRAG);
         binding(page, keys, text("controls.zoomIn"), InputActions.CAMERA_ZOOM_IN);
         binding(page, keys, text("controls.zoomOut"), InputActions.CAMERA_ZOOM_OUT);
+        group(page, "settings.group.squad");
+        binding(page, keys, text("controls.squadAll"), InputActions.SQUAD_ALL);
+        binding(page, keys, text("controls.squadMulti"), InputActions.SQUAD_MULTI);
+        for (int i = 0; i < InputActions.SQUAD_MEMBERS.size(); i++) {
+            binding(page, keys, Localization.format("controls.squadMember", Integer.toString(i + 1)),
+                InputActions.SQUAD_MEMBERS.get(i));
+        }
         group(page, "settings.group.time");
         binding(page, keys, text("controls.pause"), InputActions.TIME_PAUSE);
         for (float speed : clock.speeds) {
