@@ -2,6 +2,7 @@ package frontierstories.common.simulation;
 
 import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.MovementComponent.Target;
+import frontierstories.common.components.OwnerComponent;
 import frontierstories.common.components.SquadComponent;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.components.TransformComponent.Direction;
@@ -19,6 +20,8 @@ public final class MovementSystem implements SimulationSystem {
         orders = context.events().subscribe(Order.class, order -> {
             var member = order.member();
             var squad = member.get(SquadComponent.class);
+            var owner = member.get(OwnerComponent.class);
+            if (owner == null || !owner.playerId().equals(order.playerId())) return;
             var motion = member.get(MovementComponent.class);
             if (squad == null || !squad.playerId().equals(order.playerId()) || motion == null
                     || !context.entityRegistry().contains(member) || member.get(TransformComponent.class) == null) return;

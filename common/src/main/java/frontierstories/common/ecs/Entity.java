@@ -16,6 +16,10 @@ public class Entity {
         return this;
     }
 
+    public void remove(Class<? extends Component> type) {
+        components.remove(type);
+    }
+
     public <T extends Component> T get(Class<T> type) {
         return type.cast(components.get(Objects.requireNonNull(type, "type")));
     }

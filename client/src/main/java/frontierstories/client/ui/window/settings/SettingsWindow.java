@@ -137,6 +137,8 @@ public final class SettingsWindow extends ModalWindow {
         binding(page, keys, text("controls.squadMove"), InputActions.SQUAD_MOVE);
         binding(page, keys, text("controls.squadPrevious"), InputActions.SQUAD_PREVIOUS);
         binding(page, keys, text("controls.squadNext"), InputActions.SQUAD_NEXT);
+        squadShortcut(page, keys, "controls.previousSquad", InputActions.SQUAD_PREVIOUS);
+        squadShortcut(page, keys, "controls.nextSquad", InputActions.SQUAD_NEXT);
         binding(page, keys, text("controls.squadAll"), InputActions.SQUAD_ALL);
         binding(page, keys, text("controls.squadMulti"), InputActions.SQUAD_MULTI);
         for (int i = 0; i < InputActions.SQUAD_MEMBERS.size(); i++) {
@@ -151,6 +153,12 @@ public final class SettingsWindow extends ModalWindow {
         group(page, "settings.group.interface");
         row(page, text("controls.menu"), text("controls.escape"));
         return page;
+    }
+
+    private void squadShortcut(Table page, ControlSettings keys, String label, InputAction action) {
+        var modifiers = String.join(",", keys.bindings(InputActions.SQUAD_SWITCH.id().path()));
+        if (modifiers.replace(" ", "").equals("L-Shift,R-Shift")) modifiers = "Shift";
+        row(page, text(label), modifiers + " + " + String.join(",", keys.bindings(action.id().path())));
     }
 
     private void binding(Table page, ControlSettings keys, String name, InputAction action) {

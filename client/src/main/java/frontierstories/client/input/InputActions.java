@@ -18,6 +18,7 @@ public final class InputActions {
     public static final InputAction TIME_PAUSE = new InputAction("frontier:time.pause");
     public static final InputAction SQUAD_SELECT = new InputAction("frontier:squad.select");
     public static final InputAction SQUAD_MOVE = new InputAction("frontier:squad.move");
+    public static final InputAction SQUAD_SWITCH = new InputAction("frontier:squad.switchModifier");
     public static final InputAction SQUAD_PREVIOUS = new InputAction("frontier:squad.previous");
     public static final InputAction SQUAD_NEXT = new InputAction("frontier:squad.next");
     public static final InputAction SQUAD_ALL = new InputAction("frontier:squad.all");
@@ -30,7 +31,7 @@ public final class InputActions {
     static void registerDefaults(InputService input, ControlSettings settings) {
         for (var action : List.of(CAMERA_UP, CAMERA_DOWN, CAMERA_LEFT, CAMERA_RIGHT,
                 CAMERA_BOOST, CAMERA_DRAG, CAMERA_ZOOM_IN, CAMERA_ZOOM_OUT, TIME_PAUSE,
-                SQUAD_SELECT, SQUAD_MOVE, SQUAD_PREVIOUS, SQUAD_NEXT, SQUAD_ALL, SQUAD_MULTI)) {
+                SQUAD_SELECT, SQUAD_MOVE, SQUAD_PREVIOUS, SQUAD_NEXT, SQUAD_SWITCH, SQUAD_ALL, SQUAD_MULTI)) {
             input.register(action, settings.bindings(action.id().path()));
         }
         for (var action : SQUAD_MEMBERS) {

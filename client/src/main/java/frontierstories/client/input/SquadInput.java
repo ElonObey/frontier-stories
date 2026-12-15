@@ -38,7 +38,7 @@ public final class SquadInput extends InputAdapter {
     }
 
     private boolean canMove(Entity member) {
-        return selection.owns(member) && context.entityRegistry().contains(member)
+        return selection.inActiveSquad(member)
             && member.get(TransformComponent.class) != null && member.get(MovementComponent.class) != null;
     }
 

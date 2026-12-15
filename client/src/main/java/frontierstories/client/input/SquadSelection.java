@@ -5,22 +5,49 @@ import frontierstories.common.components.SpriteComponent;
 import frontierstories.common.components.SquadComponent;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
+import frontierstories.common.simulation.SquadRoster;
 
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 
 public final class SquadSelection {
-    private final UUID playerId;
+    private final SquadRoster roster;
+    private int activeIndex;
     private final SpriteRegistry sprites;
     private final LinkedHashSet<Entity> selected = new LinkedHashSet<>();
     private final Set<Entity> view = Collections.unmodifiableSet(selected);
 
-    public SquadSelection(UUID playerId, SpriteRegistry sprites) {
-        this.playerId = playerId;
+    public SquadSelection(SquadRoster roster, SpriteRegistry sprites) {
+        this.roster = roster;
         this.sprites = sprites;
+    }
+
+    public SquadRoster roster() { return roster; }
+
+    public SquadComponent active() {
+        return roster.squads().get(activeIndex);
+    }
+
+    public void activate(SquadComponent squad) {
+        int index = roster.squads().indexOf(squad);
+        if (index < 0 || index == activeIndex) return;
+        activeIndex = index;
+        selected.clear();
+    }
+
+    public void cycleSquad(int step) {
+        var squads = roster.squads();
+        activate(squads.get(Math.floorMod(activeIndex + step, squads.size())));
+    }
+
+    public void delete(SquadComponent squad) {
+        int index = roster.squads().indexOf(squad);
+        if (index < 0 || !roster.canDelete()) return;
+        roster.delete(squad);
+        if (activeIndex == index) selected.clear();
+        if (activeIndex > index || activeIndex == roster.squads().size()) activeIndex--;
     }
 
     public Entity primary() {
@@ -31,9 +58,8 @@ public final class SquadSelection {
         return view;
     }
 
-    public boolean owns(Entity entity) {
-        var squad = entity.get(SquadComponent.class);
-        return squad != null && playerId.equals(squad.playerId());
+    public boolean inActiveSquad(Entity entity) {
+        return roster.owns(entity) && active().equals(entity.get(SquadComponent.class));
     }
 
     public void retain(List<Entity> visible) {
@@ -57,7 +83,7 @@ public final class SquadSelection {
     }
 
     public void select(Entity member, boolean extend) {
-        if (!owns(member)) return;
+        if (!inActiveSquad(member)) return;
         if (!extend) selected.clear();
         if (!selected.add(member)) selected.remove(member);
     }
@@ -69,7 +95,7 @@ public final class SquadSelection {
         float top = Math.min(y, endY), bottom = Math.max(y, endY);
         Entity hit = null;
         for (var member : entities) {
-            if (!owns(member)) continue;
+            if (!inActiveSquad(member)) continue;
             var position = member.get(TransformComponent.class);
             var sprite = member.get(SpriteComponent.class);
             if (position == null || sprite == null) continue;

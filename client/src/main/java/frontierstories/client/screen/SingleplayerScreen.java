@@ -8,7 +8,7 @@ import frontierstories.client.presentation.systems.background.render.SpaceBackdr
 import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
 import frontierstories.common.Identifier;
 import frontierstories.common.components.NameComponent;
-import frontierstories.common.components.SquadComponent;
+import frontierstories.common.components.OwnerComponent;
 import frontierstories.common.prototypes.PrototypeRegistry;
 import frontierstories.common.simulation.GameClock;
 import frontierstories.common.simulation.MovementSystem;
@@ -27,12 +27,15 @@ public class SingleplayerScreen extends GameScreen {
                               SpaceBackdrop backdrop, SpriteRegistry sprites, PrototypeRegistry prototypes) {
         super(audioService, new GameClock(), returnToMenu, backdrop, sprites, UUID.randomUUID());
         simulationContext = new SimulationContext(entityRegistry(), events(), clock(), prototypes);
-        var squad = new SquadComponent(UUID.randomUUID(), localPlayerId());
+        var owner = new OwnerComponent(localPlayerId());
         var human = Identifier.parse("frontierstories:human");
         for (int i = 0; i < 16; i++) {
-            prototypes.spawn(human, entityRegistry(), (i % 4) * 40, (i / 4) * 40)
-                .add(squad)
+            var unit = prototypes.spawn(human, entityRegistry(), (i % 4) * 40, (i / 4) * 40)
+                .add(owner)
                 .add(new NameComponent("Alex"));
+            int index = i / roster.capacity();
+            if (index >= roster.squads().size() && roster.canCreate()) roster.create();
+            if (index < roster.squads().size()) roster.assign(unit, roster.squads().get(index));
         }
         speedActions.forEach(this::registerOptionalAction);
     }

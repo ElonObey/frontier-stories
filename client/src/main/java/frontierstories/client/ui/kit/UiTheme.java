@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.ProgressBar;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
@@ -39,10 +40,13 @@ public final class UiTheme implements Disposable {
     public final TextButton.TextButtonStyle restore = new TextButton.TextButtonStyle();
     public final TextButton.TextButtonStyle close = new TextButton.TextButtonStyle();
     public final Drawable divider;
+    public final Drawable arrowUp;
+    public final Drawable arrowDown;
     public final Drawable panel;
     public final Drawable windowPanel;
     public final TextButton.TextButtonStyle primary;
     public final TextButton.TextButtonStyle danger;
+    public final TextField.TextFieldStyle textField;
 
     private final TextureRegionDrawable white;
     public final float opacity;
@@ -76,13 +80,15 @@ public final class UiTheme implements Disposable {
 
         header = solid(surface, windowOpacity);
         divider = solid(border);
+        arrowUp = arrow(true).tint(text);
+        arrowDown = arrow(false).tint(text);
         var panelStyle = framedSurface(316, 538, background, border, false);
         panel = panelStyle;
         windowPanel = panelStyle.tint(new Color(1f, 1f, 1f, windowOpacity));
         var generator = new FreeTypeFontGenerator(Gdx.files.classpath("assets/fonts/oswald/Oswald.ttf"));
         try {
             var params = new FreeTypeFontGenerator.FreeTypeFontParameter();
-            params.characters = FreeTypeFontGenerator.DEFAULT_CHARS + "\u00d7";
+            params.characters = FreeTypeFontGenerator.DEFAULT_CHARS + "\u00d7ЁёАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюя";
             smallFont = generateFont(generator, params, 14);
             font = generateFont(generator, params, 18);
 
@@ -120,6 +126,8 @@ public final class UiTheme implements Disposable {
         danger = button(surface.cpy().lerp(dangerColor, 0.12f), border.cpy().lerp(dangerColor, 0.35f));
         primary.disabled = framedSurface(270, 38, surface, border, true);
         primary.disabledFontColor = fontColor(muted);
+        textField = new TextField.TextFieldStyle(font, fontColor(text), solid(highlight), solid(accentColor), primary.up);
+        textField.focusedBackground = primary.over;
         accent = toggleButton(accentColor, highlight);
         warning = toggleButton(dangerColor, text.cpy().lerp(dangerColor, 0.35f));
     }
@@ -186,6 +194,19 @@ public final class UiTheme implements Disposable {
         } finally {
             map.dispose();
         }
+    }
+
+    private TextureRegionDrawable arrow(boolean up) {
+        var map = new Pixmap(11, 8, Pixmap.Format.RGBA8888);
+        map.setBlending(Pixmap.Blending.None);
+        map.setColor(1f, 1f, 1f, opacity);
+        for (int i = 0; i < 2; i++) {
+            int tip = up ? 1 + i : 6 - i;
+            int end = up ? 6 + i : 1 - i;
+            map.drawLine(0, end, 5, tip);
+            map.drawLine(5, tip, 10, end);
+        }
+        return new TextureRegionDrawable(upload(map));
     }
 
     private TextureRegionDrawable restoreIcon() {

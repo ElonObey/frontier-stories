@@ -4,6 +4,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import frontierstories.client.input.SquadSelection;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.kit.button.UiButton;
+import frontierstories.client.ui.window.SquadsWindow;
 import frontierstories.client.ui.window.UnitInfoWindow;
 
 import static frontierstories.client.localization.Localization.text;
@@ -19,7 +20,9 @@ public final class GameBar extends Table {
         infoButton.setDisabled(!info.available());
         pad(0, 12, 12, 12);
         defaults().size(100, 34).space(6);
-        add(infoButton).expandX().left();
+        add(infoButton);
+        var squads = new SquadsWindow(stage, selection);
+        add(new UiButton(text("squads.title"), theme.primary, squads::open)).expandX().left();
         add(new UiButton(text("menu.title"), theme.primary, openMenu));
     }
 

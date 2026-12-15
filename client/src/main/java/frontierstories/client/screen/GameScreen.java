@@ -27,11 +27,13 @@ import frontierstories.client.ui.components.FpsDisplay;
 import frontierstories.client.ui.components.GameBar;
 import frontierstories.client.ui.components.SelectionOverlay;
 import frontierstories.client.ui.components.SquadBar;
+import frontierstories.client.ui.components.SquadTabs;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.window.PauseMenu;
 import frontierstories.common.ecs.EntityRegistry;
 import frontierstories.common.event.EventBus;
 import frontierstories.common.simulation.GameClock;
+import frontierstories.common.simulation.SquadRoster;
 
 import java.util.UUID;
 
@@ -48,6 +50,7 @@ public abstract class GameScreen extends Screen {
     private final SpaceBackdrop backdrop;
     private final SpriteRegistry sprites;
     private final UUID localPlayerId;
+    protected final SquadRoster roster;
     private SquadInput squadInput;
     private UiStage stage;
     private PauseMenu pauseMenu;
@@ -56,6 +59,7 @@ public abstract class GameScreen extends Screen {
     protected GameScreen(AudioService audioService, GameClock clock, Runnable returnToMenu,
                          SpaceBackdrop backdrop, SpriteRegistry sprites, UUID localPlayerId) {
         this.localPlayerId = localPlayerId;
+        roster = new SquadRoster(entityRegistry, localPlayerId);
         this.returnToMenu = returnToMenu;
         this.backdrop = backdrop;
         this.sprites = sprites;
@@ -90,7 +94,7 @@ public abstract class GameScreen extends Screen {
         presentation.addSystem(new CameraControlSystem(context));
         presentation.addSystem(new SpaceBackdropSystem(context, clock, backdrop));
         presentation.addSystem(new BodySpriteSystem(context));
-        var selection = new SquadSelection(localPlayerId, sprites);
+        var selection = new SquadSelection(roster, sprites);
         squadInput = new SquadInput(context, localPlayerId, selection);
         presentation.addSystem(new RouteRenderSystem(context, selection.members(), squadInput));
         presentation.addSystem(new SpriteRenderSystem(context, sprites));
@@ -101,8 +105,12 @@ public abstract class GameScreen extends Screen {
         hud.setFillParent(true);
         hud.setTouchable(Touchable.childrenOnly);
         hud.bottom();
-        var squad = new SquadBar(stage.theme(), entityRegistry, sprites, viewport().getCamera(), input, selection);
-        hud.add(squad).grow().pad(12, 12, 6, 6);
+        var squad = new SquadBar(stage.theme(), sprites, viewport().getCamera(), input, selection);
+        var left = new Table();
+        left.setTouchable(Touchable.childrenOnly);
+        left.add(new SquadTabs(stage.theme(), selection)).minWidth(0).growX().padBottom(6).row();
+        left.add(squad).grow();
+        hud.add(left).grow().pad(12, 12, 6, 6);
         var right = new Table();
         right.setTouchable(Touchable.childrenOnly);
         if (stage.settings().showFps()) {

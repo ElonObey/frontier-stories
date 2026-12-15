@@ -3,6 +3,7 @@ package frontierstories.client.ui.kit;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Cursor.SystemCursor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import frontierstories.client.config.InterfaceSettings;
 import frontierstories.client.ui.kit.window.ModalWindow;
@@ -29,6 +30,18 @@ public final class UiStage extends Stage {
         var viewport = new ScreenViewport();
         viewport.setUnitsPerPixel(100f / scalePercent);
         return viewport;
+    }
+
+    @Override
+    public boolean keyDown(int keycode) {
+        boolean editing = getKeyboardFocus() instanceof TextField;
+        return super.keyDown(keycode) || editing;
+    }
+
+    @Override
+    public boolean touchDown(int x, int y, int pointer, int button) {
+        if (getKeyboardFocus() instanceof TextField) setKeyboardFocus(null);
+        return super.touchDown(x, y, pointer, button);
     }
 
     public InterfaceSettings settings() {

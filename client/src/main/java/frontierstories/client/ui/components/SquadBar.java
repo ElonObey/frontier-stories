@@ -21,14 +21,12 @@ import frontierstories.common.components.NameComponent;
 import frontierstories.common.components.SpriteComponent;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
-import frontierstories.common.ecs.EntityRegistry;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public final class SquadBar extends WidgetGroup {
     private static final float WIDTH = 140, HEIGHT = 30, GAP = 2;
-    private final EntityRegistry entities;
     private final SpriteRegistry sprites;
     private final Camera camera;
     private final UiTheme theme;
@@ -40,11 +38,10 @@ public final class SquadBar extends WidgetGroup {
     private final SquadSelection selection;
     private final InputService input;
 
-    public SquadBar(UiTheme theme, EntityRegistry entities, SpriteRegistry sprites, Camera camera,
+    public SquadBar(UiTheme theme, SpriteRegistry sprites, Camera camera,
                     InputService input, SquadSelection selection) {
         this.selection = selection;
         this.input = input;
-        this.entities = entities;
         this.sprites = sprites;
         this.camera = camera;
         this.theme = theme;
@@ -74,10 +71,11 @@ public final class SquadBar extends WidgetGroup {
 
     @Override
     public void act(float delta) {
-        visible.clear();
-        for (var entity : entities.entities()) {
-            if (selection.owns(entity)) visible.add(entity);
-        }
+        int step = input.isJustPressed(InputActions.SQUAD_PREVIOUS) ? -1
+            : input.isJustPressed(InputActions.SQUAD_NEXT) ? 1 : 0;
+        boolean switchSquad = step != 0 && input.isPressed(InputActions.SQUAD_SWITCH);
+        if (switchSquad) selection.cycleSquad(step);
+        selection.roster().collectMembers(selection.active(), visible);
         boolean rebuild = cards.size() != visible.size();
         for (int i = 0; !rebuild && i < cards.size(); i++) {
             rebuild = cards.get(i).member() != visible.get(i);
@@ -95,10 +93,8 @@ public final class SquadBar extends WidgetGroup {
         }
         if (input.isJustPressed(InputActions.SQUAD_ALL)) {
             selection.toggleAll(visible);
-        } else if (input.isJustPressed(InputActions.SQUAD_PREVIOUS)) {
-            selection.cycle(visible, -1);
-        } else if (input.isJustPressed(InputActions.SQUAD_NEXT)) {
-            selection.cycle(visible, 1);
+        } else if (step != 0) {
+            if (!switchSquad) selection.cycle(visible, step);
         } else {
             int count = Math.min(visible.size(), InputActions.SQUAD_MEMBERS.size());
             for (int i = 0; i < count; i++) {
