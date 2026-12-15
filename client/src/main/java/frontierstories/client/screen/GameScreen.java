@@ -110,7 +110,7 @@ public abstract class GameScreen extends Screen {
         }
         right.add(time.panel()).expand().bottom().right().padBottom(6);
         hud.add(right).fillY().padRight(12).row();
-        hud.add(new GameBar(stage.theme(), pauseMenu::open)).colspan(2).growX();
+        hud.add(new GameBar(stage, selection, pauseMenu::open)).colspan(2).growX();
         stage.addActor(new SelectionOverlay(context, squadInput));
         stage.addActor(hud);
     }

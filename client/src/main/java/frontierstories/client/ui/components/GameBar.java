@@ -1,15 +1,31 @@
 package frontierstories.client.ui.components;
 
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import frontierstories.client.ui.kit.UiTheme;
+import frontierstories.client.input.SquadSelection;
+import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.kit.button.UiButton;
+import frontierstories.client.ui.window.UnitInfoWindow;
 
 import static frontierstories.client.localization.Localization.text;
 
 public final class GameBar extends Table {
-    public GameBar(UiTheme theme, Runnable openMenu) {
-        right().pad(0, 12, 12, 12);
+    private final UnitInfoWindow info;
+    private final UiButton infoButton;
+
+    public GameBar(UiStage stage, SquadSelection selection, Runnable openMenu) {
+        var theme = stage.theme();
+        info = new UnitInfoWindow(stage, selection);
+        infoButton = new UiButton(text("unit.info"), theme.primary, info::open);
+        infoButton.setDisabled(!info.available());
+        pad(0, 12, 12, 12);
         defaults().size(100, 34).space(6);
+        add(infoButton).expandX().left();
         add(new UiButton(text("menu.title"), theme.primary, openMenu));
+    }
+
+    @Override
+    public void act(float delta) {
+        infoButton.setDisabled(!info.available());
+        super.act(delta);
     }
 }
