@@ -24,6 +24,7 @@ public abstract class ModalWindow extends Table {
     private static final float RESIZE_CORNER = 10f;
     protected final UiStage stage;
     protected final Table content = new Table();
+    protected final ScrollPane body;
     private final Table header = new Table();
     private final float contentWidth;
     private boolean positioned;
@@ -49,7 +50,7 @@ public abstract class ModalWindow extends Table {
 
         var padded = new Table();
         padded.add(content).grow().padRight(CONTENT_INSET - SCROLL_INSET);
-        var body = new ScrollPane(padded, theme.scrollPane);
+        body = new ScrollPane(padded, theme.scrollPane);
         body.setFadeScrollBars(false);
         body.setScrollbarsOnTop(true);
         body.addListener(new InputListener() {

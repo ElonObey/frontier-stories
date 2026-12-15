@@ -4,6 +4,7 @@ import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.assets.loaders.resolvers.ClasspathFileHandleResolver;
 import frontierstories.client.audio.AudioService;
+import frontierstories.client.config.SessionSettings;
 import frontierstories.client.presentation.systems.background.render.SpaceBackdrop;
 import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
 import frontierstories.client.screen.LoadingScreen;
@@ -28,19 +29,26 @@ public class FrontierStories extends com.badlogic.gdx.Game {
     private AssetManager assets;
     private Supplier<LoadingScreen> pending;
     private final AudioService audioService = new AudioService();
+    private final SessionSettings.Display display;
+    private final SessionSettings session;
+
+    public FrontierStories(SessionSettings.Display display) {
+        this.display = display;
+        session = new SessionSettings(display, audioService);
+    }
 
     @Override
     public void create() {
         assets = new AssetManager(new ClasspathFileHandleResolver());
         Collections.shuffle(backgrounds);
-        audioService.start();
+        audioService.apply(session.audio());
         showMainMenu();
     }
 
     public void showMainMenu() {
         String background = backgrounds.getFirst();
         load(background, LoadingScreen.Target.MENU, manager ->
-            () -> new MainMenuScreen(this::showSingleplayer, manager.get(background, Texture.class)));
+            () -> new MainMenuScreen(session, this::showSingleplayer, manager.get(background, Texture.class)));
     }
 
     public void showSingleplayer() {
@@ -51,14 +59,14 @@ public class FrontierStories extends com.badlogic.gdx.Game {
             var sprites = SpriteRegistry.queue(manager);
             return () -> {
                 manager.unload(background);
-                return new SingleplayerScreen(audioService, this::showMainMenu, backdrop.get(), sprites.get(), prototypes);
+                return new SingleplayerScreen(session, audioService, this::showMainMenu, backdrop.get(), sprites.get(), prototypes);
             };
         });
     }
 
     private void load(String background, LoadingScreen.Target target, Function<AssetManager, Supplier<Screen>> queue) {
         if (pending != null || getScreen() instanceof LoadingScreen) return;
-        Supplier<LoadingScreen> loading = () -> new LoadingScreen(target, background, assets, queue, this::showScreen);
+        Supplier<LoadingScreen> loading = () -> new LoadingScreen(session, target, background, assets, queue, this::showScreen);
         if (getScreen() == null) showScreen(loading.get());
         else pending = loading;
         Collections.rotate(backgrounds, -1);
@@ -66,7 +74,12 @@ public class FrontierStories extends com.badlogic.gdx.Game {
 
     @Override
     public void render() {
-        super.render();
+        display.beginFrame();
+        try {
+            super.render();
+        } finally {
+            display.endFrame();
+        }
         if (pending != null) {
             var loading = pending.get();
             pending = null;
@@ -99,6 +112,7 @@ public class FrontierStories extends com.badlogic.gdx.Game {
         } finally {
             if (assets != null) assets.dispose();
             audioService.dispose();
+            display.dispose();
         }
     }
 }

@@ -11,6 +11,8 @@ public final class TabPanel extends Table {
     private final Table tabs = new Table();
     private final ButtonGroup<UiButton> selection = new ButtonGroup<>();
     private final Cell<Table> page;
+    private final java.util.List<Table> pages = new java.util.ArrayList<>();
+    private Runnable onSelect = () -> {};
 
     public TabPanel(UiTheme theme) {
         this.theme = theme;
@@ -21,9 +23,30 @@ public final class TabPanel extends Table {
     }
 
     public void addTab(String title, Table body) {
-        var tab = new UiButton(title, theme.accent, () -> page.setActor(body));
+        int index = pages.size();
+        pages.add(body);
+        var tab = new UiButton(title, theme.accent, () -> select(index));
         selection.add(tab);
         tabs.add(tab);
         if (tab.isChecked()) page.setActor(body);
+    }
+
+    public int selectedIndex() {
+        return selection.getCheckedIndex();
+    }
+
+    public void select(int index) {
+        selection.getButtons().get(index).setChecked(true);
+        page.setActor(pages.get(index));
+        onSelect.run();
+    }
+
+    public void onSelect(Runnable action) {
+        onSelect = action;
+    }
+
+    public void replaceSelected(Table body) {
+        pages.set(selectedIndex(), body);
+        page.setActor(body);
     }
 }

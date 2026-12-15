@@ -9,7 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import frontierstories.client.audio.AudioService;
 import frontierstories.client.config.ControlSettings;
-import frontierstories.client.config.GeneralSettings;
+import frontierstories.client.config.SessionSettings;
 import frontierstories.client.input.DeveloperInput;
 import frontierstories.client.input.InputAction;
 import frontierstories.client.input.InputService;
@@ -51,6 +51,7 @@ public abstract class GameScreen extends Screen {
     private final InputMultiplexer processors = new InputMultiplexer();
     private InputProcessor previousInput;
     private final AudioService audioService;
+    private final SessionSettings session;
     private final Runnable returnToMenu;
     private final SpaceBackdrop backdrop;
     private final SpriteRegistry sprites;
@@ -63,9 +64,10 @@ public abstract class GameScreen extends Screen {
     private PauseMenu pauseMenu;
     private PresentationPipeline presentation;
 
-    protected GameScreen(AudioService audioService, GameClock clock, Runnable returnToMenu,
+    protected GameScreen(SessionSettings session, AudioService audioService, GameClock clock, Runnable returnToMenu,
                          SpaceBackdrop backdrop, SpriteRegistry sprites, UUID localPlayerId, PrototypeRegistry prototypes) {
         this.prototypes = prototypes;
+        this.session = session;
         this.localPlayerId = localPlayerId;
         roster = new SquadRoster(entityRegistry, localPlayerId);
         this.returnToMenu = returnToMenu;
@@ -108,7 +110,24 @@ public abstract class GameScreen extends Screen {
         presentation.addSystem(new SpriteRenderSystem(context, sprites));
         var time = new GameTimeSystem(context, clock);
         presentation.addSystem(time);
+        buildHud(context, selection, time);
+        stage.onRebuild(() -> {
+            if (developer != null) {
+                processors.removeProcessor(developer);
+                developer.cancel();
+                developer = null;
+            }
+            squadInput.cancel();
+            pauseMenu = new PauseMenu(stage, returnToMenu);
+            time.rebuild();
+            buildHud(context, selection, time);
+            if (developer != null) processors.addProcessor(processors.getProcessors().indexOf(squadInput, true), developer);
+            if (stage.wasOpen(PauseMenu.class)) pauseMenu.open();
+            pauseMenu.openSettings();
+        });
+    }
 
+    private void buildHud(PresentationContext context, SquadSelection selection, GameTimeSystem time) {
         var hud = new Table();
         hud.setFillParent(true);
         hud.setTouchable(Touchable.childrenOnly);
@@ -121,27 +140,45 @@ public abstract class GameScreen extends Screen {
         hud.add(left).grow().pad(12, 12, 6, 6);
         var right = new Table();
         right.setTouchable(Touchable.childrenOnly);
-        if (stage.settings().showFps()) {
-            right.add(new FpsDisplay(stage.theme())).top().right().padTop(12).row();
-        }
+        var fps = new FpsDisplay(stage.theme());
+        fps.setVisible(stage.settings().showFps());
+        right.add(fps).top().right().padTop(12).row();
         right.add(time.panel()).expand().bottom().right().padBottom(6);
         hud.add(right).fillY().padRight(12).row();
-        Runnable openDeveloper = null;
-        if (new GeneralSettings().developerMode()) {
-            developer = new DeveloperInput(context, prototypes, sprites);
-            var editor = new EntityEditorWindow(stage, entityRegistry, prototypes, sprites, roster);
-            var window = new DeveloperWindow(stage, developer, editor::edit);
-            openDeveloper = window::open;
-        }
-        hud.add(new GameBar(stage, selection, openDeveloper, pauseMenu::open)).colspan(2).growX();
+        var developerWindow = session.general().developerMode() ? createDeveloper(context) : null;
+        var bar = new GameBar(stage, selection, developerWindow == null ? null : developerWindow::open, pauseMenu::open);
+        hud.add(bar).colspan(2).growX();
         stage.addActor(new SelectionOverlay(context, squadInput));
         stage.addActor(hud);
+        bar.restoreWindows(stage);
+        if (developerWindow != null) developerWindow.restoreWindows();
+        stage.onSettingsChanged(() -> {
+            fps.setVisible(stage.settings().showFps());
+            if (session.general().developerMode() == (developer != null)) return;
+            if (developer == null) {
+                var window = createDeveloper(context);
+                processors.addProcessor(processors.getProcessors().indexOf(squadInput, true), developer);
+                bar.setDeveloper(stage, window::open);
+            } else {
+                developer.cancel();
+                processors.removeProcessor(developer);
+                developer = null;
+                DeveloperWindow.closeAll(stage);
+                bar.setDeveloper(stage, null);
+            }
+        });
+    }
+
+    private DeveloperWindow createDeveloper(PresentationContext context) {
+        developer = new DeveloperInput(context, prototypes, sprites);
+        var editor = new EntityEditorWindow(stage, entityRegistry, prototypes, sprites, roster);
+        return new DeveloperWindow(stage, developer, editor::edit);
     }
 
     @Override
     public void show() {
         if (stage == null) {
-            stage = new UiStage();
+            stage = new UiStage(session);
             pauseMenu = new PauseMenu(stage, returnToMenu);
         }
         if (presentation == null) {

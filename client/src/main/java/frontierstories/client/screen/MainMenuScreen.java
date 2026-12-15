@@ -16,6 +16,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Scaling;
+import frontierstories.client.config.SessionSettings;
 import frontierstories.client.ui.components.VersionLabel;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.kit.button.UiButton;
@@ -27,13 +28,26 @@ import frontierstories.client.ui.window.settings.SettingsWindow;
 import static frontierstories.client.localization.Localization.text;
 
 public final class MainMenuScreen extends Screen {
-    private final UiStage stage = new UiStage();
-    private final BitmapFont heading = stage.theme().titleFont(text("menu.gameTitle"));
+    private final UiStage stage;
+    private BitmapFont heading;
     private final InputMultiplexer input = new InputMultiplexer();
     private InputProcessor previousInput;
     private SettingsWindow settings;
 
-    public MainMenuScreen(Runnable startGame, Texture texture) {
+    public MainMenuScreen(SessionSettings session, Runnable startGame, Texture texture) {
+        stage = new UiStage(session);
+        stage.onRebuild(() -> {
+            heading.dispose();
+            settings = null;
+            input.clear();
+            build(startGame, texture, false);
+            openSettings();
+        });
+        build(startGame, texture, true);
+    }
+
+    private void build(Runnable startGame, Texture texture, boolean animate) {
+        heading = stage.theme().titleFont(text("menu.gameTitle"));
         var background = new Image(texture);
         background.setFillParent(true);
         background.setScaling(Scaling.fill);
@@ -43,8 +57,10 @@ public final class MainMenuScreen extends Screen {
         var theme = stage.theme();
         var quit = new ConfirmationWindow(stage, text("menu.confirmQuit"), text("menu.quit"), () -> Gdx.app.exit());
         var buttons = new Table();
-        buttons.getColor().a = 0;
-        buttons.addAction(Actions.fadeIn(0.3f, Interpolation.smooth));
+        if (animate) {
+            buttons.getColor().a = 0;
+            buttons.addAction(Actions.fadeIn(0.3f, Interpolation.smooth));
+        }
         buttons.pad(14);
         buttons.defaults().width(240).height(36).space(5);
         buttons.add(new UiButton(text("menu.newGame"), theme.primary,

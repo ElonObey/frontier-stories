@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import frontierstories.client.input.SquadInput;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationSystem;
+import frontierstories.client.ui.kit.UiTheme;
 import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.MovementComponent.Target;
 import frontierstories.common.components.TransformComponent;
@@ -17,16 +18,20 @@ public final class RouteRenderSystem extends PresentationSystem {
     private final ShapeRenderer lines = new ShapeRenderer();
     private final Set<Entity> selected;
     private final SquadInput orders;
+    private UiTheme theme;
 
     public RouteRenderSystem(PresentationContext context, Set<Entity> selected, SquadInput orders) {
         super(context);
         this.selected = selected;
         this.orders = orders;
-        lines.setColor(Color.valueOf(context.stage().settings().color("muted")));
     }
 
     @Override
     public void update(Iterable<Entity> entities, float delta) {
+        if (theme != context().stage().theme()) {
+            theme = context().stage().theme();
+            lines.setColor(Color.valueOf(context().stage().settings().color("muted")));
+        }
         var viewport = context().viewport();
         if (viewport.getScreenWidth() <= 0) return;
         var preview = orders.preview();

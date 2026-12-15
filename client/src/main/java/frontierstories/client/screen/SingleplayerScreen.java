@@ -1,6 +1,7 @@
 package frontierstories.client.screen;
 
 import frontierstories.client.audio.AudioService;
+import frontierstories.client.config.SessionSettings;
 import frontierstories.client.input.InputAction;
 import frontierstories.client.input.InputActions;
 import frontierstories.client.input.InputService;
@@ -20,9 +21,9 @@ public class SingleplayerScreen extends GameScreen {
     private final List<InputAction> speedActions = clock().speeds().stream().map(InputActions::timeSpeed).toList();
     private SimulationPipeline simulation;
 
-    public SingleplayerScreen(AudioService audioService, Runnable returnToMenu,
+    public SingleplayerScreen(SessionSettings session, AudioService audioService, Runnable returnToMenu,
                               SpaceBackdrop backdrop, SpriteRegistry sprites, PrototypeRegistry prototypes) {
-        super(audioService, new GameClock(), returnToMenu, backdrop, sprites, UUID.randomUUID(), prototypes);
+        super(session, audioService, new GameClock(), returnToMenu, backdrop, sprites, UUID.randomUUID(), prototypes);
         simulationContext = new SimulationContext(entityRegistry(), events(), clock(), prototypes);
         speedActions.forEach(this::registerOptionalAction);
     }

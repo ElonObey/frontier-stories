@@ -1,123 +1,346 @@
 package frontierstories.client.ui.window.settings;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.utils.Align;
 import frontierstories.client.config.AudioSettings;
 import frontierstories.client.config.ControlSettings;
 import frontierstories.client.config.GeneralSettings;
 import frontierstories.client.config.GraphicsSettings;
+import frontierstories.client.config.GraphicsSettings.DisplayMode;
 import frontierstories.client.config.InterfaceSettings;
 import frontierstories.client.input.InputAction;
 import frontierstories.client.input.InputActions;
 import frontierstories.client.localization.Localization;
+import frontierstories.client.ui.kit.UiSelector;
 import frontierstories.client.ui.kit.UiStage;
+import frontierstories.client.ui.kit.button.UiButton;
 import frontierstories.client.ui.kit.panel.Divider;
 import frontierstories.client.ui.kit.panel.TabPanel;
 import frontierstories.client.ui.kit.text.UiLabel;
 import frontierstories.client.ui.kit.window.ModalWindow;
 import frontierstories.common.config.GameClockSettings;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Supplier;
+
 import static frontierstories.client.localization.Localization.text;
 
 public final class SettingsWindow extends ModalWindow {
+    private static final float FIELD_GAP = 6;
+    private static final float FIELD_HEIGHT = 32;
+    private static final float ROW_INSET = 8;
+    private static final float GROUP_GAP = 14;
+    private static final class Section {
+        private final Map<String, Supplier<String>> fields = new LinkedHashMap<>();
+
+        void add(String key, Supplier<String> read) {
+            fields.put(key, read);
+        }
+
+        Map<String, String> values() {
+            var result = new LinkedHashMap<String, String>();
+            fields.forEach((key, read) -> result.put(key, read.get()));
+            return result;
+        }
+    }
+
+    private record Resolution(int width, int height) {
+        @Override public String toString() { return width + " x " + height; }
+    }
+
+    private final Section general = new Section();
+    private final Section ui = new Section();
+    private final Section graphics = new Section();
+    private final Section audio = new Section();
+    private final UiLabel status;
+    private final UiButton revert;
+    private TabPanel tabs;
+
     public SettingsWindow(UiStage stage) {
         super(stage, 560, text("menu.settings"));
-        var tabs = new TabPanel(stage.theme());
-        tabs.addTab(text("settings.general"), general());
-        tabs.addTab(text("settings.interface"), interfacePage());
-        tabs.addTab(text("settings.graphics"), graphics());
-        tabs.addTab(text("settings.audio"), audio());
-        tabs.addTab(text("settings.controls"), controls(new GameClockSettings()));
-        content.add(tabs).grow().minHeight(400);
+        body.setScrollingDisabled(false, false);
+        status = new UiLabel("", stage.theme().title, Align.left);
+        status.setEllipsis(true);
+        var theme = stage.theme();
+        revert = new UiButton(text("settings.revert"), theme.primary, this::revertTab);
+        var actions = new Table();
+        actions.add(status).minWidth(0).growX().padRight(FIELD_GAP);
+        actions.add(revert).size(88, FIELD_HEIGHT).padRight(FIELD_GAP);
+        actions.add(new UiButton(text("settings.apply"), theme.accent, this::applyChanges)).size(88, FIELD_HEIGHT);
+        row();
+        add(new Divider(theme)).growX().height(1).pad(0, 20, 0, 20).row();
+        add(actions).growX().pad(10, 20, 12, 20);
+        build(0);
     }
 
-    private Table general() {
-        var general = new GeneralSettings();
+    // Keep the settings editor reachable even when the chosen window limit is tiny.
+    @Override
+    public float getMaxWidth() {
+        return Math.min(stage.getWidth(), Math.max(280, super.getMaxWidth()));
+    }
+
+    @Override
+    public float getMaxHeight() {
+        return Math.min(stage.getHeight(), Math.max(180, super.getMaxHeight()));
+    }
+
+    private void build(int index) {
+        content.clearChildren();
+        var theme = stage.theme();
+        tabs = new TabPanel(theme);
+        tabs.addTab(text("settings.general"), general(stage.session().general()));
+        tabs.addTab(text("settings.interface"), interfacePage(stage.settings()));
+        tabs.addTab(text("settings.graphics"), graphics(stage.session().graphics()));
+        tabs.addTab(text("settings.audio"), audio(stage.session().audio()));
+        tabs.addTab(text("settings.controls"), controls(new GameClockSettings()));
+        tabs.onSelect(() -> {
+            revert.setDisabled(tabs.selectedIndex() == 4);
+            status.setText("");
+        });
+        tabs.select(index);
+        content.add(tabs).grow().minHeight(400);
+        body.setScrollX(0);
+        body.setScrollY(0);
+        body.updateVisualScroll();
+        invalidateHierarchy();
+    }
+
+    private void revertTab() {
+        var defaults = switch (tabs.selectedIndex()) {
+            case 0 -> general(new GeneralSettings());
+            case 1 -> interfacePage(new InterfaceSettings());
+            case 2 -> graphics(new GraphicsSettings());
+            case 3 -> audio(new AudioSettings());
+            default -> null;
+        };
+        if (defaults == null) return;
+        tabs.replaceSelected(defaults);
+        status.setText("");
+        body.setScrollY(0);
+        body.updateVisualScroll();
+    }
+
+    @Override
+    public void requestClose() {
+        super.requestClose();
+        build(tabs.selectedIndex());
+    }
+
+    private void applyChanges() {
+        Gdx.app.postRunnable(() -> {
+            if (getStage() == stage) applyDraft();
+        });
+    }
+
+    private void applyDraft() {
+        var session = stage.session();
+        var previousUi = session.ui();
+        int index = tabs.selectedIndex();
+        try {
+            var nextGeneral = new GeneralSettings(general.values());
+            var nextUi = new InterfaceSettings(ui.values());
+            var nextGraphics = new GraphicsSettings(graphics.values());
+            var nextAudio = new AudioSettings(audio.values());
+            session.apply(nextGeneral, nextUi, nextGraphics, nextAudio);
+        } catch (IllegalArgumentException ex) {
+            status.setText("settings.displayError".equals(ex.getMessage()) ? text("settings.displayError") : ex.getMessage());
+            return;
+        }
+        if (!previousUi.sameTheme(session.ui())) {
+            stage.rebuild();
+            if (stage.getKeyboardFocus() instanceof SettingsWindow window) {
+                window.tabs.select(index);
+                window.status.setText(text("settings.applied"));
+            }
+        } else {
+            stage.refreshSettings();
+            status.setText(text("settings.applied"));
+        }
+    }
+
+    private Table general(GeneralSettings settings) {
         var page = new Table().top();
         group(page, "settings.group.developer");
-        row(page, text("settings.developerMode"), enabled(general.developerMode()));
+        toggle(page, general, "developerMode", "settings.developerMode", settings.developerMode());
         return page;
     }
 
-    private Table interfacePage() {
+    private Table interfacePage(InterfaceSettings settings) {
         var page = new Table().top();
-        var settings = stage.settings();
         group(page, "settings.group.preferences");
-        row(page, text("settings.language"), text("language.name"));
-        row(page, text("settings.interfaceScale"), settings.scalePercent() + "%");
-        row(page, text("settings.interfaceOpacity"), settings.interfaceOpacityPercent() + "%");
-        row(page, text("settings.textOpacity"), settings.textOpacityPercent() + "%");
-        row(page, text("settings.showFps"), enabled(settings.showFps()));
+        control(page, "settings.language", new UiSelector<>(stage.theme(), List.of("en"), "en", id -> text("language.name")));
+        percent(page, ui, "scale.default", "settings.interfaceScale", settings.scalePercent(), 50, 150);
+        percent(page, ui, "interfaceOpacityPercent", "settings.interfaceOpacity", settings.interfaceOpacityPercent(), 1, 100);
+        percent(page, ui, "textOpacityPercent", "settings.textOpacity", settings.textOpacityPercent(), 1, 100);
+        toggle(page, ui, "showFps", "settings.showFps", settings.showFps());
         group(page, "settings.group.windows");
-        row(page, text("settings.maxWindowSize"), settings.maxWindowSizePercent() + "%");
-        row(page, text("settings.windowOpacity"), settings.windowOpacityPercent() + "%");
-        row(page, text("settings.rememberWindowPositions"), enabled(settings.rememberWindowPositions()));
-        row(page, text("settings.rememberWindowSizes"), enabled(settings.rememberWindowSizes()));
+        percent(page, ui, "maxWindowSizePercent", "settings.maxWindowSize", settings.maxWindowSizePercent(), 1, 100);
+        percent(page, ui, "windowOpacityPercent", "settings.windowOpacity", settings.windowOpacityPercent(), 1, 100);
+        toggle(page, ui, "rememberWindowPositions", "settings.rememberWindowPositions", settings.rememberWindowPositions());
+        toggle(page, ui, "rememberWindowSizes", "settings.rememberWindowSizes", settings.rememberWindowSizes());
         group(page, "settings.palette");
-        page.add(palette()).colspan(2).growX().padLeft(8).padRight(8);
+        page.add(palette(settings)).growX().pad(FIELD_GAP, ROW_INSET, 0, ROW_INSET).row();
         return page;
     }
 
-    private Table palette() {
+    private Table palette(InterfaceSettings settings) {
         var grid = new Table();
         var theme = stage.theme();
         int column = 0;
         for (String name : InterfaceSettings.PALETTE) {
-            String hex = stage.settings().color(name);
+            String hex = settings.color(name);
             var entry = new Table();
-            entry.add(new Image(theme.swatch(hex))).size(16).padRight(8);
+            var value = new TextField(hex, theme.textField);
+            value.setMaxLength(7);
+            var swatch = new Image(theme.swatch(hex));
+            value.setTextFieldListener((field, key) -> {
+                if (field.getText().matches("#[0-9a-fA-F]{6}")) swatch.setDrawable(theme.swatch(field.getText()));
+            });
+            ui.add("palette." + name, () -> {
+                String color = value.getText().strip().toUpperCase(Locale.ROOT);
+                if (!color.matches("#[0-9A-F]{6}")) {
+                    throw new IllegalArgumentException(text("palette." + name) + "  #RRGGBB");
+                }
+                return color;
+            });
+            entry.add(swatch).size(16).padRight(8);
             entry.add(new UiLabel(text("palette." + name), theme.label, Align.left)).expandX().left();
-            entry.add(new UiLabel(hex, theme.label, Align.right)).padLeft(8);
-            grid.add(entry).uniformX().growX().height(26).spaceRight(24);
+            entry.add(value).width(106).height(FIELD_HEIGHT).padLeft(8);
+            grid.add(entry).uniformX().growX().height(FIELD_HEIGHT)
+                .padTop(column < 2 ? 0 : FIELD_GAP).padRight(column % 2 == 0 ? 9 : 0)
+                .padLeft(column % 2 == 0 ? 0 : 9);
             if (++column % 2 == 0) grid.row();
         }
         return grid;
     }
 
-    private String enabled(boolean value) {
-        return text(value ? "ui.enabled" : "ui.disabled");
-    }
-
-    private Table graphics() {
-        var graphics = new GraphicsSettings();
+    private Table graphics(GraphicsSettings config) {
         var page = new Table().top();
-        String mode = switch (graphics.displayMode) {
-            case WINDOWED -> text("graphics.windowed");
-            case BORDERLESS -> text("graphics.borderless");
-            case FULLSCREEN -> text("graphics.fullscreen");
-        };
         group(page, "settings.group.display");
-        row(page, text("graphics.displayMode"), mode);
-        String resolution = graphics.displayMode == GraphicsSettings.DisplayMode.WINDOWED
-            ? graphics.width + " x " + graphics.height
-            : Gdx.graphics.getWidth() + " x " + Gdx.graphics.getHeight();
-        row(page, text("graphics.resolution"), resolution);
+        var mode = new UiSelector<>(stage.theme(), List.of(DisplayMode.values()), config.displayMode,
+            value -> text("graphics." + value.name().toLowerCase(Locale.ROOT)));
+        control(page, "graphics.displayMode", mode);
+        graphics.add("displayMode", () -> mode.value().name().toLowerCase(Locale.ROOT));
+        var configured = new Resolution(config.width, config.height);
+        var modes = new ArrayList<Resolution>();
+        for (var display : Gdx.graphics.getDisplayModes()) {
+            var resolution = new Resolution(display.width, display.height);
+            if (!modes.contains(resolution)) modes.add(resolution);
+        }
+        modes.sort(Comparator.comparingInt(Resolution::width).thenComparingInt(Resolution::height));
+        var desktop = Gdx.graphics.getDisplayMode();
+        var nativeSize = new Resolution(desktop.width, desktop.height);
+        if (!modes.contains(nativeSize)) modes.add(nativeSize);
+        var full = new UiSelector<>(stage.theme(), modes, modes.contains(configured) ? configured : nativeSize,
+            Resolution::toString);
+        var width = numeric(config.width);
+        var height = numeric(config.height);
+        var dimensions = new Table();
+        dimensions.add(width).minWidth(0).growX().height(FIELD_HEIGHT);
+        dimensions.add(new UiLabel("x", stage.theme().label, Align.center)).pad(0, 6, 0, 6);
+        dimensions.add(height).minWidth(0).growX().height(FIELD_HEIGHT);
+        var resolution = new Table();
+        Runnable syncMode = () -> {
+            resolution.clearChildren();
+            Actor widget = switch (mode.value()) {
+                case FULLSCREEN -> full;
+                case WINDOWED -> dimensions;
+                case BORDERLESS -> new UiLabel(nativeSize.toString(), stage.theme().label, Align.center);
+            };
+            resolution.add(widget).minWidth(0).growX().height(FIELD_HEIGHT);
+        };
+        syncMode.run();
+        mode.onChange(syncMode);
+        control(page, "graphics.resolution", resolution);
+        graphics.add("width", () -> mode.value() == DisplayMode.FULLSCREEN ? Integer.toString(full.value().width())
+            : integer(width, "graphics.resolution", 640, Math.max(16384, config.width)));
+        graphics.add("height", () -> mode.value() == DisplayMode.FULLSCREEN ? Integer.toString(full.value().height())
+            : integer(height, "graphics.resolution", 360, Math.max(16384, config.height)));
         group(page, "settings.group.framerate");
-        row(page, text("graphics.vsync"), enabled(graphics.vsync));
-        row(page, text("graphics.fpsLimit"), fpsLimit(graphics.fpsLimit));
-        row(page, text("graphics.backgroundFpsLimit"), fpsLimit(graphics.backgroundFpsLimit));
+        toggle(page, graphics, "vsync", "graphics.vsync", config.vsync);
+        fps(page, "fpsLimit", config.fpsLimit);
+        fps(page, "backgroundFpsLimit", config.backgroundFpsLimit);
         group(page, "settings.group.rendering");
-        row(page, text("graphics.msaa"), graphics.msaa == 0 ? text("ui.off") : graphics.msaa + "x");
-        row(page, text("graphics.backgroundAnimation"),
-            enabled(graphics.backgroundAnimation));
+        var samples = List.of(0, 2, 4, 8).stream().filter(n -> n <= stage.session().maxSamples()).toList();
+        var msaa = new UiSelector<>(stage.theme(), samples, samples.contains(config.msaa) ? config.msaa : 0,
+            value -> value == 0 ? text("ui.off") : value + "x");
+        control(page, "graphics.msaa", msaa);
+        graphics.add("msaa", () -> msaa.value().toString());
+        toggle(page, graphics, "backgroundAnimation", "graphics.backgroundAnimation", config.backgroundAnimation);
         return page;
     }
 
-    private String fpsLimit(int limit) {
-        return limit == 0 ? text("graphics.unlimited") : Integer.toString(limit);
-    }
-
-    private Table audio() {
-        var audio = new AudioSettings();
+    private Table audio(AudioSettings config) {
         var page = new Table().top();
         group(page, "settings.group.playback");
-        row(page, text("settings.sound"), audio.enabled() ? text("ui.on") : text("ui.off"));
+        toggle(page, audio, "enabled", "settings.sound", config.enabled());
         group(page, "settings.group.volume");
-        row(page, text("settings.masterVolume"), audio.masterVolume() + "%");
-        row(page, text("settings.musicVolume"), audio.musicVolume() + "%");
+        percent(page, audio, "volume.master.default", "settings.masterVolume", config.masterVolume(), 0, 100);
+        percent(page, audio, "volume.music.default", "settings.musicVolume", config.musicVolume(), 0, 100);
         return page;
+    }
+
+    private void toggle(Table page, Section section, String key, String label, boolean value) {
+        var choice = new UiSelector<>(stage.theme(), List.of(true, false), value,
+            selected -> text(selected ? "ui.enabled" : "ui.disabled"));
+        control(page, label, choice);
+        section.add(key, () -> choice.value().toString());
+    }
+
+    private TextField numeric(int value) {
+        var field = new TextField(Integer.toString(value), stage.theme().textField);
+        field.setTextFieldFilter(new TextField.TextFieldFilter.DigitsOnlyFilter());
+        field.setMaxLength(10);
+        return field;
+    }
+
+    private void percent(Table page, Section section, String key, String label, int value, int min, int max) {
+        var field = numeric(value);
+        var widget = new Table();
+        widget.add(field).minWidth(0).growX().height(FIELD_HEIGHT);
+        widget.add(new UiLabel("%", stage.theme().label, Align.right)).padLeft(6);
+        control(page, label, widget);
+        section.add(key, () -> integer(field, label, min, max));
+    }
+
+    private void fps(Table page, String key, int value) {
+        var field = numeric(value);
+        var widget = new Table();
+        widget.add(field).minWidth(0).growX().height(FIELD_HEIGHT);
+        widget.add(new UiLabel("0 = " + text("graphics.unlimited"), stage.theme().smallLabel, Align.right)).padLeft(6);
+        control(page, "graphics." + key, widget);
+        graphics.add(key, () -> integer(field, "graphics." + key, 0, Integer.MAX_VALUE));
+    }
+
+    private String integer(TextField field, String label, int min, int max) {
+        try {
+            int value = Integer.parseInt(field.getText());
+            if (value >= min && value <= max) return Integer.toString(value);
+        } catch (NumberFormatException ignored) {
+            // Empty and overflowing values share the range message.
+        }
+        throw new IllegalArgumentException(text(label) + "  (" + min + " - " + max + ")");
+    }
+
+    private void control(Table page, String label, Actor widget) {
+        var line = settingsRow(page, text(label));
+        line.add(widget).width(220).height(FIELD_HEIGHT);
+    }
+
+    private Table settingsRow(Table page, String label) {
+        var line = new Table();
+        line.add(new UiLabel(label, stage.theme().label, Align.left)).expandX().left().padRight(8);
+        page.add(line).growX().height(FIELD_HEIGHT).pad(FIELD_GAP, ROW_INSET, 0, ROW_INSET).row();
+        return line;
     }
 
     private Table controls(GameClockSettings clock) {
@@ -171,12 +394,12 @@ public final class SettingsWindow extends ModalWindow {
         var heading = new Table();
         heading.add(new UiLabel(text(titleKey), theme.title, Align.left)).padRight(10);
         heading.add(new Divider(theme)).growX().height(1);
-        page.add(heading).colspan(2).growX().pad(0, 8, 4, 8).spaceTop(10).row();
+        float gap = page.getChildren().size == 0 ? 0 : GROUP_GAP;
+        page.add(heading).growX().height(24).pad(gap, ROW_INSET, 0, ROW_INSET).row();
     }
 
     private void row(Table page, String name, Object value) {
-        var theme = stage.theme();
-        page.add(new UiLabel(name, theme.label, Align.left)).left().height(24).padLeft(8);
-        page.add(new UiLabel(value.toString(), theme.label, Align.right)).expandX().right().padRight(8).row();
+        var line = settingsRow(page, name);
+        line.add(new UiLabel(value.toString(), stage.theme().label, Align.right)).right();
     }
 }

@@ -14,6 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Scaling;
+import frontierstories.client.config.SessionSettings;
 import frontierstories.client.ui.components.VersionLabel;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.kit.text.UiLabel;
@@ -29,12 +30,12 @@ public final class LoadingScreen extends Screen {
 
     private static final float PROGRESS_DURATION = 0.65f;
     private static final float BACKGROUND_ALPHA = 0.55f;
-    private final UiStage stage = new UiStage();
+    private final UiStage stage;
     private final Image background = new Image();
     private final String backgroundPath;
     private final Target target;
     private final Table footer = new Table();
-    private final BitmapFont heading = stage.theme().titleFont(text("menu.gameTitle"));
+    private final BitmapFont heading;
     private final AssetManager assets;
     private final Function<AssetManager, Supplier<Screen>> queue;
     private final Consumer<Screen> finish;
@@ -48,9 +49,11 @@ public final class LoadingScreen extends Screen {
     private float fade;
     private boolean failed;
 
-    public LoadingScreen(Target target, String backgroundPath, AssetManager assets,
+    public LoadingScreen(SessionSettings session, Target target, String backgroundPath, AssetManager assets,
                          Function<AssetManager, Supplier<Screen>> queue,
                          Consumer<Screen> finish) {
+        stage = new UiStage(session);
+        heading = stage.theme().titleFont(text("menu.gameTitle"));
         this.target = target;
         this.backgroundPath = backgroundPath;
         this.assets = assets;

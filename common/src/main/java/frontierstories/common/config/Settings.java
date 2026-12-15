@@ -2,6 +2,7 @@ package frontierstories.common.config;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.Map;
 import java.util.Properties;
 
 public abstract class Settings {
@@ -9,15 +10,24 @@ public abstract class Settings {
     private final Properties properties = new Properties();
 
     protected Settings(String path) {
+        this(path, Map.of());
+    }
+
+    protected Settings(String path, Map<String, String> overrides) {
         this.path = path;
         try (var input = getClass().getResourceAsStream(path)) {
             if (input == null) {
                 throw new IllegalArgumentException("Settings resource not found: " + path);
             }
             properties.load(input);
+            properties.putAll(overrides);
         } catch (IOException exception) {
             throw new UncheckedIOException("Could not read " + path, exception);
         }
+    }
+
+    public final boolean sameValues(Settings other) {
+        return getClass() == other.getClass() && properties.equals(other.properties);
     }
 
     protected final boolean hasProperty(String key) {

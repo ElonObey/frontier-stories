@@ -1,9 +1,7 @@
 package frontierstories.client.desktop;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
-import com.badlogic.gdx.backends.lwjgl3.Lwjgl3WindowAdapter;
 import frontierstories.client.FrontierStories;
 import frontierstories.client.config.GraphicsSettings;
 
@@ -32,20 +30,10 @@ public class DesktopLauncher {
             }
         }
         configuration.useVsync(settings.vsync);
-        configuration.setBackBufferConfig(8, 8, 8, 8, 16, 0, settings.msaa);
+        configuration.setBackBufferConfig(8, 8, 8, 8, 16, 0, 0);
         configuration.setForegroundFPS(settings.fpsLimit);
-        configuration.setWindowListener(new Lwjgl3WindowAdapter() {
-            @Override
-            public void focusLost() {
-                Gdx.graphics.setForegroundFPS(settings.backgroundFpsLimit);
-            }
-
-            @Override
-            public void focusGained() {
-                Gdx.graphics.setForegroundFPS(settings.fpsLimit);
-            }
-        });
-
-        new Lwjgl3Application(new FrontierStories(), configuration);
+        var display = new DesktopDisplay(settings);
+        configuration.setWindowListener(display);
+        new Lwjgl3Application(new FrontierStories(display), configuration);
     }
 }

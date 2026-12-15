@@ -16,6 +16,7 @@ import static frontierstories.client.localization.Localization.text;
 public final class DeveloperWindow extends ModalWindow {
     private final DeveloperInput tools;
     private final UiButton spawn;
+    private final SpawnPrototypeWindow prototypes;
     private final UiButton delete;
     private final UiButton edit;
     private final UiLabel hint;
@@ -28,7 +29,7 @@ public final class DeveloperWindow extends ModalWindow {
         hint = new UiLabel(text("developer.idle"), theme.title, Align.left);
         content.add(hint).height(24).row();
         content.add(new Divider(theme)).height(1).row();
-        var prototypes = new SpawnPrototypeWindow(stage, tools);
+        prototypes = new SpawnPrototypeWindow(stage, tools);
         spawn = new UiButton(text("developer.spawn"), theme.accent, prototypes::open);
         spawn.setProgrammaticChangeEvents(false);
         content.add(spawn).height(34).row();
@@ -38,6 +39,22 @@ public final class DeveloperWindow extends ModalWindow {
         delete = new UiButton(text("developer.delete"), theme.warning, tools::toggleDelete);
         delete.setProgrammaticChangeEvents(false);
         content.add(delete).height(34);
+    }
+
+    public static void closeAll(UiStage stage) {
+        var actors = stage.getActors();
+        for (int i = actors.size - 1; i >= 0; i--) {
+            var actor = actors.get(i);
+            if (actor instanceof DeveloperWindow || actor instanceof SpawnPrototypeWindow
+                    || actor instanceof EntityEditorWindow || actor instanceof ComponentWindow) {
+                ((ModalWindow) actor).requestClose();
+            }
+        }
+    }
+
+    public void restoreWindows() {
+        if (stage.wasOpen(DeveloperWindow.class)) open();
+        if (stage.wasOpen(SpawnPrototypeWindow.class)) prototypes.open();
     }
 
     @Override

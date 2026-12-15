@@ -21,7 +21,11 @@ public final class InterfaceSettings extends Settings {
     private final boolean rememberWindowSizes;
 
     public InterfaceSettings() {
-        super("/config/interface.properties");
+        this(java.util.Map.of());
+    }
+
+    public InterfaceSettings(java.util.Map<String, String> overrides) {
+        super("/config/interface.properties", overrides);
         scalePercent = readInt("scale.default", 50, 150);
         showFps = readBoolean("showFps");
         maxWindowSizePercent = readInt("maxWindowSizePercent", 1, 100);
@@ -35,6 +39,14 @@ public final class InterfaceSettings extends Settings {
                 throw new IllegalArgumentException("Expected #RRGGBB for palette." + name);
             }
         }
+    }
+
+    public boolean sameTheme(InterfaceSettings other) {
+        return scalePercent == other.scalePercent
+            && interfaceOpacityPercent == other.interfaceOpacityPercent
+            && windowOpacityPercent == other.windowOpacityPercent
+            && textOpacityPercent == other.textOpacityPercent
+            && PALETTE.stream().allMatch(key -> color(key).equals(other.color(key)));
     }
 
     public String color(String name) {

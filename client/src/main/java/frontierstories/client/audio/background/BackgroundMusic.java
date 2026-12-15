@@ -9,7 +9,7 @@ import java.util.List;
 
 public class BackgroundMusic implements Disposable {
     private final Array<MusicPlaylist.Track> tracks;
-    private final float gain;
+    private float gain;
     private Music player;
     private int trackIndex;
 
@@ -20,6 +20,11 @@ public class BackgroundMusic implements Disposable {
         if (!tracks.isEmpty()) {
             playTrack();
         }
+    }
+
+    public void setGain(float gain) {
+        this.gain = gain;
+        if (player != null) player.setVolume(gain);
     }
 
     private void playTrack() {

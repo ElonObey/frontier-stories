@@ -55,7 +55,7 @@ project(':client') {
     apply plugin: 'java-library'
 
     dependencies {
-        implementation project(':common')
+        api project(':common')
         api "com.badlogicgames.gdx:gdx:${gdxVersion}"
         implementation "com.badlogicgames.gdx:gdx-freetype:${gdxVersion}"
     }

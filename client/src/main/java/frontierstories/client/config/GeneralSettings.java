@@ -6,7 +6,11 @@ public final class GeneralSettings extends Settings {
     private final boolean developerMode;
 
     public GeneralSettings() {
-        super("/config/general.properties");
+        this(java.util.Map.of());
+    }
+
+    public GeneralSettings(java.util.Map<String, String> overrides) {
+        super("/config/general.properties", overrides);
         developerMode = readBoolean("developerMode");
     }
 

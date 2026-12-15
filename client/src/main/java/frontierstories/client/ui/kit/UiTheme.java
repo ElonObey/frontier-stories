@@ -115,6 +115,10 @@ public final class UiTheme implements Disposable {
         scrollPane.vScrollKnob = solid(accentColor);
         scrollPane.vScrollKnob.setMinWidth(6);
         scrollPane.vScrollKnob.setMinHeight(24);
+        scrollPane.hScroll = solid(surface);
+        scrollPane.hScrollKnob = solid(accentColor);
+        scrollPane.hScrollKnob.setMinHeight(6);
+        scrollPane.hScrollKnob.setMinWidth(24);
         var arrows = restoreIcon();
         restore.font = font;
         restore.up = arrows.tint(text);

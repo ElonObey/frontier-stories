@@ -11,14 +11,20 @@ import frontierstories.common.simulation.GameClock;
 public final class GameTimeSystem extends PresentationSystem {
     private final GameClock clock;
     private final Table panel = new Table();
-    private final TimeDisplay display;
-    private final TimeControls controls;
+    private TimeDisplay display;
+    private TimeControls controls;
     private long displayedMinute = -1;
 
     public GameTimeSystem(PresentationContext context, GameClock clock) {
         super(context);
         this.clock = clock;
-        var theme = context.stage().theme();
+        rebuild();
+    }
+
+    public void rebuild() {
+        panel.clearChildren();
+        displayedMinute = -1;
+        var theme = context().stage().theme();
         display = new TimeDisplay(theme);
         controls = new TimeControls(theme, clock.speeds(), clock::setSpeed);
         panel.add(controls).fillY().spaceRight(6);

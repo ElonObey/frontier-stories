@@ -9,7 +9,11 @@ public class AudioSettings extends Settings {
     private final float musicGain;
 
     public AudioSettings() {
-        super("/config/audio.properties");
+        this(java.util.Map.of());
+    }
+
+    public AudioSettings(java.util.Map<String, String> overrides) {
+        super("/config/audio.properties", overrides);
         enabled = readBoolean("enabled");
         masterVolume = readFloat("volume.master.default", 0f, 100f) / 100f;
         musicVolume = readFloat("volume.music.default", 0f, 100f) / 100f;

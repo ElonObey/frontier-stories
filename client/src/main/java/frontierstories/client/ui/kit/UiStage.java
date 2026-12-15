@@ -7,24 +7,63 @@ import com.badlogic.gdx.scenes.scene2d.ui.SelectBox;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import frontierstories.client.config.InterfaceSettings;
+import frontierstories.client.config.SessionSettings;
 import frontierstories.client.ui.kit.window.ModalWindow;
 
+import java.util.HashMap;
+import java.util.Map;
+import com.badlogic.gdx.math.Rectangle;
+
 public final class UiStage extends Stage {
-    private final InterfaceSettings settings;
-    private final UiTheme theme;
+    private final SessionSettings session;
+    private UiTheme theme;
+    private Runnable rebuild;
+    private Runnable refresh = () -> {};
+    private final Map<Class<?>, Rectangle> previousWindows = new HashMap<>();
 
-    public UiStage() {
-        this(new InterfaceSettings());
+    public UiStage(SessionSettings session) {
+        this(session, new UiTheme(session.ui()));
     }
 
-    private UiStage(InterfaceSettings settings) {
-        this(settings, new UiTheme(settings));
-    }
-
-    private UiStage(InterfaceSettings settings, UiTheme theme) {
-        super(viewport(settings.scalePercent()), new UiBatch(theme));
-        this.settings = settings;
+    private UiStage(SessionSettings session, UiTheme theme) {
+        super(viewport(session.ui().scalePercent()), new UiBatch(theme));
+        this.session = session;
         this.theme = theme;
+    }
+
+    public SessionSettings session() { return session; }
+
+    public void onRebuild(Runnable rebuild) { this.rebuild = rebuild; }
+
+    public void onSettingsChanged(Runnable refresh) { this.refresh = refresh; }
+
+    public void refreshSettings() {
+        refresh.run();
+        for (var actor : getActors()) {
+            if (actor instanceof ModalWindow window) window.fitToStage();
+        }
+    }
+
+    public boolean wasOpen(Class<? extends ModalWindow> type) {
+        return previousWindows.containsKey(type);
+    }
+
+    public void rebuild() {
+        var old = theme;
+        for (var actor : getActors()) {
+            if (actor instanceof ModalWindow window) {
+                previousWindows.put(window.getClass(), new Rectangle(window.getX(), window.getY(),
+                    window.getWidth(), window.getHeight()));
+            }
+        }
+        theme = new UiTheme(settings());
+        clear();
+        ((UiBatch) getBatch()).setTheme(theme);
+        ((ScreenViewport) getViewport()).setUnitsPerPixel(100f / settings().scalePercent());
+        resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        rebuild.run();
+        previousWindows.clear();
+        old.dispose();
     }
 
     private static ScreenViewport viewport(int scalePercent) {
@@ -46,7 +85,7 @@ public final class UiStage extends Stage {
     }
 
     public InterfaceSettings settings() {
-        return settings;
+        return session.ui();
     }
 
     public UiTheme theme() {
@@ -65,6 +104,12 @@ public final class UiStage extends Stage {
         if (window.getStage() != this) {
             addActor(window);
             window.layoutOnOpen();
+            var bounds = previousWindows.get(window.getClass());
+            if (bounds != null) {
+                if (settings().rememberWindowSizes()) window.setSize(bounds.width, bounds.height);
+                if (settings().rememberWindowPositions()) window.setPosition(bounds.x, bounds.y);
+                window.fitToStage();
+            }
         }
         window.toFront();
         setKeyboardFocus(window);

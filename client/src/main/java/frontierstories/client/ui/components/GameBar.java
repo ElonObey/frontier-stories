@@ -1,5 +1,6 @@
 package frontierstories.client.ui.components;
 
+import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import frontierstories.client.input.SquadSelection;
 import frontierstories.client.ui.kit.UiStage;
@@ -12,6 +13,8 @@ import static frontierstories.client.localization.Localization.text;
 public final class GameBar extends Table {
     private final UnitInfoWindow info;
     private final UiButton infoButton;
+    private final SquadsWindow squads;
+    private final Cell<UiButton> developerCell;
 
     public GameBar(UiStage stage, SquadSelection selection, Runnable openDeveloper, Runnable openMenu) {
         var theme = stage.theme();
@@ -21,13 +24,23 @@ public final class GameBar extends Table {
         pad(0, 12, 12, 12);
         defaults().size(100, 34).space(6);
         add(infoButton);
-        var squads = new SquadsWindow(stage, selection);
+        squads = new SquadsWindow(stage, selection);
         add(new UiButton(text("squads.title"), theme.primary, squads::open));
-        if (openDeveloper != null) {
-            add(new UiButton(text("developer.title"), theme.primary, openDeveloper)).width(120);
-        }
+        developerCell = add((UiButton) null);
+        setDeveloper(stage, openDeveloper);
         add().expandX().width(0);
         add(new UiButton(text("menu.title"), theme.primary, openMenu));
+    }
+
+    public void setDeveloper(UiStage stage, Runnable open) {
+        developerCell.setActor(open == null ? null : new UiButton(text("developer.title"), stage.theme().primary, open));
+        developerCell.width(open == null ? 0 : 120);
+        invalidateHierarchy();
+    }
+
+    public void restoreWindows(UiStage stage) {
+        if (stage.wasOpen(UnitInfoWindow.class)) info.open();
+        if (stage.wasOpen(SquadsWindow.class)) squads.open();
     }
 
     @Override

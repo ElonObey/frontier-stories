@@ -101,7 +101,7 @@ public final class EntityEditorWindow extends ModalWindow {
     private void confirm(Entity target, ComponentType<?> type) {
         var question = format(type.confirmation(), type.type().getSimpleName());
         new ConfirmationWindow(stage, question, text("editor.remove"), () -> {
-            if (!entities.contains(target) || !type.present(target)) return;
+            if (!stage.session().general().developerMode() || !entities.contains(target) || !type.present(target)) return;
             try {
                 type.remove().accept(target, context);
                 status.setText("");

@@ -6,7 +6,11 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Matrix4;
 
 final class UiBatch extends SpriteBatch {
-    private final UiTheme theme;
+    private UiTheme theme;
+
+    void setTheme(UiTheme theme) {
+        this.theme = theme;
+    }
     private final Matrix4 screen = new Matrix4();
     private float[] glyphs = new float[0];
 

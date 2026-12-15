@@ -17,7 +17,11 @@ public final class GraphicsSettings extends Settings {
     public final boolean backgroundAnimation;
 
     public GraphicsSettings() {
-        super("/config/graphics.properties");
+        this(java.util.Map.of());
+    }
+
+    public GraphicsSettings(java.util.Map<String, String> overrides) {
+        super("/config/graphics.properties", overrides);
         displayMode = DisplayMode.valueOf(readString("displayMode").toUpperCase(Locale.ROOT));
         width = readInt("width", 1, Integer.MAX_VALUE);
         height = readInt("height", 1, Integer.MAX_VALUE);
