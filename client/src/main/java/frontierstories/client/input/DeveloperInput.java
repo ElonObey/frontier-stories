@@ -10,6 +10,7 @@ import frontierstories.common.ecs.Entity;
 import frontierstories.common.prototypes.PrototypeRegistry;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 public final class DeveloperInput extends InputAdapter {
     private final PresentationContext context;
@@ -18,6 +19,7 @@ public final class DeveloperInput extends InputAdapter {
     private final Vector2 point = new Vector2();
     private Identifier prototype;
     private boolean deleting;
+    private Consumer<Entity> editor;
 
     public DeveloperInput(PresentationContext context, PrototypeRegistry prototypes, SpriteRegistry sprites) {
         this.context = context;
@@ -31,19 +33,29 @@ public final class DeveloperInput extends InputAdapter {
 
     public Identifier prototype() { return prototype; }
     public boolean deleting() { return deleting; }
+    public boolean editing() { return editor != null; }
+
+    public void toggleEdit(Consumer<Entity> openEditor) {
+        boolean active = editing();
+        cancel();
+        if (!active) editor = openEditor;
+    }
 
     public void toggleSpawn(Identifier id) {
+        editor = null;
         deleting = false;
         prototype = id.equals(prototype) ? null : id;
     }
 
     public void toggleDelete() {
+        editor = null;
         prototype = null;
         deleting = !deleting;
     }
 
     public boolean cancel() {
-        boolean active = prototype != null || deleting;
+        boolean active = prototype != null || deleting || editing();
+        editor = null;
         prototype = null;
         deleting = false;
         return active;
@@ -51,7 +63,7 @@ public final class DeveloperInput extends InputAdapter {
 
     @Override
     public boolean touchDown(int x, int y, int pointer, int button) {
-        if (pointer != 0 || (prototype == null && !deleting)) return false;
+        if (pointer != 0 || (prototype == null && !deleting && !editing())) return false;
         if (button == Input.Buttons.RIGHT) return cancel();
         if (button != Input.Buttons.LEFT) return false;
         var stage = context.stage();
@@ -67,7 +79,13 @@ public final class DeveloperInput extends InputAdapter {
             for (var entity : registry.entities()) {
                 if (sprites.intersects(entity, point.x, point.y, point.x, point.y)) target = entity;
             }
-            if (target != null) registry.removeEntity(target);
+            if (target != null && editing()) {
+                var openEditor = editor;
+                cancel();
+                openEditor.accept(target);
+            } else if (target != null && deleting) {
+                registry.removeEntity(target);
+            }
         }
         return true;
     }

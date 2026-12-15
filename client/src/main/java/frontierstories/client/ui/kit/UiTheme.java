@@ -4,14 +4,17 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.ProgressBar;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.badlogic.gdx.scenes.scene2d.ui.SelectBox;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
+import com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
@@ -47,6 +50,7 @@ public final class UiTheme implements Disposable {
     public final TextButton.TextButtonStyle primary;
     public final TextButton.TextButtonStyle danger;
     public final TextField.TextFieldStyle textField;
+    public final SelectBox.SelectBoxStyle selector;
 
     private final TextureRegionDrawable white;
     public final float opacity;
@@ -129,7 +133,32 @@ public final class UiTheme implements Disposable {
         textField = new TextField.TextFieldStyle(font, fontColor(text), solid(highlight), solid(accentColor), primary.up);
         textField.focusedBackground = primary.over;
         accent = toggleButton(accentColor, highlight);
+        var options = new com.badlogic.gdx.scenes.scene2d.ui.List.ListStyle(
+            font, fontColor(highlight), fontColor(text), accent.checked);
+        options.over = accent.over;
+        options.down = accent.down;
+        var dropdown = new ScrollPane.ScrollPaneStyle(scrollPane);
+        dropdown.background = panel;
+        selector = new SelectBox.SelectBoxStyle(font, fontColor(text),
+            selectorBackground(primary.up, arrowDown), dropdown, options);
+        selector.backgroundOver = selectorBackground(primary.over, arrowDown);
+        selector.backgroundOpen = selectorBackground(accent.checked, arrowUp);
+        selector.backgroundDisabled = selectorBackground(primary.disabled, arrowDown);
+        selector.disabledFontColor = fontColor(muted);
         warning = toggleButton(dangerColor, text.cpy().lerp(dangerColor, 0.35f));
+    }
+
+    private static Drawable selectorBackground(Drawable face, Drawable arrow) {
+        var background = new BaseDrawable(face) {
+            @Override
+            public void draw(Batch batch, float x, float y, float width, float height) {
+                face.draw(batch, x, y, width, height);
+                arrow.draw(batch, x + width - 21, y + (height - 8) / 2, 11, 8);
+            }
+        };
+        background.setLeftWidth(10);
+        background.setRightWidth(30);
+        return background;
     }
 
     private Color fontColor(Color color) {

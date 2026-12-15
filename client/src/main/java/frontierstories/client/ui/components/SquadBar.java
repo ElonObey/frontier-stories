@@ -13,12 +13,12 @@ import com.badlogic.gdx.utils.Align;
 import frontierstories.client.input.InputActions;
 import frontierstories.client.input.InputService;
 import frontierstories.client.input.SquadSelection;
+import frontierstories.client.presentation.systems.sprites.BodySpriteSystem;
 import frontierstories.client.presentation.systems.sprites.PortraitComponent;
 import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
 import frontierstories.client.ui.kit.UiTheme;
 import frontierstories.client.ui.kit.text.UiLabel;
 import frontierstories.common.components.NameComponent;
-import frontierstories.common.components.SpriteComponent;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
 
@@ -128,7 +128,7 @@ public final class SquadBar extends WidgetGroup {
             @Override
             public void draw(Batch batch, float parentAlpha) {
                 var head = member.get(PortraitComponent.class);
-                var sprite = head == null ? member.get(SpriteComponent.class) : head.sprite();
+                var sprite = head == null ? BodySpriteSystem.renderedSprite(member) : head.sprite();
                 if (sprite == null) return;
                 float color = batch.getPackedColor();
                 for (var layer : sprite.layers()) {

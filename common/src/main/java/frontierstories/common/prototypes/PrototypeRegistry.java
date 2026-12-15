@@ -7,6 +7,7 @@ import com.google.gson.Strictness;
 import frontierstories.common.Identifier;
 import frontierstories.common.components.AppearanceComponent;
 import frontierstories.common.components.BodyComponent;
+import frontierstories.common.components.ComponentForm;
 import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.SpriteComponent;
 import frontierstories.common.components.TransformComponent;
@@ -44,6 +45,11 @@ public final class PrototypeRegistry {
             throw new UncheckedIOException("Cannot read prototype index", e);
         }
         return registry;
+    }
+
+    public List<Identifier> bodyParts(BodyComponent.Slot slot) {
+        return bodyParts.keySet().stream().filter(id -> bodyParts.get(id) == slot)
+            .sorted(java.util.Comparator.comparing(Identifier::toString)).toList();
     }
 
     public BodyComponent.Slot bodySlot(Identifier id) {
@@ -106,12 +112,11 @@ public final class PrototypeRegistry {
         return switch (type) {
             case "movement" -> {
                 var value = data.get("speed");
-                if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()
-                        || !(value.getAsFloat() >= 1 && value.getAsFloat() <= 512)) {
-                    throw new IllegalArgumentException("Expected movement.speed between 1 and 512");
+                if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) {
+                    throw new IllegalArgumentException("Expected a numeric movement.speed");
                 }
-                float speed = value.getAsFloat();
-                yield (x, y) -> new MovementComponent(speed);
+                var movement = new MovementComponent(value.getAsFloat());
+                yield (x, y) -> movement;
             }
             case "transform" -> {
                 var direction = TransformComponent.Direction.valueOf(
@@ -142,21 +147,16 @@ public final class PrototypeRegistry {
                     var slot = BodyComponent.Slot.parse(key);
                     if (assignments.get(key).isJsonNull()) continue;
                     var id = Identifier.parse(requiredString(assignments, key));
-                    if (bodySlot(id) != slot) {
-                        throw new IllegalArgumentException("Body part " + id + " does not fit slot " + key);
-                    }
                     parts.put(slot, id);
                 }
-                yield (x, y) -> new BodyComponent(parts);
+                var body = BodyComponent.validated(parts, this);
+                yield (x, y) -> body;
             }
             case "appearance" -> {
                 var body = AppearanceComponent.BodyType.valueOf(
                     requiredString(data, "bodyType").toUpperCase(Locale.ROOT));
                 var color = requiredString(data, "skinColor");
-                if (!color.matches("#[0-9a-fA-F]{6}")) {
-                    throw new IllegalArgumentException("Expected #RRGGBB for skinColor");
-                }
-                int rgb = Integer.parseInt(color.substring(1), 16);
+                int rgb = ComponentForm.parseColor(color);
                 yield (x, y) -> new AppearanceComponent(body, rgb);
             }
             default -> throw new IllegalArgumentException("Unknown component: " + type);

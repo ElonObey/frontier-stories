@@ -6,7 +6,6 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.JsonReader;
 import frontierstories.common.Identifier;
-import frontierstories.common.components.SpriteComponent;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.components.TransformComponent.Direction;
@@ -42,9 +41,13 @@ public final class SpriteRegistry {
         };
     }
 
+    public java.util.List<Identifier> ids() {
+        return sprites.keySet().stream().sorted(java.util.Comparator.comparing(Identifier::toString)).toList();
+    }
+
     public boolean intersects(Entity entity, float left, float top, float right, float bottom) {
         var position = entity.get(TransformComponent.class);
-        var sprite = entity.get(SpriteComponent.class);
+        var sprite = BodySpriteSystem.renderedSprite(entity);
         if (position == null || sprite == null) return false;
         for (var layer : sprite.layers()) {
             var region = frame(layer.sprite(), position.direction());

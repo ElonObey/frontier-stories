@@ -38,19 +38,27 @@ public final class BodySpriteSystem extends PresentationSystem {
         }
     }
 
+    public static SpriteComponent renderedSprite(Entity entity) {
+        var composition = entity.get(Composition.class);
+        return composition == null ? entity.get(SpriteComponent.class) : composition.result();
+    }
+
     @Override
     public void update(Iterable<Entity> entities, float delta) {
         for (var entity : entities) {
             var body = entity.get(BodyComponent.class);
             var appearance = entity.get(AppearanceComponent.class);
-            if (body == null || appearance == null) continue;
-
-            var base = entity.get(SpriteComponent.class);
             var previous = entity.get(Composition.class);
-            if (previous != null && previous.result() == base) {
-                if (previous.body() == body && previous.appearance() == appearance) continue;
-                base = previous.base();
+            if (body == null || appearance == null) {
+                if (previous != null) {
+                    entity.remove(Composition.class);
+                    entity.remove(PortraitComponent.class);
+                }
+                continue;
             }
+            var base = entity.get(SpriteComponent.class);
+            if (previous != null && previous.base() == base && previous.body() == body
+                    && previous.appearance() == appearance) continue;
 
             var layers = new ArrayList<SpriteComponent.Layer>();
             var portrait = new ArrayList<SpriteComponent.Layer>();
@@ -66,7 +74,7 @@ public final class BodySpriteSystem extends PresentationSystem {
             if (base != null) layers.addAll(base.layers());
             var result = new SpriteComponent(layers);
             entity.add(new PortraitComponent(new SpriteComponent(portrait)));
-            entity.add(result).add(new Composition(body, appearance, base, result));
+            entity.add(new Composition(body, appearance, base, result));
         }
     }
 }

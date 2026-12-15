@@ -31,6 +31,8 @@ import frontierstories.client.ui.components.SelectionOverlay;
 import frontierstories.client.ui.components.SquadBar;
 import frontierstories.client.ui.components.SquadTabs;
 import frontierstories.client.ui.kit.UiStage;
+import frontierstories.client.ui.window.DeveloperWindow;
+import frontierstories.client.ui.window.EntityEditorWindow;
 import frontierstories.client.ui.window.PauseMenu;
 import frontierstories.common.ecs.EntityRegistry;
 import frontierstories.common.event.EventBus;
@@ -124,10 +126,14 @@ public abstract class GameScreen extends Screen {
         }
         right.add(time.panel()).expand().bottom().right().padBottom(6);
         hud.add(right).fillY().padRight(12).row();
+        Runnable openDeveloper = null;
         if (new GeneralSettings().developerMode()) {
             developer = new DeveloperInput(context, prototypes, sprites);
+            var editor = new EntityEditorWindow(stage, entityRegistry, prototypes, sprites, roster);
+            var window = new DeveloperWindow(stage, developer, editor::edit);
+            openDeveloper = window::open;
         }
-        hud.add(new GameBar(stage, selection, developer, pauseMenu::open)).colspan(2).growX();
+        hud.add(new GameBar(stage, selection, openDeveloper, pauseMenu::open)).colspan(2).growX();
         stage.addActor(new SelectionOverlay(context, squadInput));
         stage.addActor(hud);
     }

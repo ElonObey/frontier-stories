@@ -3,6 +3,7 @@ package frontierstories.client.ui.kit;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Cursor.SystemCursor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.SelectBox;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import frontierstories.client.config.InterfaceSettings;
@@ -84,6 +85,14 @@ public final class UiStage extends Stage {
     }
 
     public boolean closeTopModal() {
+        var actors = getActors();
+        for (int i = actors.size - 1; i >= 0; i--) {
+            if (actors.get(i) instanceof SelectBox.SelectBoxScrollPane<?> dropdown
+                    && dropdown.getSelectBox().getList().isTouchable()) {
+                dropdown.hide();
+                return true;
+            }
+        }
         var window = topModal();
         if (window == null) return false;
         window.requestClose();

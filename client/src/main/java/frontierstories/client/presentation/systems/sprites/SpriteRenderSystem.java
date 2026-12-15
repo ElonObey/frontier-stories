@@ -3,7 +3,6 @@ package frontierstories.client.presentation.systems.sprites;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationSystem;
-import frontierstories.common.components.SpriteComponent;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
 
@@ -21,7 +20,7 @@ public final class SpriteRenderSystem extends PresentationSystem {
         batch.setProjectionMatrix(context().viewport().getCamera().combined);
         batch.begin();
         for (var entity : entities) {
-            var sprite = entity.get(SpriteComponent.class);
+            var sprite = BodySpriteSystem.renderedSprite(entity);
             var transform = entity.get(TransformComponent.class);
             if (sprite == null || transform == null) continue;
             for (var layer : sprite.layers()) {

@@ -34,6 +34,7 @@ public final class SquadRoster {
         while (squads.size() < settings.minimum) create();
     }
 
+    public UUID playerId() { return playerId; }
     public List<SquadComponent> squads() { return view; }
     public int revision() { return revision; }
     public int capacity() { return settings.capacity; }
@@ -113,6 +114,13 @@ public final class SquadRoster {
             }
         }
         revision++;
+    }
+
+    public boolean recruit(Entity unit, SquadComponent destination) {
+        if (!entities.contains(unit) || unit.get(OwnerComponent.class) != null
+                || !squads.contains(destination) || size(destination) >= capacity()) return false;
+        unit.add(new OwnerComponent(playerId));
+        return assign(unit, destination);
     }
 
     public boolean assign(Entity unit, SquadComponent destination) {

@@ -33,6 +33,7 @@ public final class SquadsWindow extends ModalWindow {
     private final Table rows = new Table();
     private SquadComponent displayed;
     private final List<Entity> current = new ArrayList<>();
+    private final List<NameComponent> names = new ArrayList<>();
     private List<Entity> units = List.of();
     private int revision = -1;
 
@@ -102,10 +103,11 @@ public final class SquadsWindow extends ModalWindow {
         roster.collectUnits(current, active);
         if (active != displayed) name.setText(active.name());
         rename.setDisabled(name.getText().isBlank() || name.getText().strip().equals(active.name()));
-        if (revision == roster.revision() && displayed == active && units.equals(current)) return;
+        if (revision == roster.revision() && displayed == active && units.equals(current) && namesUnchanged()) return;
         displayed = active;
         revision = roster.revision();
         units = List.copyOf(current);
+        names.clear();
         int size = roster.size(active);
         count.setText(format("squads.count", roster.squads().size(), roster.maximum(), size, roster.capacity()));
         create.setDisabled(!roster.canCreate());
@@ -120,6 +122,7 @@ public final class SquadsWindow extends ModalWindow {
         for (int i = 0; i < units.size(); i++) {
             var unit = units.get(i);
             var identity = unit.get(NameComponent.class);
+            names.add(identity);
             var squad = unit.get(SquadComponent.class);
             boolean first = i == 0 || !Objects.equals(units.get(i - 1).get(SquadComponent.class), squad);
             boolean last = i + 1 == units.size() || !Objects.equals(units.get(i + 1).get(SquadComponent.class), squad);
@@ -148,6 +151,13 @@ public final class SquadsWindow extends ModalWindow {
             action.setDisabled(!member && size >= roster.capacity());
             rows.add(action).size(100, 30).padTop(4).row();
         }
+    }
+
+    private boolean namesUnchanged() {
+        for (int i = 0; i < units.size(); i++) {
+            if (names.get(i) != units.get(i).get(NameComponent.class)) return false;
+        }
+        return true;
     }
 
     private UiButton arrow(Entity unit, int step, boolean disabled) {

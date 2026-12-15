@@ -1,0 +1,42 @@
+package frontierstories.common.components;
+
+import frontierstories.common.ecs.Component;
+import frontierstories.common.ecs.Entity;
+
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+
+public record ComponentType<T extends Component>(Class<T> type, Definition<T> definition,
+        BiConsumer<Entity, ComponentForm.Context> remove, String confirmation) {
+    @FunctionalInterface
+    public interface Definition<T> {
+        Consumer<Entity> define(ComponentForm form, T initial);
+    }
+
+    public ComponentType(Class<T> type, Definition<T> definition) {
+        this(type, definition, (entity, context) -> entity.remove(type), "editor.confirm");
+    }
+
+    public static final List<ComponentType<?>> TYPES = List.of(
+        new ComponentType<>(NameComponent.class, NameComponent::define),
+        new ComponentType<>(TransformComponent.class, TransformComponent::define),
+        new ComponentType<>(AppearanceComponent.class, AppearanceComponent::define),
+        new ComponentType<>(BodyComponent.class, BodyComponent::define),
+        new ComponentType<>(MovementComponent.class, MovementComponent::define),
+        new ComponentType<>(SpriteComponent.class, SpriteComponent::define),
+        new ComponentType<>(OwnerComponent.class, OwnerComponent::define, OwnerComponent::remove, "editor.removeOwner"),
+        new ComponentType<>(SquadComponent.class, SquadComponent::define, SquadComponent::remove, "editor.removeSquad")
+    );
+
+    public boolean present(Entity entity) { return entity.get(type) != null; }
+
+    public Runnable bind(Entity entity, ComponentForm form) {
+        var initial = entity.get(type);
+        var apply = definition.define(form, initial);
+        return () -> {
+            if (present(entity) != (initial != null)) throw new IllegalArgumentException("editor.stale");
+            apply.accept(entity);
+        };
+    }
+}

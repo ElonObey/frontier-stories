@@ -7,6 +7,9 @@ import frontierstories.client.ui.kit.button.UiButton;
 import frontierstories.client.ui.kit.panel.Divider;
 import frontierstories.client.ui.kit.text.UiLabel;
 import frontierstories.client.ui.kit.window.ModalWindow;
+import frontierstories.common.ecs.Entity;
+
+import java.util.function.Consumer;
 
 import static frontierstories.client.localization.Localization.text;
 
@@ -14,9 +17,10 @@ public final class DeveloperWindow extends ModalWindow {
     private final DeveloperInput tools;
     private final UiButton spawn;
     private final UiButton delete;
+    private final UiButton edit;
     private final UiLabel hint;
 
-    public DeveloperWindow(UiStage stage, DeveloperInput tools) {
+    public DeveloperWindow(UiStage stage, DeveloperInput tools, Consumer<Entity> openEditor) {
         super(stage, 330, text("developer.title"));
         this.tools = tools;
         var theme = stage.theme();
@@ -28,7 +32,9 @@ public final class DeveloperWindow extends ModalWindow {
         spawn = new UiButton(text("developer.spawn"), theme.accent, prototypes::open);
         spawn.setProgrammaticChangeEvents(false);
         content.add(spawn).height(34).row();
-        content.add(new UiButton(text("developer.edit"), theme.primary, null)).height(34).row();
+        edit = new UiButton(text("developer.edit"), theme.accent, () -> tools.toggleEdit(openEditor));
+        edit.setProgrammaticChangeEvents(false);
+        content.add(edit).height(34).row();
         delete = new UiButton(text("developer.delete"), theme.warning, tools::toggleDelete);
         delete.setProgrammaticChangeEvents(false);
         content.add(delete).height(34);
@@ -38,14 +44,16 @@ public final class DeveloperWindow extends ModalWindow {
     public void act(float delta) {
         spawn.setChecked(tools.prototype() != null);
         delete.setChecked(tools.deleting());
+        edit.setChecked(tools.editing());
         hint.setText(text(tools.deleting() ? "developer.deleting"
+            : tools.editing() ? "developer.editing"
             : tools.prototype() != null ? "developer.placing" : "developer.idle"));
         super.act(delta);
     }
 
     @Override
     public void requestClose() {
-        if (tools.deleting()) tools.cancel();
+        if (tools.deleting() || tools.editing()) tools.cancel();
         super.requestClose();
     }
 }
