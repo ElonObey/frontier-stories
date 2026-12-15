@@ -38,10 +38,13 @@ public final class UiTheme implements Disposable {
     public final TextButton.TextButtonStyle close = new TextButton.TextButtonStyle();
     public final Drawable divider;
     public final Drawable panel;
+    public final Drawable windowPanel;
     public final TextButton.TextButtonStyle primary;
     public final TextButton.TextButtonStyle danger;
 
-    private final TextureRegionDrawable white = solid(Color.WHITE);
+    private final TextureRegionDrawable white;
+    public final float opacity;
+    private final float textOpacity;
     private final Color shadow;
     private final Color surface;
     private final Color raised;
@@ -50,6 +53,10 @@ public final class UiTheme implements Disposable {
     private final Color highlight;
 
     public UiTheme(InterfaceSettings settings) {
+        opacity = settings.interfaceOpacityPercent() / 100f;
+        textOpacity = settings.textOpacityPercent() / 100f;
+        float windowOpacity = settings.windowOpacityPercent() / 100f;
+        white = solid(Color.WHITE);
         Color background = Color.valueOf(settings.color("background"));
         surface = Color.valueOf(settings.color("surface"));
         raised = Color.valueOf(settings.color("raised"));
@@ -61,9 +68,11 @@ public final class UiTheme implements Disposable {
         highlight = Color.valueOf(settings.color("highlight"));
         Color dangerColor = Color.valueOf(settings.color("danger"));
 
-        header = solid(surface);
+        header = solid(surface, windowOpacity);
         divider = solid(border);
-        panel = framedSurface(316, 538, background, border, false);
+        var panelStyle = framedSurface(316, 538, background, border, false);
+        panel = panelStyle;
+        windowPanel = panelStyle.tint(new Color(1f, 1f, 1f, windowOpacity));
         var generator = new FreeTypeFontGenerator(Gdx.files.classpath("assets/fonts/oswald/Oswald.ttf"));
         try {
             var params = new FreeTypeFontGenerator.FreeTypeFontParameter();
@@ -78,9 +87,9 @@ public final class UiTheme implements Disposable {
         } finally {
             generator.dispose();
         }
-        label = new Label.LabelStyle(font, text);
-        clockTime = new Label.LabelStyle(clockFont, highlight);
-        title = new Label.LabelStyle(font, muted);
+        label = new Label.LabelStyle(font, fontColor(text));
+        clockTime = new Label.LabelStyle(clockFont, fontColor(highlight));
+        title = new Label.LabelStyle(font, fontColor(muted));
         progress.background = white.tint(border);
         progress.background.setMinHeight(8);
         progress.knobBefore = white.tint(accentColor);
@@ -103,9 +112,13 @@ public final class UiTheme implements Disposable {
         primary = button(raised, border.cpy().lerp(accentColor, 0.55f));
         danger = button(surface.cpy().lerp(dangerColor, 0.12f), border.cpy().lerp(dangerColor, 0.35f));
         primary.disabled = framedSurface(270, 38, surface, border, true);
-        primary.disabledFontColor = muted;
+        primary.disabledFontColor = fontColor(muted);
         accent = toggleButton(accentColor, highlight);
         warning = toggleButton(dangerColor, text.cpy().lerp(dangerColor, 0.35f));
+    }
+
+    private Color fontColor(Color color) {
+        return color.cpy().mul(1f, 1f, 1f, textOpacity);
     }
 
     private TextButton.TextButtonStyle toggleButton(Color selection, Color selectedText) {
@@ -113,21 +126,20 @@ public final class UiTheme implements Disposable {
         style.up = framedSurface(36, 38, surface, border, true);
         style.over = framedSurface(36, 38, raised, text, true);
         style.down = framedSurface(36, 38, surface, selection, true);
-        style.fontColor = text;
         var selectedFace = surface.cpy().lerp(selection, 0.3f);
         style.checked = framedSurface(36, 38, selectedFace, selection, true);
         style.checkedOver = framedSurface(36, 38, selectedFace, selectedText, true);
-        style.checkedFontColor = selectedText;
+        style.checkedFontColor = fontColor(selectedText);
         return style;
     }
 
     private TextButton.TextButtonStyle button(Color face, Color edge) {
         var style = new TextButton.TextButtonStyle();
         style.font = font;
-        style.fontColor = text;
+        style.fontColor = fontColor(text);
         style.up = framedSurface(270, 38, face, edge, true);
         style.over = framedSurface(270, 38, face, text, true);
-        style.overFontColor = highlight;
+        style.overFontColor = fontColor(highlight);
         style.down = framedSurface(270, 38, surface, edge, true);
         style.pressedOffsetY = -1;
         return style;
@@ -157,7 +169,8 @@ public final class UiTheme implements Disposable {
 
     private TextureRegionDrawable restoreIcon() {
         var map = new Pixmap(22, 28, Pixmap.Format.RGBA8888);
-        map.setColor(Color.WHITE);
+        map.setBlending(Pixmap.Blending.None);
+        map.setColor(1f, 1f, 1f, opacity);
         map.drawLine(16, 8, 12, 12);
         map.drawLine(12, 9, 12, 12);
         map.drawLine(12, 12, 15, 12);
@@ -170,7 +183,8 @@ public final class UiTheme implements Disposable {
 
     private TextureRegionDrawable closeIcon() {
         var map = new Pixmap(22, 28, Pixmap.Format.RGBA8888);
-        map.setColor(Color.WHITE);
+        map.setBlending(Pixmap.Blending.None);
+        map.setColor(1f, 1f, 1f, opacity);
         map.drawLine(5, 8, 16, 19);
         map.drawLine(5, 19, 16, 8);
         return new TextureRegionDrawable(upload(map));
@@ -181,14 +195,18 @@ public final class UiTheme implements Disposable {
     }
 
     private TextureRegionDrawable solid(Color color) {
+        return solid(color, opacity);
+    }
+
+    private TextureRegionDrawable solid(Color color, float alpha) {
         var map = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         map.setBlending(Pixmap.Blending.None);
-        map.setColor(color);
+        map.setColor(color.r, color.g, color.b, color.a * alpha);
         map.fill();
         return new TextureRegionDrawable(upload(map));
     }
 
-    private Drawable framedSurface(int width, int height, Color base, Color rim, boolean button) {
+    private NinePatchDrawable framedSurface(int width, int height, Color base, Color rim, boolean button) {
         var map = new Pixmap(width, height, Pixmap.Format.RGBA8888);
         var random = new Random(42);
         var tint = new Color();
@@ -208,7 +226,9 @@ public final class UiTheme implements Disposable {
                 map.drawPixel(x, y, Color.rgba8888(tint.mul(light, light, light, 1f)));
             }
         }
-        var background = new NinePatchDrawable(new NinePatch(upload(map), 7, 7, 7, 7));
+        var patch = new NinePatch(upload(map), 7, 7, 7, 7);
+        patch.setColor(new Color(1f, 1f, 1f, opacity));
+        var background = new NinePatchDrawable(patch);
         if (!button) background.setMinWidth(14);
         background.setMinHeight(14);
         return background;

@@ -114,7 +114,8 @@ public final class SquadBar extends Table {
                 for (var layer : sprite.layers()) {
                     var frame = sprites.frame(layer.sprite(), TransformComponent.Direction.SOUTH);
                     int rgb = layer.rgb();
-                    batch.setColor((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, parentAlpha);
+                    batch.setColor((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f,
+                        parentAlpha * theme.opacity);
                     if (head != null) {
                         // The face is centered at (15.5, 6.5) in the 32px south-facing frame.
                         int top = frame.getRegionY() - (frame.isFlipY() ? frame.getRegionHeight() : 0);

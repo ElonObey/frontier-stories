@@ -34,7 +34,6 @@ public abstract class ModalWindow extends Table {
 
     protected ModalWindow(UiStage stage, float contentWidth, String title) {
         this.stage = stage;
-        getColor().a = stage.settings().windowOpacityPercent() / 100f;
         this.contentWidth = contentWidth;
         var theme = stage.theme();
         setTouchable(Touchable.enabled);
@@ -69,7 +68,7 @@ public abstract class ModalWindow extends Table {
         });
         body.setScrollingDisabled(true, false);
         body.setOverscroll(false, false);
-        setBackground(theme.panel);
+        setBackground(theme.windowPanel);
         pad(3);
         add(header).growX().height(28).row();
         add(new Divider(theme)).growX().height(1).row();

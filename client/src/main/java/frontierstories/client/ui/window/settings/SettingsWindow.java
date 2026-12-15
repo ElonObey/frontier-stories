@@ -47,6 +47,8 @@ public final class SettingsWindow extends ModalWindow {
         group(page, "settings.group.preferences");
         row(page, text("settings.language"), text("language.name"));
         row(page, text("settings.interfaceScale"), settings.scalePercent() + "%");
+        row(page, text("settings.interfaceOpacity"), settings.interfaceOpacityPercent() + "%");
+        row(page, text("settings.textOpacity"), settings.textOpacityPercent() + "%");
         row(page, text("settings.showFps"), enabled(settings.showFps()));
         group(page, "settings.group.windows");
         row(page, text("settings.maxWindowSize"), settings.maxWindowSizePercent() + "%");

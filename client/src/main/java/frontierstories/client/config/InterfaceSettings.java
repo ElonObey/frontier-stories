@@ -14,6 +14,8 @@ public final class InterfaceSettings extends Settings {
     private final int scalePercent;
     private final boolean showFps;
     private final int maxWindowSizePercent;
+    private final int interfaceOpacityPercent;
+    private final int textOpacityPercent;
     private final int windowOpacityPercent;
     private final boolean rememberWindowPositions;
     private final boolean rememberWindowSizes;
@@ -23,6 +25,8 @@ public final class InterfaceSettings extends Settings {
         scalePercent = readInt("scale.default", 50, 150);
         showFps = readBoolean("showFps");
         maxWindowSizePercent = readInt("maxWindowSizePercent", 1, 100);
+        interfaceOpacityPercent = readInt("interfaceOpacityPercent", 1, 100);
+        textOpacityPercent = readInt("textOpacityPercent", 1, 100);
         windowOpacityPercent = readInt("windowOpacityPercent", 1, 100);
         rememberWindowPositions = readBoolean("rememberWindowPositions");
         rememberWindowSizes = readBoolean("rememberWindowSizes");
@@ -43,6 +47,14 @@ public final class InterfaceSettings extends Settings {
 
     public int maxWindowSizePercent() {
         return maxWindowSizePercent;
+    }
+
+    public int interfaceOpacityPercent() {
+        return interfaceOpacityPercent;
+    }
+
+    public int textOpacityPercent() {
+        return textOpacityPercent;
     }
 
     public int windowOpacityPercent() {
