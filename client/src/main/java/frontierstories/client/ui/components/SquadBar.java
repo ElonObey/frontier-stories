@@ -6,6 +6,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
@@ -31,7 +32,9 @@ public final class SquadBar extends WidgetGroup {
     private final SpriteRegistry sprites;
     private final Camera camera;
     private final UiTheme theme;
-    private final Button.ButtonStyle style;
+    private final Button.ButtonStyle primaryStyle;
+    private final Button.ButtonStyle secondaryStyle;
+    private final Label.LabelStyle primaryName;
     private final List<Entity> visible = new ArrayList<>();
     private final List<Card> cards = new ArrayList<>();
     private final SquadSelection selection;
@@ -45,9 +48,13 @@ public final class SquadBar extends WidgetGroup {
         this.sprites = sprites;
         this.camera = camera;
         this.theme = theme;
-        style = new Button.ButtonStyle(theme.primary);
-        style.up = null;
-        style.checked = theme.accent.up;
+        primaryStyle = new Button.ButtonStyle(theme.accent);
+        primaryStyle.up = null;
+        primaryName = new Label.LabelStyle(theme.smallLabel.font, theme.accent.checkedFontColor);
+        secondaryStyle = new Button.ButtonStyle(theme.primary);
+        secondaryStyle.up = null;
+        secondaryStyle.checked = theme.accent.up;
+        secondaryStyle.checkedOver = theme.accent.over;
         setTouchable(Touchable.childrenOnly);
         setTransform(false);
     }
@@ -94,7 +101,14 @@ public final class SquadBar extends WidgetGroup {
                 if (input.isJustPressed(InputActions.SQUAD_MEMBERS.get(i))) select(visible.get(i));
             }
         }
+        var primary = selection.primary();
         for (var card : cards) {
+            boolean focused = card.member() == primary;
+            var style = focused ? primaryStyle : secondaryStyle;
+            if (card.button().getStyle() != style) {
+                card.button().setStyle(style);
+                card.name().setStyle(focused ? primaryName : theme.smallLabel);
+            }
             var name = card.member().get(NameComponent.class);
             card.name().setText(name == null ? "" : name.nickname());
             card.button().setChecked(selection.members().contains(card.member()));
@@ -107,7 +121,7 @@ public final class SquadBar extends WidgetGroup {
     }
 
     private Card createCard(Entity member) {
-        var button = new Button(style);
+        var button = new Button(secondaryStyle);
         button.setProgrammaticChangeEvents(false);
         button.pad(2);
         var portrait = new Actor() {

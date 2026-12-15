@@ -15,12 +15,16 @@ import java.util.UUID;
 public final class SquadSelection {
     private final UUID playerId;
     private final SpriteRegistry sprites;
-    private final Set<Entity> selected = new LinkedHashSet<>();
+    private final LinkedHashSet<Entity> selected = new LinkedHashSet<>();
     private final Set<Entity> view = Collections.unmodifiableSet(selected);
 
     public SquadSelection(UUID playerId, SpriteRegistry sprites) {
         this.playerId = playerId;
         this.sprites = sprites;
+    }
+
+    public Entity primary() {
+        return selected.isEmpty() ? null : selected.getLast();
     }
 
     public Set<Entity> members() {
