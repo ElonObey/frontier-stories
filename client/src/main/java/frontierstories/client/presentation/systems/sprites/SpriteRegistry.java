@@ -1,0 +1,94 @@
+package frontierstories.client.presentation.systems.sprites;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.assets.AssetManager;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.utils.JsonReader;
+import frontierstories.common.Identifier;
+import frontierstories.common.components.TransformComponent.Direction;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.function.Supplier;
+
+public final class SpriteRegistry {
+    private final Map<Identifier, TextureRegion[]> sprites = new HashMap<>();
+
+    private SpriteRegistry() {}
+
+    public static Supplier<SpriteRegistry> queue(AssetManager assets) {
+        var config = new JsonReader().parse(Gdx.files.classpath("data/sprites/sprites.json"));
+        var sheets = new HashMap<String, Rsi>();
+        var sources = new HashMap<Identifier, Supplier<TextureRegion[]>>();
+        for (var entry : config) {
+            var id = Identifier.parse(entry.name);
+            var path = "assets/sprites/" + entry.getString("rsi") + "/";
+            var sheet = sheets.computeIfAbsent(path, Rsi::new);
+            var state = entry.getString("state");
+            if (sources.putIfAbsent(id, () -> sheet.frames(assets, state)) != null) {
+                throw new IllegalArgumentException("Duplicate sprite: " + id);
+            }
+            sheet.queue(assets, state);
+        }
+        return () -> {
+            var registry = new SpriteRegistry();
+            sources.forEach((id, source) -> registry.sprites.put(id, source.get()));
+            return registry;
+        };
+    }
+
+    public TextureRegion frame(Identifier id, Direction direction) {
+        var frames = sprites.get(id);
+        if (frames == null) throw new IllegalArgumentException("Unknown sprite: " + id);
+        if (frames.length == 1) return frames[0];
+        return frames[switch (direction) {
+            case SOUTH -> 0;
+            case NORTH -> 1;
+            case EAST -> 2;
+            case WEST -> 3;
+        }];
+    }
+
+    private static final class Rsi {
+        private final String path;
+        private final int width;
+        private final int height;
+        private final Map<String, Integer> directions = new HashMap<>();
+        private final HashSet<String> queued = new HashSet<>();
+
+        Rsi(String path) {
+            this.path = path;
+            var meta = new JsonReader().parse(Gdx.files.classpath(path + "meta.json"));
+            width = meta.get("size").getInt("x");
+            height = meta.get("size").getInt("y");
+            for (var state : meta.get("states")) {
+                directions.put(state.getString("name"), state.getInt("directions", 1));
+            }
+        }
+
+        void queue(AssetManager assets, String name) {
+            int count = directions.getOrDefault(name, 0);
+            if (count != 1 && count != 4) {
+                throw new IllegalArgumentException("Expected one or four directions for " + path + name);
+            }
+            if (queued.add(name)) assets.load(path + name + ".png", Texture.class);
+        }
+
+        TextureRegion[] frames(AssetManager assets, String name) {
+            var texture = assets.get(path + name + ".png", Texture.class);
+            int columns = texture.getWidth() / width;
+            int count = directions.get(name);
+            if (columns * (texture.getHeight() / height) < count) {
+                throw new IllegalArgumentException("Incomplete direction sheet: " + path + name);
+            }
+            var frames = new TextureRegion[count];
+            for (int i = 0; i < frames.length; i++) {
+                frames[i] = new TextureRegion(texture, i % columns * width, i / columns * height, width, height);
+                frames[i].flip(false, true);
+            }
+            return frames;
+        }
+    }
+}

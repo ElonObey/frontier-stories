@@ -1,0 +1,13 @@
+[
+  {"part": "frontierstories:human/torso", "male": "frontierstories:sprites/human/torso_m", "female": "frontierstories:sprites/human/torso_f"},
+  {"part": "frontierstories:human/head", "male": "frontierstories:sprites/human/head_m", "female": "frontierstories:sprites/human/head_f"},
+  {"part": "frontierstories:human/head", "sprite": "frontierstories:sprites/human/eyes", "tinted": false},
+  {"part": "frontierstories:human/right_arm", "sprite": "frontierstories:sprites/human/r_arm"},
+  {"part": "frontierstories:human/left_arm", "sprite": "frontierstories:sprites/human/l_arm"},
+  {"part": "frontierstories:human/right_leg", "sprite": "frontierstories:sprites/human/r_leg"},
+  {"part": "frontierstories:human/left_leg", "sprite": "frontierstories:sprites/human/l_leg"},
+  {"part": "frontierstories:human/left_foot", "sprite": "frontierstories:sprites/human/l_foot"},
+  {"part": "frontierstories:human/right_foot", "sprite": "frontierstories:sprites/human/r_foot"},
+  {"part": "frontierstories:human/left_hand", "sprite": "frontierstories:sprites/human/l_hand"},
+  {"part": "frontierstories:human/right_hand", "sprite": "frontierstories:sprites/human/r_hand"}
+]

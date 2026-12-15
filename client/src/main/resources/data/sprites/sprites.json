@@ -1,0 +1,15 @@
+{
+  "frontierstories:sprites/human/torso_m": {"rsi": "mobs/human/parts.rsi", "state": "torso_m"},
+  "frontierstories:sprites/human/torso_f": {"rsi": "mobs/human/parts.rsi", "state": "torso_f"},
+  "frontierstories:sprites/human/head_m": {"rsi": "mobs/human/parts.rsi", "state": "head_m"},
+  "frontierstories:sprites/human/head_f": {"rsi": "mobs/human/parts.rsi", "state": "head_f"},
+  "frontierstories:sprites/human/eyes": {"rsi": "mobs/customization/eyes.rsi", "state": "eyes"},
+  "frontierstories:sprites/human/r_arm": {"rsi": "mobs/human/parts.rsi", "state": "r_arm"},
+  "frontierstories:sprites/human/l_arm": {"rsi": "mobs/human/parts.rsi", "state": "l_arm"},
+  "frontierstories:sprites/human/r_leg": {"rsi": "mobs/human/parts.rsi", "state": "r_leg"},
+  "frontierstories:sprites/human/l_leg": {"rsi": "mobs/human/parts.rsi", "state": "l_leg"},
+  "frontierstories:sprites/human/l_foot": {"rsi": "mobs/human/parts.rsi", "state": "l_foot"},
+  "frontierstories:sprites/human/r_foot": {"rsi": "mobs/human/parts.rsi", "state": "r_foot"},
+  "frontierstories:sprites/human/l_hand": {"rsi": "mobs/human/parts.rsi", "state": "l_hand"},
+  "frontierstories:sprites/human/r_hand": {"rsi": "mobs/human/parts.rsi", "state": "r_hand"}
+}

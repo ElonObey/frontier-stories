@@ -21,6 +21,34 @@ subprojects {
 
 project(':common') {
     apply plugin: 'java-library'
+
+    dependencies {
+        implementation 'com.google.code.gson:gson:2.13.2'
+    }
+
+    def prototypes = fileTree('src/main/resources/data/prototypes') {
+        include '**/*.json'
+    }
+    def index = layout.buildDirectory.file('generated/prototypes/index.txt')
+    def generateIndex = tasks.register('generatePrototypeIndex') {
+        inputs.files(prototypes).withPathSensitivity(PathSensitivity.RELATIVE)
+        outputs.file(index)
+        doLast {
+            def paths = []
+            prototypes.visit { entry ->
+                if (!entry.directory) paths.add(entry.relativePath.pathString)
+            }
+            def output = index.get().asFile
+            output.parentFile.mkdirs()
+            output.setText(paths.sort().join('\n'), 'UTF-8')
+        }
+    }
+
+    tasks.named('processResources') {
+        from(generateIndex) {
+            into 'data/prototypes'
+        }
+    }
 }
 
 project(':client') {

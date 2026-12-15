@@ -5,10 +5,12 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.assets.loaders.resolvers.ClasspathFileHandleResolver;
 import frontierstories.client.audio.AudioService;
 import frontierstories.client.presentation.systems.background.render.SpaceBackdrop;
+import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
 import frontierstories.client.screen.LoadingScreen;
 import frontierstories.client.screen.MainMenuScreen;
 import frontierstories.client.screen.Screen;
 import frontierstories.client.screen.SingleplayerScreen;
+import frontierstories.common.prototypes.PrototypeRegistry;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -44,10 +46,12 @@ public class FrontierStories extends com.badlogic.gdx.Game {
     public void showSingleplayer() {
         String background = backgrounds.getFirst();
         load(background, LoadingScreen.Target.GAME, manager -> {
+            var prototypes = PrototypeRegistry.load();
             var backdrop = SpaceBackdrop.queue(manager);
+            var sprites = SpriteRegistry.queue(manager);
             return () -> {
                 manager.unload(background);
-                return new SingleplayerScreen(audioService, this::showMainMenu, backdrop.get());
+                return new SingleplayerScreen(audioService, this::showMainMenu, backdrop.get(), sprites.get(), prototypes);
             };
         });
     }

@@ -15,6 +15,9 @@ import frontierstories.client.presentation.PresentationPipeline;
 import frontierstories.client.presentation.systems.background.SpaceBackdropSystem;
 import frontierstories.client.presentation.systems.background.render.SpaceBackdrop;
 import frontierstories.client.presentation.systems.camera.CameraControlSystem;
+import frontierstories.client.presentation.systems.sprites.BodySpriteSystem;
+import frontierstories.client.presentation.systems.sprites.SpriteRenderSystem;
+import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
 import frontierstories.client.presentation.systems.time.GameTimeSystem;
 import frontierstories.client.ui.components.FpsDisplay;
 import frontierstories.client.ui.components.GameBar;
@@ -35,13 +38,16 @@ public abstract class GameScreen extends Screen {
     private final AudioService audioService;
     private final Runnable returnToMenu;
     private final SpaceBackdrop backdrop;
+    private final SpriteRegistry sprites;
     private UiStage stage;
     private PauseMenu pauseMenu;
     private PresentationPipeline presentation;
 
-    protected GameScreen(AudioService audioService, GameClock clock, Runnable returnToMenu, SpaceBackdrop backdrop) {
+    protected GameScreen(AudioService audioService, GameClock clock, Runnable returnToMenu,
+                         SpaceBackdrop backdrop, SpriteRegistry sprites) {
         this.returnToMenu = returnToMenu;
         this.backdrop = backdrop;
+        this.sprites = sprites;
         this.clock = clock;
         this.audioService = audioService;
     }
@@ -68,6 +74,8 @@ public abstract class GameScreen extends Screen {
     private void registerPresentationSystems(PresentationPipeline presentation, PresentationContext context) {
         presentation.addSystem(new CameraControlSystem(context));
         presentation.addSystem(new SpaceBackdropSystem(context, clock, backdrop));
+        presentation.addSystem(new BodySpriteSystem(context));
+        presentation.addSystem(new SpriteRenderSystem(context, sprites));
         var time = new GameTimeSystem(context, clock);
         presentation.addSystem(time);
 
