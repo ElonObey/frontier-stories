@@ -135,6 +135,8 @@ public final class SettingsWindow extends ModalWindow {
         group(page, "settings.group.squad");
         binding(page, keys, text("controls.squadSelect"), InputActions.SQUAD_SELECT);
         binding(page, keys, text("controls.squadMove"), InputActions.SQUAD_MOVE);
+        binding(page, keys, text("controls.squadPrevious"), InputActions.SQUAD_PREVIOUS);
+        binding(page, keys, text("controls.squadNext"), InputActions.SQUAD_NEXT);
         binding(page, keys, text("controls.squadAll"), InputActions.SQUAD_ALL);
         binding(page, keys, text("controls.squadMulti"), InputActions.SQUAD_MULTI);
         for (int i = 0; i < InputActions.SQUAD_MEMBERS.size(); i++) {

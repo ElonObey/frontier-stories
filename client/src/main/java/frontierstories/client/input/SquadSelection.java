@@ -40,6 +40,17 @@ public final class SquadSelection {
         selected.retainAll(visible);
     }
 
+    public void cycle(List<Entity> visible, int step) {
+        if (visible.isEmpty()) return;
+        var current = primary();
+        int index = current == null ? -1 : visible.indexOf(current);
+        if (index < 0) {
+            select(step > 0 ? visible.getFirst() : visible.getLast(), false);
+        } else {
+            select(visible.get(Math.floorMod(index + step, visible.size())), false);
+        }
+    }
+
     public void toggleAll(List<Entity> visible) {
         if (selected.containsAll(visible)) selected.clear();
         else selected.addAll(visible);

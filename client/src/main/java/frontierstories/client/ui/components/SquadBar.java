@@ -95,6 +95,10 @@ public final class SquadBar extends WidgetGroup {
         }
         if (input.isJustPressed(InputActions.SQUAD_ALL)) {
             selection.toggleAll(visible);
+        } else if (input.isJustPressed(InputActions.SQUAD_PREVIOUS)) {
+            selection.cycle(visible, -1);
+        } else if (input.isJustPressed(InputActions.SQUAD_NEXT)) {
+            selection.cycle(visible, 1);
         } else {
             int count = Math.min(visible.size(), InputActions.SQUAD_MEMBERS.size());
             for (int i = 0; i < count; i++) {
