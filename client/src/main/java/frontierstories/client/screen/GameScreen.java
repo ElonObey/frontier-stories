@@ -5,7 +5,6 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import frontierstories.client.audio.AudioService;
 import frontierstories.client.config.ControlSettings;
@@ -93,17 +92,13 @@ public abstract class GameScreen extends Screen {
         hud.setFillParent(true);
         hud.bottom();
         var squad = new SquadBar(stage.theme(), entityRegistry, localPlayerId, sprites, viewport().getCamera(), input);
-        var list = new ScrollPane(squad, stage.theme().scrollPane);
-        list.setScrollingDisabled(true, false);
-        list.setFadeScrollBars(false);
-        list.setOverscroll(false, false);
-        hud.add(list).minHeight(0).expandY().top().left().pad(12, 12, 6, 0);
+        hud.add(squad).grow().pad(12, 12, 6, 6);
         var right = new Table();
         if (stage.settings().showFps()) {
             right.add(new FpsDisplay(stage.theme())).top().right().padTop(12).row();
         }
         right.add(time.panel()).expand().bottom().right().padBottom(6);
-        hud.add(right).grow().padRight(12).row();
+        hud.add(right).fillY().padRight(12).row();
         hud.add(new GameBar(stage.theme(), pauseMenu::open)).colspan(2).growX();
         stage.addActor(hud);
     }

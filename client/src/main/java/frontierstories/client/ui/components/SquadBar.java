@@ -6,7 +6,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import frontierstories.client.input.InputActions;
@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-public final class SquadBar extends Table {
+public final class SquadBar extends WidgetGroup {
     private static final float WIDTH = 140, HEIGHT = 30, GAP = 2;
     private final EntityRegistry entities;
     private final UUID playerId;
@@ -53,7 +53,20 @@ public final class SquadBar extends Table {
         style.up = null;
         style.checked = theme.accent.up;
         setTouchable(Touchable.childrenOnly);
-        top().left();
+        setTransform(false);
+    }
+
+    @Override
+    public void layout() {
+        if (cards.isEmpty()) return;
+        int rows = Math.max(1, (int) ((getHeight() + GAP) / (HEIGHT + GAP)));
+        int columns = (cards.size() + rows - 1) / rows;
+        float width = Math.min(WIDTH, Math.max(0, (getWidth() + GAP) / columns - GAP));
+        for (int i = 0; i < cards.size(); i++) {
+            float x = (i / rows) * (width + GAP);
+            float y = getHeight() - HEIGHT - (i % rows) * (HEIGHT + GAP);
+            cards.get(i).button().setBounds(x, y, width, HEIGHT);
+        }
     }
 
     @Override
@@ -74,7 +87,7 @@ public final class SquadBar extends Table {
             for (var member : visible) {
                 var card = createCard(member);
                 cards.add(card);
-                add(card.button()).size(WIDTH, HEIGHT).space(GAP).row();
+                addActor(card.button());
             }
             invalidateHierarchy();
         }
