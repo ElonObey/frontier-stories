@@ -1,0 +1,51 @@
+package frontierstories.client.ui.window;
+
+import com.badlogic.gdx.utils.Align;
+import frontierstories.client.input.DeveloperInput;
+import frontierstories.client.ui.kit.UiStage;
+import frontierstories.client.ui.kit.button.UiButton;
+import frontierstories.client.ui.kit.panel.Divider;
+import frontierstories.client.ui.kit.text.UiLabel;
+import frontierstories.client.ui.kit.window.ModalWindow;
+
+import static frontierstories.client.localization.Localization.text;
+
+public final class DeveloperWindow extends ModalWindow {
+    private final DeveloperInput tools;
+    private final UiButton spawn;
+    private final UiButton delete;
+    private final UiLabel hint;
+
+    public DeveloperWindow(UiStage stage, DeveloperInput tools) {
+        super(stage, 330, text("developer.title"));
+        this.tools = tools;
+        var theme = stage.theme();
+        content.top().defaults().growX().space(6);
+        hint = new UiLabel(text("developer.idle"), theme.title, Align.left);
+        content.add(hint).height(24).row();
+        content.add(new Divider(theme)).height(1).row();
+        var prototypes = new SpawnPrototypeWindow(stage, tools);
+        spawn = new UiButton(text("developer.spawn"), theme.accent, prototypes::open);
+        spawn.setProgrammaticChangeEvents(false);
+        content.add(spawn).height(34).row();
+        content.add(new UiButton(text("developer.edit"), theme.primary, null)).height(34).row();
+        delete = new UiButton(text("developer.delete"), theme.warning, tools::toggleDelete);
+        delete.setProgrammaticChangeEvents(false);
+        content.add(delete).height(34);
+    }
+
+    @Override
+    public void act(float delta) {
+        spawn.setChecked(tools.prototype() != null);
+        delete.setChecked(tools.deleting());
+        hint.setText(text(tools.deleting() ? "developer.deleting"
+            : tools.prototype() != null ? "developer.placing" : "developer.idle"));
+        super.act(delta);
+    }
+
+    @Override
+    public void requestClose() {
+        if (tools.deleting()) tools.cancel();
+        super.requestClose();
+    }
+}

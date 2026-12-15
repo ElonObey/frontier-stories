@@ -9,6 +9,8 @@ import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import frontierstories.client.audio.AudioService;
 import frontierstories.client.config.ControlSettings;
+import frontierstories.client.config.GeneralSettings;
+import frontierstories.client.input.DeveloperInput;
 import frontierstories.client.input.InputAction;
 import frontierstories.client.input.InputService;
 import frontierstories.client.input.SquadInput;
@@ -32,6 +34,7 @@ import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.window.PauseMenu;
 import frontierstories.common.ecs.EntityRegistry;
 import frontierstories.common.event.EventBus;
+import frontierstories.common.prototypes.PrototypeRegistry;
 import frontierstories.common.simulation.GameClock;
 import frontierstories.common.simulation.SquadRoster;
 
@@ -49,6 +52,8 @@ public abstract class GameScreen extends Screen {
     private final Runnable returnToMenu;
     private final SpaceBackdrop backdrop;
     private final SpriteRegistry sprites;
+    private final PrototypeRegistry prototypes;
+    private DeveloperInput developer;
     private final UUID localPlayerId;
     protected final SquadRoster roster;
     private SquadInput squadInput;
@@ -57,7 +62,8 @@ public abstract class GameScreen extends Screen {
     private PresentationPipeline presentation;
 
     protected GameScreen(AudioService audioService, GameClock clock, Runnable returnToMenu,
-                         SpaceBackdrop backdrop, SpriteRegistry sprites, UUID localPlayerId) {
+                         SpaceBackdrop backdrop, SpriteRegistry sprites, UUID localPlayerId, PrototypeRegistry prototypes) {
+        this.prototypes = prototypes;
         this.localPlayerId = localPlayerId;
         roster = new SquadRoster(entityRegistry, localPlayerId);
         this.returnToMenu = returnToMenu;
@@ -118,7 +124,10 @@ public abstract class GameScreen extends Screen {
         }
         right.add(time.panel()).expand().bottom().right().padBottom(6);
         hud.add(right).fillY().padRight(12).row();
-        hud.add(new GameBar(stage, selection, pauseMenu::open)).colspan(2).growX();
+        if (new GeneralSettings().developerMode()) {
+            developer = new DeveloperInput(context, prototypes, sprites);
+        }
+        hud.add(new GameBar(stage, selection, developer, pauseMenu::open)).colspan(2).growX();
         stage.addActor(new SelectionOverlay(context, squadInput));
         stage.addActor(hud);
     }
@@ -152,6 +161,7 @@ public abstract class GameScreen extends Screen {
                 @Override
                 public boolean keyDown(int keycode) {
                     if (keycode != Input.Keys.ESCAPE) return false;
+                    if (developer != null && developer.cancel()) return true;
                     if (!squadInput.cancel() && !stage.closeTopModal()) pauseMenu.open();
                     return true;
                 }
@@ -160,6 +170,7 @@ public abstract class GameScreen extends Screen {
                 processors.addProcessor(previousInput);
             }
             processors.addProcessor(stage);
+            if (developer != null) processors.addProcessor(developer);
             processors.addProcessor(squadInput);
             processors.addProcessor(input);
             Gdx.input.setInputProcessor(processors);
@@ -190,6 +201,7 @@ public abstract class GameScreen extends Screen {
 
     @Override
     public void pause() {
+        if (developer != null) developer.cancel();
         if (squadInput != null) squadInput.cancel();
         input.reset();
     }
@@ -200,6 +212,7 @@ public abstract class GameScreen extends Screen {
     }
 
     private void detachInput() {
+        if (developer != null) developer.cancel();
         if (squadInput != null) squadInput.cancel();
         if (Gdx.input.getInputProcessor() == processors) {
             Gdx.input.setInputProcessor(previousInput);
@@ -219,6 +232,7 @@ public abstract class GameScreen extends Screen {
         } finally {
             presentation = null;
             squadInput = null;
+            developer = null;
             if (stage != null) {
                 pauseMenu = null;
                 stage.dispose();

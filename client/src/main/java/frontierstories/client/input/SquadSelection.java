@@ -1,9 +1,7 @@
 package frontierstories.client.input;
 
 import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
-import frontierstories.common.components.SpriteComponent;
 import frontierstories.common.components.SquadComponent;
-import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.simulation.SquadRoster;
 
@@ -96,18 +94,9 @@ public final class SquadSelection {
         Entity hit = null;
         for (var member : entities) {
             if (!inActiveSquad(member)) continue;
-            var position = member.get(TransformComponent.class);
-            var sprite = member.get(SpriteComponent.class);
-            if (position == null || sprite == null) continue;
-            for (var layer : sprite.layers()) {
-                var frame = sprites.frame(layer.sprite(), position.direction());
-                float halfWidth = frame.getRegionWidth() / 2f, halfHeight = frame.getRegionHeight() / 2f;
-                if (position.x() + halfWidth < left || position.x() - halfWidth > right
-                        || position.y() + halfHeight < top || position.y() - halfHeight > bottom) continue;
-                if (box) selected.add(member);
-                else hit = member; // Last drawn member is on top.
-                break;
-            }
+            if (!sprites.intersects(member, left, top, right, bottom)) continue;
+            if (box) selected.add(member);
+            else hit = member; // Last drawn member is on top.
         }
         if (hit != null) select(hit, extend);
     }

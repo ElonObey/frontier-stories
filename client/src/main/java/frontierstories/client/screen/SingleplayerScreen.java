@@ -25,7 +25,7 @@ public class SingleplayerScreen extends GameScreen {
 
     public SingleplayerScreen(AudioService audioService, Runnable returnToMenu,
                               SpaceBackdrop backdrop, SpriteRegistry sprites, PrototypeRegistry prototypes) {
-        super(audioService, new GameClock(), returnToMenu, backdrop, sprites, UUID.randomUUID());
+        super(audioService, new GameClock(), returnToMenu, backdrop, sprites, UUID.randomUUID(), prototypes);
         simulationContext = new SimulationContext(entityRegistry(), events(), clock(), prototypes);
         var owner = new OwnerComponent(localPlayerId());
         var human = Identifier.parse("frontierstories:human");

@@ -22,6 +22,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -49,6 +50,10 @@ public final class PrototypeRegistry {
         var slot = bodyParts.get(id);
         if (slot == null) throw new IllegalArgumentException("Unknown body part: " + id);
         return slot;
+    }
+
+    public List<Identifier> entityIds() {
+        return prototypes.keySet().stream().sorted(java.util.Comparator.comparing(Identifier::toString)).toList();
     }
 
     public Entity spawn(Identifier id, EntityRegistry entities, float x, float y) {
