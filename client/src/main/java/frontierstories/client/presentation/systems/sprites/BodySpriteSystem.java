@@ -53,14 +53,19 @@ public final class BodySpriteSystem extends PresentationSystem {
             }
 
             var layers = new ArrayList<SpriteComponent.Layer>();
+            var portrait = new ArrayList<SpriteComponent.Layer>();
+            var head = body.parts().get(BodyComponent.Slot.HEAD);
             for (var rule : rules.get(appearance.bodyType())) {
                 if (body.parts().containsValue(rule.part())) {
                     int rgb = rule.tinted() ? appearance.skinRgb() : 0xFFFFFF;
-                    layers.add(new SpriteComponent.Layer(rule.sprite(), rgb));
+                    var layer = new SpriteComponent.Layer(rule.sprite(), rgb);
+                    layers.add(layer);
+                    if (rule.part().equals(head)) portrait.add(layer);
                 }
             }
             if (base != null) layers.addAll(base.layers());
             var result = new SpriteComponent(layers);
+            entity.add(new PortraitComponent(new SpriteComponent(portrait)));
             entity.add(result).add(new Composition(body, appearance, base, result));
         }
     }

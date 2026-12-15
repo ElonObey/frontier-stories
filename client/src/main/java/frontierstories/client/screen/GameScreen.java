@@ -5,6 +5,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import frontierstories.client.audio.AudioService;
 import frontierstories.client.config.ControlSettings;
@@ -21,11 +22,14 @@ import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
 import frontierstories.client.presentation.systems.time.GameTimeSystem;
 import frontierstories.client.ui.components.FpsDisplay;
 import frontierstories.client.ui.components.GameBar;
+import frontierstories.client.ui.components.SquadBar;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.window.PauseMenu;
 import frontierstories.common.ecs.EntityRegistry;
 import frontierstories.common.event.EventBus;
 import frontierstories.common.simulation.GameClock;
+
+import java.util.UUID;
 
 public abstract class GameScreen extends Screen {
     private final EventBus events = new EventBus();
@@ -39,12 +43,14 @@ public abstract class GameScreen extends Screen {
     private final Runnable returnToMenu;
     private final SpaceBackdrop backdrop;
     private final SpriteRegistry sprites;
+    private final UUID localPlayerId;
     private UiStage stage;
     private PauseMenu pauseMenu;
     private PresentationPipeline presentation;
 
     protected GameScreen(AudioService audioService, GameClock clock, Runnable returnToMenu,
-                         SpaceBackdrop backdrop, SpriteRegistry sprites) {
+                         SpaceBackdrop backdrop, SpriteRegistry sprites, UUID localPlayerId) {
+        this.localPlayerId = localPlayerId;
         this.returnToMenu = returnToMenu;
         this.backdrop = backdrop;
         this.sprites = sprites;
@@ -54,6 +60,10 @@ public abstract class GameScreen extends Screen {
 
     protected void registerOptionalAction(InputAction action) {
         input.register(action, controls.optionalBindings(action.id().path()));
+    }
+
+    protected UUID localPlayerId() {
+        return localPlayerId;
     }
 
     protected GameClock clock() {
@@ -82,11 +92,19 @@ public abstract class GameScreen extends Screen {
         var hud = new Table();
         hud.setFillParent(true);
         hud.bottom();
+        var squad = new SquadBar(stage.theme(), entityRegistry, localPlayerId, sprites, viewport().getCamera());
+        var list = new ScrollPane(squad, stage.theme().scrollPane);
+        list.setScrollingDisabled(true, false);
+        list.setFadeScrollBars(false);
+        list.setOverscroll(false, false);
+        hud.add(list).minHeight(0).expandY().top().left().pad(12, 12, 6, 0);
+        var right = new Table();
         if (stage.settings().showFps()) {
-            hud.add(new FpsDisplay(stage.theme())).expand().top().left().pad(12).row();
+            right.add(new FpsDisplay(stage.theme())).top().right().padTop(12).row();
         }
-        hud.add(time.panel()).right().padRight(12).padBottom(6).row();
-        hud.add(new GameBar(stage.theme(), pauseMenu::open)).growX();
+        right.add(time.panel()).expand().bottom().right().padBottom(6);
+        hud.add(right).grow().padRight(12).row();
+        hud.add(new GameBar(stage.theme(), pauseMenu::open)).colspan(2).growX();
         stage.addActor(hud);
     }
 

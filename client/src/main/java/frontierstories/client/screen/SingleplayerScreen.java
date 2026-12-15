@@ -7,12 +7,15 @@ import frontierstories.client.input.InputService;
 import frontierstories.client.presentation.systems.background.render.SpaceBackdrop;
 import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
 import frontierstories.common.Identifier;
+import frontierstories.common.components.NameComponent;
+import frontierstories.common.components.SquadComponent;
 import frontierstories.common.prototypes.PrototypeRegistry;
 import frontierstories.common.simulation.GameClock;
 import frontierstories.common.simulation.SimulationContext;
 import frontierstories.common.simulation.SimulationPipeline;
 
 import java.util.List;
+import java.util.UUID;
 
 public class SingleplayerScreen extends GameScreen {
     private final SimulationContext simulationContext;
@@ -21,9 +24,15 @@ public class SingleplayerScreen extends GameScreen {
 
     public SingleplayerScreen(AudioService audioService, Runnable returnToMenu,
                               SpaceBackdrop backdrop, SpriteRegistry sprites, PrototypeRegistry prototypes) {
-        super(audioService, new GameClock(), returnToMenu, backdrop, sprites);
+        super(audioService, new GameClock(), returnToMenu, backdrop, sprites, UUID.randomUUID());
         simulationContext = new SimulationContext(entityRegistry(), events(), clock(), prototypes);
-        prototypes.spawn(Identifier.parse("frontierstories:human"), entityRegistry(), 0, 0);
+        var squad = new SquadComponent(UUID.randomUUID(), localPlayerId());
+        var human = Identifier.parse("frontierstories:human");
+        for (int i = 0; i < 16; i++) {
+            prototypes.spawn(human, entityRegistry(), (i % 4) * 40, (i / 4) * 40)
+                .add(squad)
+                .add(new NameComponent("Alex"));
+        }
         speedActions.forEach(this::registerOptionalAction);
     }
 
