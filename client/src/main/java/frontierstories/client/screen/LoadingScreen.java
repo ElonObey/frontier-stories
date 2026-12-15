@@ -16,7 +16,6 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Scaling;
 import frontierstories.client.ui.components.VersionLabel;
 import frontierstories.client.ui.kit.UiStage;
-import frontierstories.client.ui.kit.UiTheme;
 import frontierstories.client.ui.kit.text.UiLabel;
 
 import java.util.function.Consumer;
@@ -35,7 +34,7 @@ public final class LoadingScreen extends Screen {
     private final String backgroundPath;
     private final Target target;
     private final Table footer = new Table();
-    private final BitmapFont heading = UiTheme.titleFont(text("menu.gameTitle"));
+    private final BitmapFont heading = stage.theme().titleFont(text("menu.gameTitle"));
     private final AssetManager assets;
     private final Function<AssetManager, Supplier<Screen>> queue;
     private final Consumer<Screen> finish;

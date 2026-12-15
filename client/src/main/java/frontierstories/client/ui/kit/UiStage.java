@@ -16,9 +16,13 @@ public final class UiStage extends Stage {
     }
 
     private UiStage(InterfaceSettings settings) {
-        super(viewport(settings.scalePercent()));
+        this(settings, new UiTheme(settings));
+    }
+
+    private UiStage(InterfaceSettings settings, UiTheme theme) {
+        super(viewport(settings.scalePercent()), new UiBatch(theme));
         this.settings = settings;
-        theme = new UiTheme(settings);
+        this.theme = theme;
     }
 
     private static ScreenViewport viewport(int scalePercent) {
@@ -76,6 +80,7 @@ public final class UiStage extends Stage {
     @Override
     public void dispose() {
         theme.dispose();
+        getBatch().dispose();
         super.dispose();
     }
 }

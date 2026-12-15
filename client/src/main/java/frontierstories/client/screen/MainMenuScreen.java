@@ -18,7 +18,6 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Scaling;
 import frontierstories.client.ui.components.VersionLabel;
 import frontierstories.client.ui.kit.UiStage;
-import frontierstories.client.ui.kit.UiTheme;
 import frontierstories.client.ui.kit.button.UiButton;
 import frontierstories.client.ui.kit.panel.Divider;
 import frontierstories.client.ui.kit.text.UiLabel;
@@ -29,7 +28,7 @@ import static frontierstories.client.localization.Localization.text;
 
 public final class MainMenuScreen extends Screen {
     private final UiStage stage = new UiStage();
-    private final BitmapFont heading = UiTheme.titleFont(text("menu.gameTitle"));
+    private final BitmapFont heading = stage.theme().titleFont(text("menu.gameTitle"));
     private final InputMultiplexer input = new InputMultiplexer();
     private InputProcessor previousInput;
     private SettingsWindow settings;

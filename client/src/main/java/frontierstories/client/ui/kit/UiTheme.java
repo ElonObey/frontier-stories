@@ -25,8 +25,10 @@ import java.util.Random;
 public final class UiTheme implements Disposable {
     private final List<Texture> textures = new ArrayList<>();
     private final BitmapFont font;
+    private final BitmapFont smallFont;
     private final BitmapFont clockFont;
     public final Label.LabelStyle label;
+    public final Label.LabelStyle smallLabel;
     public final Label.LabelStyle title;
     public final Label.LabelStyle clockTime;
     public final TextButton.TextButtonStyle accent;
@@ -45,6 +47,8 @@ public final class UiTheme implements Disposable {
     private final TextureRegionDrawable white;
     public final float opacity;
     private final float textOpacity;
+    private final float pixelsPerUnit;
+    private final java.util.Set<Texture> fontPages = new java.util.HashSet<>();
     private final Color shadow;
     private final Color surface;
     private final Color raised;
@@ -53,6 +57,8 @@ public final class UiTheme implements Disposable {
     private final Color highlight;
 
     public UiTheme(InterfaceSettings settings) {
+        pixelsPerUnit = settings.scalePercent() / 100f
+            * Math.max(1, Gdx.graphics.getBackBufferWidth()) / Math.max(1, Gdx.graphics.getWidth());
         opacity = settings.interfaceOpacityPercent() / 100f;
         textOpacity = settings.textOpacityPercent() / 100f;
         float windowOpacity = settings.windowOpacityPercent() / 100f;
@@ -77,17 +83,18 @@ public final class UiTheme implements Disposable {
         try {
             var params = new FreeTypeFontGenerator.FreeTypeFontParameter();
             params.characters = FreeTypeFontGenerator.DEFAULT_CHARS + "\u00d7";
-            params.size = 18;
-            font = generator.generateFont(params);
+            smallFont = generateFont(generator, params, 14);
+            font = generateFont(generator, params, 18);
 
             params.characters = "0123456789:";
             params.kerning = false;
-            clockFont = generator.generateFont(params);
+            clockFont = generateFont(generator, params, 18);
             clockFont.setFixedWidthGlyphs("0123456789");
         } finally {
             generator.dispose();
         }
         label = new Label.LabelStyle(font, fontColor(text));
+        smallLabel = new Label.LabelStyle(smallFont, fontColor(text));
         clockTime = new Label.LabelStyle(clockFont, fontColor(highlight));
         title = new Label.LabelStyle(font, fontColor(muted));
         progress.background = white.tint(border);
@@ -145,13 +152,27 @@ public final class UiTheme implements Disposable {
         return style;
     }
 
-    public static BitmapFont titleFont(String title) {
+    boolean isFontPage(Texture texture) {
+        return fontPages.contains(texture);
+    }
+
+    private BitmapFont generateFont(FreeTypeFontGenerator generator,
+                                    FreeTypeFontGenerator.FreeTypeFontParameter params, int size) {
+        params.size = Math.max(1, Math.round(size * pixelsPerUnit));
+        var result = generator.generateFont(params);
+        // Convert pixel metrics back to stage units. The viewport cancels this conversion at draw time.
+        result.getData().setScale(1f / pixelsPerUnit);
+        result.setUseIntegerPositions(false);
+        for (var region : result.getRegions()) fontPages.add(region.getTexture());
+        return result;
+    }
+
+    public BitmapFont titleFont(String title) {
         var generator = new FreeTypeFontGenerator(Gdx.files.classpath("assets/fonts/oswald/Oswald.ttf"));
         try {
             var params = new FreeTypeFontGenerator.FreeTypeFontParameter();
-            params.size = 48;
             params.characters = title;
-            return generator.generateFont(params);
+            return generateFont(generator, params, 48);
         } finally {
             generator.dispose();
         }
@@ -238,6 +259,7 @@ public final class UiTheme implements Disposable {
     public void dispose() {
         textures.forEach(Texture::dispose);
         clockFont.dispose();
+        smallFont.dispose();
         font.dispose();
     }
 }

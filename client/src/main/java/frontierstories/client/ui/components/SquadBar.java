@@ -141,8 +141,7 @@ public final class SquadBar extends Table {
                 }
             }
         });
-        var name = new UiLabel("", theme.label, Align.left);
-        name.setFontScale(14f / 18f);
+        var name = new UiLabel("", theme.smallLabel, Align.left);
         name.setEllipsis(true);
         name.setTouchable(Touchable.disabled);
         button.add(name).minWidth(0).growX().padRight(8);
