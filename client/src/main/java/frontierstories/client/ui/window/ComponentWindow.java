@@ -6,6 +6,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.utils.Align;
 import frontierstories.client.ui.kit.UiSelector;
 import frontierstories.client.ui.kit.UiStage;
+import frontierstories.client.ui.kit.UiStepper;
 import frontierstories.client.ui.kit.button.UiButton;
 import frontierstories.client.ui.kit.text.UiLabel;
 import frontierstories.client.ui.kit.window.ModalWindow;
@@ -93,12 +94,19 @@ final class ComponentWindow extends ModalWindow {
             return selector;
         }
         var input = new TextField(field.initial(), theme.textField);
-        switch (field.kind()) {
-            case COLOR -> input.setMessageText("#RRGGBB");
-            case NUMBER -> input.setMessageText("0");
-            default -> { }
-        }
         inputs.add(() -> field.set(input.getText()));
+        if (field.kind() == ComponentForm.Kind.COLOR) input.setMessageText("#RRGGBB");
+        if (field.kind() == ComponentForm.Kind.NUMBER) {
+            input.setMessageText("0");
+            return new UiStepper(theme, input, delta -> {
+                try {
+                    float value = input.getText().isEmpty() ? 0 : ComponentForm.parseNumber(input.getText());
+                    input.setText(Float.toString(value + delta));
+                } catch (IllegalArgumentException ex) {
+                    status.setText(text(ex.getMessage()));
+                }
+            });
+        }
         return input;
     }
 

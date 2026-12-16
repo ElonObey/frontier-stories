@@ -18,6 +18,7 @@ import frontierstories.client.input.InputBinding;
 import frontierstories.client.localization.Localization;
 import frontierstories.client.ui.kit.UiSelector;
 import frontierstories.client.ui.kit.UiStage;
+import frontierstories.client.ui.kit.UiStepper;
 import frontierstories.client.ui.kit.button.UiButton;
 import frontierstories.client.ui.kit.panel.Divider;
 import frontierstories.client.ui.kit.panel.TabPanel;
@@ -310,20 +311,22 @@ public final class SettingsWindow extends ModalWindow {
 
     private void percent(Table page, Section section, String key, String label, int value, int min, int max) {
         var field = numeric(value);
-        var widget = new Table();
-        widget.add(field).minWidth(0).growX().height(FIELD_HEIGHT);
-        widget.add(new UiLabel("%", stage.theme().label, Align.right)).padLeft(6);
-        control(page, label, widget);
+        var widget = new UiStepper(stage.theme(), field, min, max);
+        controlWithHint(page, label, widget, "%");
         section.add(key, () -> integer(field, label, min, max));
     }
 
     private void fps(Table page, String key, int value) {
         var field = numeric(value);
-        var widget = new Table();
-        widget.add(field).minWidth(0).growX().height(FIELD_HEIGHT);
-        widget.add(new UiLabel("0 = " + text("graphics.unlimited"), stage.theme().smallLabel, Align.right)).padLeft(6);
-        control(page, "graphics." + key, widget);
+        var widget = new UiStepper(stage.theme(), field, 0, Integer.MAX_VALUE);
+        controlWithHint(page, "graphics." + key, widget, "0 = " + text("graphics.unlimited"));
         graphics.add(key, () -> integer(field, "graphics." + key, 0, Integer.MAX_VALUE));
+    }
+
+    private void controlWithHint(Table page, String label, UiStepper widget, String hint) {
+        var line = settingsRow(page, text(label));
+        line.add(new UiLabel(hint, stage.theme().smallLabel, Align.right)).padRight(FIELD_GAP);
+        line.add(widget).width(220).height(FIELD_HEIGHT);
     }
 
     private String integer(TextField field, String label, int min, int max) {
