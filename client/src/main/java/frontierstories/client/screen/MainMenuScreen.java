@@ -22,7 +22,11 @@ import frontierstories.client.ui.kit.button.UiButton;
 import frontierstories.client.ui.kit.panel.Divider;
 import frontierstories.client.ui.kit.text.UiLabel;
 import frontierstories.client.ui.kit.window.ConfirmationWindow;
+import frontierstories.client.ui.window.ScenarioWindow;
 import frontierstories.client.ui.window.settings.SettingsWindow;
+import frontierstories.common.simulation.Scenario;
+
+import java.util.function.Consumer;
 
 import static frontierstories.client.localization.Localization.text;
 
@@ -37,7 +41,7 @@ public final class MainMenuScreen extends Screen {
 
     private SettingsWindow settings;
 
-    public MainMenuScreen(SessionSettings session, Runnable startGame, Texture texture) {
+    public MainMenuScreen(SessionSettings session, Consumer<Scenario> startGame, Texture texture) {
         stage = new UiStage(session);
         stage.onRebuild(() -> {
             heading.dispose();
@@ -49,7 +53,7 @@ public final class MainMenuScreen extends Screen {
         build(startGame, texture, true);
     }
 
-    private void build(Runnable startGame, Texture texture, boolean animate) {
+    private void build(Consumer<Scenario> startGame, Texture texture, boolean animate) {
         heading = stage.theme().titleFont(text("menu.gameTitle"));
         var background = new Image(texture);
         background.setFillParent(true);
@@ -66,8 +70,8 @@ public final class MainMenuScreen extends Screen {
         }
         buttons.pad(14);
         buttons.defaults().width(240).height(36).space(5);
-        buttons.add(new UiButton(text("menu.newGame"), theme.primary,
-            () -> Gdx.app.postRunnable(startGame))).height(42).row();
+        var scenarios = new ScenarioWindow(stage, scenario -> Gdx.app.postRunnable(() -> startGame.accept(scenario)));
+        buttons.add(new UiButton(text("menu.newGame"), theme.primary, scenarios::open)).height(42).row();
         buttons.add(new UiButton(text("menu.continue"), theme.primary, null)).row();
         buttons.add(new UiButton(text("menu.loadGame"), theme.primary, null)).row();
         buttons.add(new Divider(theme)).height(1).space(10).row();

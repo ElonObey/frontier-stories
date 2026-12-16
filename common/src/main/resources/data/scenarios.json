@@ -1,0 +1,11 @@
+[
+  {
+    "name": "Developer",
+    "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+    "units": [
+      { "prototype": "frontierstories:human", "name": "Unnamed", "x": -48, "y": 0 },
+      { "prototype": "frontierstories:moth", "name": "Unnamed", "x": 0, "y": -24 },
+      { "prototype": "frontierstories:reptilian", "name": "Unnamed", "x": 48, "y": 0 }
+    ]
+  }
+]

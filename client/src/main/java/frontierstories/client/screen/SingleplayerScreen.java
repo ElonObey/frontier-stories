@@ -10,6 +10,7 @@ import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
 import frontierstories.common.prototypes.PrototypeRegistry;
 import frontierstories.common.simulation.GameClock;
 import frontierstories.common.simulation.MovementSystem;
+import frontierstories.common.simulation.Scenario;
 import frontierstories.common.simulation.SimulationContext;
 import frontierstories.common.simulation.SimulationPipeline;
 
@@ -24,8 +25,10 @@ public class SingleplayerScreen extends GameScreen {
     private SimulationPipeline simulation;
 
     public SingleplayerScreen(SessionSettings session, AudioService audioService, Runnable returnToMenu,
-                              SpaceBackdrop backdrop, SpriteRegistry sprites, PrototypeRegistry prototypes) {
+                              SpaceBackdrop backdrop, SpriteRegistry sprites, PrototypeRegistry prototypes,
+                              Scenario scenario) {
         super(session, audioService, new GameClock(), returnToMenu, backdrop, sprites, UUID.randomUUID(), prototypes);
+        scenario.start(prototypes, entityRegistry(), roster);
         simulationContext = new SimulationContext(entityRegistry(), events(), clock(), prototypes);
         speedActions.forEach(this::registerOptionalAction);
     }
