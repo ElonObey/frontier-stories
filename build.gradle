@@ -4,6 +4,11 @@ plugins {
 
 subprojects {
     apply plugin: 'java'
+    apply plugin: 'checkstyle'
+
+    checkstyle {
+        toolVersion = '10.26.1'
+    }
 
     group = 'com.stonedch.frontierstories'
     version = providers.gradleProperty('buildNumber').getOrElse('dev')
@@ -106,6 +111,12 @@ project(':client:desktop') {
         }
         exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
     }
+}
+
+tasks.register('checkstyle') {
+    group = 'verification'
+    description = 'Checks Java style in all modules, including tests.'
+    dependsOn subprojects.collect { it.tasks.withType(Checkstyle) }
 }
 
 tasks.named('build') {
