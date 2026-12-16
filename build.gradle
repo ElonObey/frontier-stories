@@ -6,7 +6,7 @@ subprojects {
     apply plugin: 'java'
 
     group = 'com.stonedch.frontierstories'
-    version = providers.gradleProperty('gameVersion').get()
+    version = providers.gradleProperty('buildNumber').getOrElse('dev')
 
     repositories {
         mavenCentral()
@@ -61,9 +61,9 @@ project(':client') {
     }
 
     tasks.named('processResources') {
-        inputs.property('gameVersion', project.version)
+        inputs.property('buildNumber', project.version)
         filesMatching('build-info.properties') {
-            expand(gameVersion: project.version)
+            expand(buildNumber: project.version)
         }
     }
 }

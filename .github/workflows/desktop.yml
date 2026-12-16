@@ -1,0 +1,54 @@
+name: Desktop builds
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  jar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - run: ./gradlew :client:desktop:dist -PbuildNumber=${{ github.run_number }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontier-stories-jar-${{ github.run_number }}
+          path: client/desktop/build/libs/*-desktop.jar
+          if-no-files-found: error
+
+  package:
+    needs: jar
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontier-stories-jar-${{ github.run_number }}
+          path: input
+      - name: Build portable application
+        shell: pwsh
+        run: |
+          jpackage --type app-image --name FrontierStories --app-version $env:GITHUB_RUN_NUMBER --input input --main-jar "frontier-stories-$env:GITHUB_RUN_NUMBER-desktop.jar" --dest output
+      - name: Preserve Linux executable permissions and symlinks
+        if: runner.os == 'Linux'
+        run: tar -czf output/FrontierStories-linux-${{ github.run_number }}.tar.gz -C output FrontierStories
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontier-stories-${{ runner.os }}-${{ github.run_number }}
+          path: ${{ runner.os == 'Linux' && 'output/*.tar.gz' || 'output/' }}
+          if-no-files-found: error
