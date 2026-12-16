@@ -1,0 +1,99 @@
+name: Desktop builds
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  jar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - run: ./gradlew :client:desktop:dist -PbuildNumber=${{ github.run_number }}
+      - run: mv client/desktop/build/libs/frontier-stories-$GITHUB_RUN_NUMBER-desktop.jar frontier-stories-jar-build-$GITHUB_RUN_NUMBER.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontier-stories-jar-build-${{ github.run_number }}
+          path: frontier-stories-jar-build-${{ github.run_number }}.jar
+          if-no-files-found: error
+
+  package:
+    needs: jar
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontier-stories-jar-build-${{ github.run_number }}
+          path: input
+      - name: Build portable application
+        shell: pwsh
+        run: |
+          jpackage --type app-image --name FrontierStories --app-version $env:GITHUB_RUN_NUMBER --input input --main-jar "frontier-stories-jar-build-$env:GITHUB_RUN_NUMBER.jar" --dest output
+      - name: Preserve Linux executable permissions and symlinks
+        if: runner.os == 'Linux'
+        run: tar -czf output/frontier-stories-linux-build-${{ github.run_number }}.tar.gz -C output FrontierStories
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontier-stories-${{ runner.os == 'Linux' && 'linux' || 'windows' }}-build-${{ github.run_number }}
+          path: ${{ runner.os == 'Linux' && 'output/*.tar.gz' || 'output/' }}
+          if-no-files-found: error
+
+  tag:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tag the build with its commit list
+        env:
+          BEFORE: ${{ github.event.before }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="build-$GITHUB_RUN_NUMBER"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$GITHUB_SHA"
+            exit 0
+          fi
+
+          base=$(git describe --first-parent --tags --match 'build-[0-9]*' --abbrev=0 "$GITHUB_SHA" 2>/dev/null || true)
+          if [[ -z "$base" ]]; then
+            # First build: use the pushed range, or just HEAD for a manual run.
+            if [[ -n "$BEFORE" ]] && git merge-base --is-ancestor "$BEFORE" "$GITHUB_SHA" 2>/dev/null; then
+              base=$BEFORE
+            else
+              base=$(git rev-parse --verify -q "$GITHUB_SHA^" || true)
+            fi
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          {
+            printf 'Build %s\n\n' "$GITHUB_RUN_NUMBER"
+            if [[ -n "$base" && "$(git rev-parse "$base^{commit}")" == "$GITHUB_SHA" ]]; then
+              echo "No new commits since $base."
+            else
+              git log --reverse --format='- %h %s' "${base:+$base..}$GITHUB_SHA"
+            fi
+          } | git tag -a "$tag" "$GITHUB_SHA" -F -
+          git push origin "refs/tags/$tag"
