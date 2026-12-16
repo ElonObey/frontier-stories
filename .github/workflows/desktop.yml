@@ -54,3 +54,46 @@ jobs:
           name: frontier-stories-${{ runner.os == 'Linux' && 'linux' || 'windows' }}-build-${{ github.run_number }}
           path: ${{ runner.os == 'Linux' && 'output/*.tar.gz' || 'output/' }}
           if-no-files-found: error
+
+  tag:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tag the build with its commit list
+        env:
+          BEFORE: ${{ github.event.before }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="build-$GITHUB_RUN_NUMBER"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$GITHUB_SHA"
+            exit 0
+          fi
+
+          base=$(git describe --first-parent --tags --match 'build-[0-9]*' --abbrev=0 "$GITHUB_SHA" 2>/dev/null || true)
+          if [[ -z "$base" ]]; then
+            # First build: use the pushed range, or just HEAD for a manual run.
+            if [[ -n "$BEFORE" ]] && git merge-base --is-ancestor "$BEFORE" "$GITHUB_SHA" 2>/dev/null; then
+              base=$BEFORE
+            else
+              base=$(git rev-parse --verify -q "$GITHUB_SHA^" || true)
+            fi
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          {
+            printf 'Build %s\n\n' "$GITHUB_RUN_NUMBER"
+            if [[ -n "$base" && "$(git rev-parse "$base^{commit}")" == "$GITHUB_SHA" ]]; then
+              echo "No new commits since $base."
+            else
+              git log --reverse --format='- %h %s' "${base:+$base..}$GITHUB_SHA"
+            fi
+          } | git tag -a "$tag" "$GITHUB_SHA" -F -
+          git push origin "refs/tags/$tag"
