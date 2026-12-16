@@ -64,19 +64,31 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frontier-stories-*-build-${{ github.run_number }}
+          path: assets
+          merge-multiple: true
+      - name: Prepare release files
+        working-directory: assets
+        run: |
+          test -s "frontier-stories-jar-build-$GITHUB_RUN_NUMBER.jar"
+          test -s "frontier-stories-linux-build-$GITHUB_RUN_NUMBER.tar.gz"
+          test -s FrontierStories/FrontierStories.exe
+          zip -qr "frontier-stories-windows-build-$GITHUB_RUN_NUMBER.zip" FrontierStories
       - name: Tag the build with its commit list
         env:
           BEFORE: ${{ github.event.before }}
         shell: bash
         run: |
           set -euo pipefail
-          tag="build-$GITHUB_RUN_NUMBER"
+          tag="build/$GITHUB_RUN_NUMBER"
           if git show-ref --verify --quiet "refs/tags/$tag"; then
             test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$GITHUB_SHA"
             exit 0
           fi
 
-          base=$(git describe --first-parent --tags --match 'build-[0-9]*' --abbrev=0 "$GITHUB_SHA" 2>/dev/null || true)
+          base=$(git describe --first-parent --tags --match 'build/[0-9]*' --abbrev=0 "$GITHUB_SHA" 2>/dev/null || true)
           if [[ -z "$base" ]]; then
             # First build: use the pushed range, or just HEAD for a manual run.
             if [[ -n "$BEFORE" ]] && git merge-base --is-ancestor "$BEFORE" "$GITHUB_SHA" 2>/dev/null; then
@@ -97,3 +109,18 @@ jobs:
             fi
           } | git tag -a "$tag" "$GITHUB_SHA" -F -
           git push origin "refs/tags/$tag"
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="build/$GITHUB_RUN_NUMBER"
+          if ! draft=$(gh release view "$tag" --json isDraft --jq '.isDraft'); then
+            gh release create "$tag" --verify-tag --draft --title "Build $GITHUB_RUN_NUMBER" --notes-from-tag
+          elif [[ "$draft" == false ]]; then
+            echo "Release $tag is already published."
+            exit 0
+          fi
+          gh release upload "$tag" --clobber assets/*.jar assets/*.tar.gz assets/*.zip
+          gh release edit "$tag" --draft=false
