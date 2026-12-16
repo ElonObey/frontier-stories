@@ -256,31 +256,20 @@ public final class SettingsWindow extends ModalWindow {
         var desktop = Gdx.graphics.getDisplayMode();
         var nativeSize = new Resolution(desktop.width, desktop.height);
         if (!modes.contains(nativeSize)) modes.add(nativeSize);
-        var full = new UiSelector<>(stage.theme(), modes, modes.contains(configured) ? configured : nativeSize,
+        var resolution = new UiSelector<>(stage.theme(), modes, modes.contains(configured) ? configured : nativeSize,
             Resolution::toString);
-        var width = numeric(config.width);
-        var height = numeric(config.height);
-        var dimensions = new Table();
-        dimensions.add(width).minWidth(0).growX().height(FIELD_HEIGHT);
-        dimensions.add(new UiLabel("x", stage.theme().label, Align.center)).pad(0, 6, 0, 6);
-        dimensions.add(height).minWidth(0).growX().height(FIELD_HEIGHT);
-        var resolution = new Table();
+        var row = new Table();
+        page.add(row).growX().row();
         Runnable syncMode = () -> {
-            resolution.clearChildren();
-            Actor widget = switch (mode.value()) {
-                case FULLSCREEN -> full;
-                case WINDOWED -> dimensions;
-                case BORDERLESS -> new UiLabel(nativeSize.toString(), stage.theme().label, Align.center);
-            };
-            resolution.add(widget).minWidth(0).growX().height(FIELD_HEIGHT);
+            row.clearChildren();
+            if (mode.value() != DisplayMode.WINDOWED) control(row, "graphics.resolution", resolution);
         };
         syncMode.run();
         mode.onChange(syncMode);
-        control(page, "graphics.resolution", resolution);
-        graphics.add("width", () -> mode.value() == DisplayMode.FULLSCREEN ? Integer.toString(full.value().width())
-            : integer(width, "graphics.resolution", 640, Math.max(16384, config.width)));
-        graphics.add("height", () -> mode.value() == DisplayMode.FULLSCREEN ? Integer.toString(full.value().height())
-            : integer(height, "graphics.resolution", 360, Math.max(16384, config.height)));
+        graphics.add("width", () -> Integer.toString(mode.value() == DisplayMode.WINDOWED
+            ? config.width : resolution.value().width()));
+        graphics.add("height", () -> Integer.toString(mode.value() == DisplayMode.WINDOWED
+            ? config.height : resolution.value().height()));
         group(page, "settings.group.framerate");
         toggle(page, graphics, "vsync", "graphics.vsync", config.vsync);
         fps(page, "fpsLimit", config.fpsLimit);

@@ -18,8 +18,9 @@ public class DesktopLauncher {
             case BORDERLESS -> {
                 var desktop = Lwjgl3ApplicationConfiguration.getDisplayMode();
                 configuration.setDecorated(false);
-                configuration.setWindowPosition(0, 0);
-                configuration.setWindowedMode(desktop.width, desktop.height);
+                configuration.setWindowPosition((desktop.width - settings.width) / 2,
+                    (desktop.height - settings.height) / 2);
+                configuration.setWindowedMode(settings.width, settings.height);
             }
             case FULLSCREEN -> {
                 var mode = Arrays.stream(Lwjgl3ApplicationConfiguration.getDisplayModes())

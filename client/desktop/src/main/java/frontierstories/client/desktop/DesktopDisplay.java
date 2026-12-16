@@ -100,8 +100,8 @@ final class DesktopDisplay extends Lwjgl3WindowAdapter implements SessionSetting
         boolean borderless = settings.displayMode == GraphicsSettings.DisplayMode.BORDERLESS;
         var desktop = graphics.getDisplayMode();
         graphics.setUndecorated(borderless);
-        int w = borderless ? desktop.width : settings.width;
-        int h = borderless ? desktop.height : settings.height;
+        int w = settings.width;
+        int h = settings.height;
         if (!graphics.setWindowedMode(w, h)) return false;
         var monitor = graphics.getMonitor();
         ((Lwjgl3Graphics) graphics).getWindow().setPosition(monitor.virtualX + (desktop.width - w) / 2,
