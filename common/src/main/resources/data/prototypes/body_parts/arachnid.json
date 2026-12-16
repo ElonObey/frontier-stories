@@ -4,6 +4,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "head"},
+      "item": {"name": "Arachnid head", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/arachnid/head", "rgb": "#385878"}, "frontierstories:sprites/arachnid/eyes"]}
     }
   },
@@ -12,6 +13,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "torso"},
+      "item": {"name": "Arachnid torso", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/arachnid/torso", "rgb": "#385878"}]}
     }
   },
@@ -20,6 +22,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftArm"},
+      "item": {"name": "Arachnid left arm", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/arachnid/l_arm", "rgb": "#385878"}]}
     }
   },
@@ -28,6 +31,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightArm"},
+      "item": {"name": "Arachnid right arm", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/arachnid/r_arm", "rgb": "#385878"}]}
     }
   },
@@ -36,6 +40,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftHand"},
+      "item": {"name": "Arachnid left hand", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/arachnid/l_hand", "rgb": "#385878"}]}
     }
   },
@@ -44,6 +49,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightHand"},
+      "item": {"name": "Arachnid right hand", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/arachnid/r_hand", "rgb": "#385878"}]}
     }
   },
@@ -52,6 +58,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftLeg"},
+      "item": {"name": "Arachnid left leg", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/arachnid/l_leg", "rgb": "#385878"}]}
     }
   },
@@ -60,6 +67,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightLeg"},
+      "item": {"name": "Arachnid right leg", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/arachnid/r_leg", "rgb": "#385878"}]}
     }
   },
@@ -68,6 +76,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftFoot"},
+      "item": {"name": "Arachnid left foot", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/arachnid/l_foot", "rgb": "#385878"}]}
     }
   },
@@ -76,6 +85,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightFoot"},
+      "item": {"name": "Arachnid right foot", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/arachnid/r_foot", "rgb": "#385878"}]}
     }
   }

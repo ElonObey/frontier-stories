@@ -4,6 +4,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "head"},
+      "item": {"name": "Gingerbread head", "weightGrams": 1000},
       "sprite": {"layers": ["frontierstories:sprites/gingerbread/head", "frontierstories:sprites/gingerbread/eyes"]}
     }
   },
@@ -12,6 +13,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "torso"},
+      "item": {"name": "Gingerbread torso", "weightGrams": 1000},
       "sprite": {"layers": ["frontierstories:sprites/gingerbread/torso"]}
     }
   },
@@ -20,6 +22,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftArm"},
+      "item": {"name": "Gingerbread left arm", "weightGrams": 1000},
       "sprite": {"layers": ["frontierstories:sprites/gingerbread/l_arm"]}
     }
   },
@@ -28,6 +31,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightArm"},
+      "item": {"name": "Gingerbread right arm", "weightGrams": 1000},
       "sprite": {"layers": ["frontierstories:sprites/gingerbread/r_arm"]}
     }
   },
@@ -36,6 +40,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftHand"},
+      "item": {"name": "Gingerbread left hand", "weightGrams": 1000},
       "sprite": {"layers": ["frontierstories:sprites/gingerbread/l_hand"]}
     }
   },
@@ -44,6 +49,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightHand"},
+      "item": {"name": "Gingerbread right hand", "weightGrams": 1000},
       "sprite": {"layers": ["frontierstories:sprites/gingerbread/r_hand"]}
     }
   },
@@ -52,6 +58,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftLeg"},
+      "item": {"name": "Gingerbread left leg", "weightGrams": 1000},
       "sprite": {"layers": ["frontierstories:sprites/gingerbread/l_leg"]}
     }
   },
@@ -60,6 +67,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightLeg"},
+      "item": {"name": "Gingerbread right leg", "weightGrams": 1000},
       "sprite": {"layers": ["frontierstories:sprites/gingerbread/r_leg"]}
     }
   },
@@ -68,6 +76,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftFoot"},
+      "item": {"name": "Gingerbread left foot", "weightGrams": 1000},
       "sprite": {"layers": ["frontierstories:sprites/gingerbread/l_foot"]}
     }
   },
@@ -76,6 +85,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightFoot"},
+      "item": {"name": "Gingerbread right foot", "weightGrams": 1000},
       "sprite": {"layers": ["frontierstories:sprites/gingerbread/r_foot"]}
     }
   }

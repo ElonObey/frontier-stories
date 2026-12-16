@@ -4,6 +4,7 @@
     "transform": {
       "direction": "south"
     },
+    "inventory": {"capacityGrams": 8000},
     "movement": {
       "speed": 64
     },

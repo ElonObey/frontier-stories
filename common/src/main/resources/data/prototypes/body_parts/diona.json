@@ -4,6 +4,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "head"},
+      "item": {"name": "Diona head", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/diona/head", "rgb": "#CDB369"}, "frontierstories:sprites/diona/eyes"]}
     }
   },
@@ -12,6 +13,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "torso"},
+      "item": {"name": "Diona torso", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/diona/torso", "rgb": "#CDB369"}]}
     }
   },
@@ -20,6 +22,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftArm"},
+      "item": {"name": "Diona left arm", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/diona/l_arm", "rgb": "#CDB369"}]}
     }
   },
@@ -28,6 +31,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightArm"},
+      "item": {"name": "Diona right arm", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/diona/r_arm", "rgb": "#CDB369"}]}
     }
   },
@@ -36,6 +40,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftHand"},
+      "item": {"name": "Diona left hand", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/diona/l_hand", "rgb": "#CDB369"}]}
     }
   },
@@ -44,6 +49,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightHand"},
+      "item": {"name": "Diona right hand", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/diona/r_hand", "rgb": "#CDB369"}]}
     }
   },
@@ -52,6 +58,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftLeg"},
+      "item": {"name": "Diona left leg", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/diona/l_leg", "rgb": "#CDB369"}]}
     }
   },
@@ -60,6 +67,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightLeg"},
+      "item": {"name": "Diona right leg", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/diona/r_leg", "rgb": "#CDB369"}]}
     }
   },
@@ -68,6 +76,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftFoot"},
+      "item": {"name": "Diona left foot", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/diona/l_foot", "rgb": "#CDB369"}]}
     }
   },
@@ -76,6 +85,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightFoot"},
+      "item": {"name": "Diona right foot", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/diona/r_foot", "rgb": "#CDB369"}]}
     }
   }

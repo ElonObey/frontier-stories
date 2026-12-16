@@ -36,6 +36,7 @@ import frontierstories.common.ecs.EntityRegistry;
 import frontierstories.common.event.EventBus;
 import frontierstories.common.prototypes.PrototypeRegistry;
 import frontierstories.common.simulation.GameClock;
+import frontierstories.common.simulation.InventorySystem;
 import frontierstories.common.simulation.SquadRoster;
 
 import java.util.UUID;
@@ -46,6 +47,8 @@ public abstract class GameScreen extends Screen {
     private final GameClock clock;
 
     private final EntityRegistry entityRegistry = new EntityRegistry();
+
+    private final InventorySystem inventory = new InventorySystem(entityRegistry);
 
     private final InputService input;
 
@@ -163,7 +166,8 @@ public abstract class GameScreen extends Screen {
         right.add(time.panel()).expand().bottom().right().padBottom(6);
         hud.add(right).fillY().padRight(12).row();
         var developerWindow = session.general().developerMode() ? createDeveloper(context) : null;
-        var bar = new GameBar(stage, selection, developerWindow == null ? null : developerWindow::open, pauseMenu::open);
+        var bar = new GameBar(stage, selection, inventory,
+            developerWindow == null ? null : developerWindow::open, pauseMenu::open);
         hud.add(bar).colspan(2).growX();
         stage.addActor(new SelectionOverlay(context, squadInput));
         stage.addActor(hud);

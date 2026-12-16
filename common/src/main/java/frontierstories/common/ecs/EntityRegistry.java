@@ -27,6 +27,10 @@ public class EntityRegistry {
         return entities.remove(entity);
     }
 
+    public void restoreEntity(Entity entity) {
+        entities.add(entity);
+    }
+
     public void clear() {
         entities.clear();
     }

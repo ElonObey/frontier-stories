@@ -10,6 +10,8 @@ import frontierstories.common.components.AppearanceComponent;
 import frontierstories.common.components.BodyComponent;
 import frontierstories.common.components.BodyPartComponent;
 import frontierstories.common.components.ComponentForm;
+import frontierstories.common.components.InventoryComponent;
+import frontierstories.common.components.ItemComponent;
 import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.SpriteComponent;
 import frontierstories.common.components.TransformComponent;
@@ -132,11 +134,27 @@ public final class PrototypeRegistry {
         }
     }
 
+    private static int grams(JsonObject data, String field) {
+        var value = data.get(field);
+        if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) {
+            throw new IllegalArgumentException("Expected grams for " + field);
+        }
+        return value.getAsBigDecimal().intValueExact();
+    }
+
     private ComponentFactory component(Identifier prototypeId, String type, JsonObject data) {
         return switch (type) {
             case "bodyPart" -> {
                 var part = bodyParts.get(prototypeId);
                 yield (x, y) -> part;
+            }
+            case "inventory" -> {
+                var inventory = new InventoryComponent(grams(data, "capacityGrams"), List.of());
+                yield (x, y) -> inventory;
+            }
+            case "item" -> {
+                var item = new ItemComponent(requiredString(data, "name"), grams(data, "weightGrams"));
+                yield (x, y) -> item;
             }
             case "movement" -> {
                 var value = data.get("speed");

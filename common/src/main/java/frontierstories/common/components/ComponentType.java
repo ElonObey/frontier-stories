@@ -25,6 +25,9 @@ public record ComponentType<T extends Component>(Class<T> type, Definition<T> de
         new ComponentType<>(BodyComponent.class, BodyComponent::define),
         new ComponentType<>(BodyPartComponent.class, BodyPartComponent::define),
         new ComponentType<>(MovementComponent.class, MovementComponent::define),
+        new ComponentType<>(InventoryComponent.class, InventoryComponent::define,
+            InventoryComponent::remove, "editor.confirm"),
+        new ComponentType<>(ItemComponent.class, ItemComponent::define),
         new ComponentType<>(SpriteComponent.class, SpriteComponent::define),
         new ComponentType<>(OwnerComponent.class, OwnerComponent::define, OwnerComponent::remove, "editor.removeOwner"),
         new ComponentType<>(SquadComponent.class, SquadComponent::define, SquadComponent::remove, "editor.removeSquad")
