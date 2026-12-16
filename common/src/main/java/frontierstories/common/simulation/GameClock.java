@@ -17,6 +17,14 @@ public final class GameClock {
         return simulationDelta;
     }
 
+    float resumeSpeed() { return resumeSpeed; }
+
+    void restore(double elapsed, float speed, float resumeSpeed) {
+        setSpeed(resumeSpeed);
+        setSpeed(speed);
+        elapsedSeconds = elapsed;
+    }
+
     public double elapsedSeconds() {
         return elapsedSeconds;
     }

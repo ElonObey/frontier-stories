@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.UUID;
 
 public final class SquadRoster {
-    private record RosterPosition(long order) implements Component {}
+    record RosterPosition(long order) implements Component {}
     private static final Comparator<Entity> ORDER = Comparator.comparingLong(unit -> {
         var position = unit.get(RosterPosition.class);
         return position == null ? Long.MAX_VALUE : position.order();
@@ -32,6 +32,16 @@ public final class SquadRoster {
         this.entities = entities;
         this.playerId = playerId;
         while (squads.size() < settings.minimum) create();
+    }
+
+    void restore(List<SquadComponent> saved) {
+        squads.clear();
+        squads.addAll(saved);
+        for (var entity : entities.entities()) {
+            var position = entity.get(RosterPosition.class);
+            if (position != null) nextPosition = Math.max(nextPosition, position.order() + 1);
+        }
+        revision++;
     }
 
     public UUID playerId() { return playerId; }

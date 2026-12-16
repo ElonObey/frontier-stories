@@ -8,13 +8,13 @@ import frontierstories.client.input.InputService;
 import frontierstories.client.presentation.systems.background.render.SpaceBackdrop;
 import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
 import frontierstories.common.prototypes.PrototypeRegistry;
-import frontierstories.common.simulation.GameClock;
+import frontierstories.common.simulation.GameState;
 import frontierstories.common.simulation.MovementSystem;
 import frontierstories.common.simulation.SimulationContext;
 import frontierstories.common.simulation.SimulationPipeline;
 
 import java.util.List;
-import java.util.UUID;
+import java.util.function.Consumer;
 
 public class SingleplayerScreen extends GameScreen {
     private final SimulationContext simulationContext;
@@ -22,8 +22,9 @@ public class SingleplayerScreen extends GameScreen {
     private SimulationPipeline simulation;
 
     public SingleplayerScreen(SessionSettings session, AudioService audioService, Runnable returnToMenu,
-                              SpaceBackdrop backdrop, SpriteRegistry sprites, PrototypeRegistry prototypes) {
-        super(session, audioService, new GameClock(), returnToMenu, backdrop, sprites, UUID.randomUUID(), prototypes);
+                              SpaceBackdrop backdrop, SpriteRegistry sprites, PrototypeRegistry prototypes,
+                              GameState state, Consumer<GameState> loadGame) {
+        super(session, audioService, state, returnToMenu, backdrop, sprites, loadGame, prototypes);
         simulationContext = new SimulationContext(entityRegistry(), events(), clock(), prototypes);
         speedActions.forEach(this::registerOptionalAction);
     }

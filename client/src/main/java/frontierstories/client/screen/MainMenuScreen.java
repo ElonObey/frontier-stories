@@ -16,6 +16,9 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Scaling;
 import frontierstories.client.config.SessionSettings;
+import frontierstories.client.ui.window.SaveWindow;
+import frontierstories.common.simulation.GameState;
+import java.util.function.Consumer;
 import frontierstories.client.ui.components.VersionLabel;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.kit.button.UiButton;
@@ -32,9 +35,11 @@ public final class MainMenuScreen extends Screen {
     private final InputMultiplexer input = new InputMultiplexer();
     private InputProcessor previousInput;
     private SettingsWindow settings;
+    private final SaveWindow.Actions saves;
 
-    public MainMenuScreen(SessionSettings session, Runnable startGame, Texture texture) {
+    public MainMenuScreen(SessionSettings session, Runnable startGame, Consumer<GameState> loadGame, Texture texture) {
         stage = new UiStage(session);
+        saves = new SaveWindow.Actions(stage, loadGame, null);
         stage.onRebuild(() -> {
             heading.dispose();
             settings = null;
@@ -64,8 +69,8 @@ public final class MainMenuScreen extends Screen {
         buttons.defaults().width(240).height(36).space(5);
         buttons.add(new UiButton(text("menu.newGame"), theme.primary,
             () -> Gdx.app.postRunnable(startGame))).height(42).row();
-        buttons.add(new UiButton(text("menu.continue"), theme.primary, null)).row();
-        buttons.add(new UiButton(text("menu.loadGame"), theme.primary, null)).row();
+        buttons.add(new UiButton(text("menu.continue"), theme.primary, saves.continueAction())).row();
+        buttons.add(new UiButton(text("menu.loadGame"), theme.primary, saves::openLoad)).row();
         buttons.add(new Divider(theme)).height(1).space(10).row();
         buttons.add(new UiButton(text("menu.settings"), theme.primary, this::openSettings)).row();
         buttons.add(new UiButton(text("menu.guide"), theme.primary, null)).row();
