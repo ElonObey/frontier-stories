@@ -22,6 +22,10 @@
         "rightFoot": "frontierstories:moth/right_foot"
       }
     },
+    "markings": {
+      "wings": {"style": "moth"},
+      "antennae": {"style": "moth"}
+    },
     "appearance": {
       "bodyType": "male",
       "skinColor": "#FFDA93"

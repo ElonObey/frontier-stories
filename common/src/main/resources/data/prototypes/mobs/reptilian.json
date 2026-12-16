@@ -22,6 +22,10 @@
         "rightFoot": "frontierstories:reptilian/right_foot"
       }
     },
+    "markings": {
+      "tail": {"style": "smooth"},
+      "snout": {"style": "round"}
+    },
     "appearance": {
       "bodyType": "male",
       "skinColor": "#34A223"

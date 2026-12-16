@@ -22,6 +22,11 @@
         "rightFoot": "frontierstories:vulpkanin/right_foot"
       }
     },
+    "markings": {
+      "tail": {"style": "plume"},
+      "ears": {"style": "pointed"},
+      "snout": {"style": "muzzle"}
+    },
     "appearance": {
       "bodyType": "male",
       "skinColor": "#5A3F2D"

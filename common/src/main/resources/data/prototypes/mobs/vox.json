@@ -22,6 +22,11 @@
         "rightFoot": "frontierstories:vox/right_foot"
       }
     },
+    "markings": {
+      "tail": {"style": "feather"},
+      "snout": {"style": "beak", "rgb": "#937E3D"},
+      "scales": {"style": "vox", "rgb": "#937E3D"}
+    },
     "appearance": {
       "bodyType": "male",
       "skinColor": "#6C741D"

@@ -22,6 +22,9 @@
         "rightFoot": "frontierstories:diona/right_foot"
       }
     },
+    "markings": {
+      "vines": {"style": "diona", "rgb": "#5F7039"}
+    },
     "appearance": {
       "bodyType": "male",
       "skinColor": "#CDB369"

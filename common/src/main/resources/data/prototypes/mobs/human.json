@@ -22,6 +22,7 @@
         "rightFoot": "frontierstories:human/right_foot"
       }
     },
+    "markings": {},
     "appearance": {
       "bodyType": "male",
       "skinColor": "#E8BD9D"

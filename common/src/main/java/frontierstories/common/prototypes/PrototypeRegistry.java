@@ -12,6 +12,7 @@ import frontierstories.common.components.BodyPartComponent;
 import frontierstories.common.components.ComponentForm;
 import frontierstories.common.components.InventoryComponent;
 import frontierstories.common.components.ItemComponent;
+import frontierstories.common.components.MarkingsComponent;
 import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.SpriteComponent;
 import frontierstories.common.components.TransformComponent;
@@ -204,6 +205,17 @@ public final class PrototypeRegistry {
                 }
                 var body = BodyComponent.validated(parts, this);
                 yield (x, y) -> body;
+            }
+            case "markings" -> {
+                var marks = new EnumMap<MarkingsComponent.Slot, MarkingsComponent.Mark>(MarkingsComponent.Slot.class);
+                for (var entry : data.entrySet()) {
+                    var slot = MarkingsComponent.Slot.valueOf(entry.getKey().toUpperCase(Locale.ROOT));
+                    var mark = entry.getValue().getAsJsonObject();
+                    Integer color = mark.has("rgb") ? ComponentForm.parseColor(requiredString(mark, "rgb")) : null;
+                    marks.put(slot, new MarkingsComponent.Mark(requiredString(mark, "style"), color));
+                }
+                var markings = new MarkingsComponent(marks);
+                yield (x, y) -> markings;
             }
             case "appearance" -> {
                 var body = AppearanceComponent.BodyType.valueOf(

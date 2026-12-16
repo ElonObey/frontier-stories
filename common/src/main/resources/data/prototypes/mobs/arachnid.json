@@ -22,6 +22,10 @@
         "rightFoot": "frontierstories:arachnid/right_foot"
       }
     },
+    "markings": {
+      "appendages": {"style": "spider"},
+      "fangs": {"style": "spider"}
+    },
     "appearance": {
       "bodyType": "male",
       "skinColor": "#385878"

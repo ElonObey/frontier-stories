@@ -1,0 +1,70 @@
+{
+  "nose/button": [
+    {"part": "head", "sprite": "frontierstories:markings/nose/button"}
+  ],
+  "nose/wide": [
+    {"part": "head", "sprite": "frontierstories:markings/nose/wide"}
+  ],
+  "nose/long": [
+    {"part": "head", "sprite": "frontierstories:markings/nose/long"}
+  ],
+  "nose/upturned": [
+    {"part": "head", "sprite": "frontierstories:markings/nose/upturned"}
+  ],
+  "nose/small": [
+    {"part": "head", "sprite": "frontierstories:markings/nose/small"}
+  ],
+  "nose/canine": [
+    {"part": "head", "sprite": "frontierstories:markings/nose/canine"}
+  ],
+  "snout/round": [
+    {"part": "head", "sprite": "frontierstories:markings/snout/round"}
+  ],
+  "snout/muzzle": [
+    {"part": "head", "sprite": "frontierstories:markings/snout/muzzle"}
+  ],
+  "snout/beak": [
+    {"part": "head", "sprite": "frontierstories:markings/snout/beak"}
+  ],
+  "fangs/spider": [
+    {"part": "head", "sprite": "frontierstories:markings/fangs/spider"}
+  ],
+  "ears/pointed": [
+    {"part": "head", "sprite": "frontierstories:markings/ears/pointed"},
+    {"part": "head", "sprite": "frontierstories:markings/ears/pointed/secondary"}
+  ],
+  "antennae/moth": [
+    {"part": "head", "sprite": "frontierstories:markings/antennae/moth"}
+  ],
+  "tail/smooth": [
+    {"part": "torso", "sprite": "frontierstories:markings/tail/smooth"},
+    {"part": "torso", "sprite": "frontierstories:markings/tail/smooth/secondary"}
+  ],
+  "tail/plume": [
+    {"part": "torso", "sprite": "frontierstories:markings/tail/plume"},
+    {"part": "torso", "sprite": "frontierstories:markings/tail/plume/secondary"}
+  ],
+  "tail/feather": [
+    {"part": "torso", "sprite": "frontierstories:markings/tail/feather"}
+  ],
+  "wings/moth": [
+    {"part": "torso", "sprite": "frontierstories:markings/wings/moth"}
+  ],
+  "appendages/spider": [
+    {"part": "torso", "sprite": "frontierstories:markings/appendages/spider"},
+    {"part": "torso", "sprite": "frontierstories:markings/appendages/spider/secondary"}
+  ],
+  "vines/diona": [
+    {"part": "torso", "sprite": "frontierstories:markings/vines/diona"}
+  ],
+  "scales/vox": [
+    {"part": "leftArm", "sprite": "frontierstories:markings/scales/vox/leftArm"},
+    {"part": "leftHand", "sprite": "frontierstories:markings/scales/vox/leftHand"},
+    {"part": "leftLeg", "sprite": "frontierstories:markings/scales/vox/leftLeg"},
+    {"part": "leftFoot", "sprite": "frontierstories:markings/scales/vox/leftFoot"},
+    {"part": "rightArm", "sprite": "frontierstories:markings/scales/vox/rightArm"},
+    {"part": "rightHand", "sprite": "frontierstories:markings/scales/vox/rightHand"},
+    {"part": "rightLeg", "sprite": "frontierstories:markings/scales/vox/rightLeg"},
+    {"part": "rightFoot", "sprite": "frontierstories:markings/scales/vox/rightFoot"}
+  ]
+}
