@@ -12,8 +12,11 @@ import static frontierstories.client.localization.Localization.text;
 
 public final class GameBar extends Table {
     private final UnitInfoWindow info;
+
     private final UiButton infoButton;
+
     private final SquadsWindow squads;
+
     private final Cell<UiButton> developerCell;
 
     public GameBar(UiStage stage, SquadSelection selection, Runnable openDeveloper, Runnable openMenu) {

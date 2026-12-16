@@ -21,12 +21,19 @@ import static frontierstories.client.localization.Localization.text;
 
 final class ComponentWindow extends ModalWindow {
     private final EntityRegistry entities;
+
     private final Entity entity;
+
     private final ComponentType<?> type;
+
     private final ComponentForm.Context context;
+
     private final boolean installed;
+
     private final List<Runnable> inputs = new ArrayList<>();
+
     private final UiLabel status;
+
     private Runnable apply;
 
     ComponentWindow(UiStage stage, EntityRegistry entities, Entity entity, ComponentType<?> type,

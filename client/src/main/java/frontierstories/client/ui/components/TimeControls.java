@@ -10,6 +10,7 @@ import java.util.function.Consumer;
 
 public final class TimeControls extends Table {
     private final List<Float> speeds;
+
     private final UiButton[] buttons;
 
     public TimeControls(UiTheme theme, List<Float> speeds, Consumer<Float> onSpeedSelected) {

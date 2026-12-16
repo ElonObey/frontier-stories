@@ -8,11 +8,16 @@ import frontierstories.client.ui.kit.button.UiButton;
 
 public final class TabPanel extends Table {
     private final UiTheme theme;
+
     private final Table tabs = new Table();
+
     private final ButtonGroup<UiButton> selection = new ButtonGroup<>();
+
     private final Cell<Table> page;
+
     private final java.util.List<Table> pages = new java.util.ArrayList<>();
-    private Runnable onSelect = () -> {};
+
+    private Runnable onSelect = () -> { };
 
     public TabPanel(UiTheme theme) {
         this.theme = theme;

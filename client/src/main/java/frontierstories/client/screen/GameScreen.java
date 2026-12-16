@@ -42,23 +42,41 @@ import java.util.UUID;
 
 public abstract class GameScreen extends Screen {
     private final EventBus events = new EventBus();
+
     private final GameClock clock;
+
     private final EntityRegistry entityRegistry = new EntityRegistry();
+
     private final InputService input;
+
     private final InputMultiplexer processors = new InputMultiplexer();
+
     private InputProcessor previousInput;
+
     private final AudioService audioService;
+
     private final SessionSettings session;
+
     private final Runnable returnToMenu;
+
     private final SpaceBackdrop backdrop;
+
     private final SpriteRegistry sprites;
+
     private final PrototypeRegistry prototypes;
+
     private DeveloperInput developer;
+
     private final UUID localPlayerId;
+
     protected final SquadRoster roster;
+
     private SquadInput squadInput;
+
     private UiStage stage;
+
     private PauseMenu pauseMenu;
+
     private PresentationPipeline presentation;
 
     protected GameScreen(SessionSettings session, AudioService audioService, GameClock clock, Runnable returnToMenu,

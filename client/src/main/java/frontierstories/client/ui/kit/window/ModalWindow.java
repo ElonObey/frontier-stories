@@ -19,14 +19,23 @@ import frontierstories.client.ui.kit.text.UiLabel;
 
 public abstract class ModalWindow extends Table {
     private static final float CONTENT_INSET = 20f;
+
     private static final float SCROLL_INSET = 7f;
+
     private static final float RESIZE_EDGE = 6f;
+
     private static final float RESIZE_CORNER = 10f;
+
     protected final UiStage stage;
+
     protected final Table content = new Table();
+
     protected final ScrollPane body;
+
     private final Table header = new Table();
+
     private final float contentWidth;
+
     private boolean positioned;
 
     protected ModalWindow(UiStage stage, float contentWidth) {
@@ -159,8 +168,11 @@ public abstract class ModalWindow extends Table {
 
     private final class DragListener extends InputListener {
         private final Rectangle start = new Rectangle();
+
         private float pointerX;
+
         private float pointerY;
+
         private int edges;
 
         @Override

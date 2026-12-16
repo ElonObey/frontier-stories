@@ -18,7 +18,7 @@ import java.util.function.Supplier;
 public final class SpriteRegistry {
     private final Map<Identifier, TextureRegion[]> sprites = new HashMap<>();
 
-    private SpriteRegistry() {}
+    private SpriteRegistry() { }
 
     public static Supplier<SpriteRegistry> queue(AssetManager assets) {
         var config = new JsonReader().parse(Gdx.files.classpath("data/sprites/sprites.json"));
@@ -51,7 +51,8 @@ public final class SpriteRegistry {
         if (position == null || sprite == null) return false;
         for (var layer : sprite.layers()) {
             var region = frame(layer.sprite(), position.direction());
-            float w = region.getRegionWidth() / 2f, h = region.getRegionHeight() / 2f;
+            float w = region.getRegionWidth() / 2f;
+            float h = region.getRegionHeight() / 2f;
             if (position.x() + w >= left && position.x() - w <= right
                     && position.y() + h >= top && position.y() - h <= bottom) return true;
         }
@@ -62,19 +63,24 @@ public final class SpriteRegistry {
         var frames = sprites.get(id);
         if (frames == null) throw new IllegalArgumentException("Unknown sprite: " + id);
         if (frames.length == 1) return frames[0];
-        return frames[switch (direction) {
+        int frameIndex = switch (direction) {
             case SOUTH -> 0;
             case NORTH -> 1;
             case EAST -> 2;
             case WEST -> 3;
-        }];
+        };
+        return frames[frameIndex];
     }
 
     private static final class Rsi {
         private final String path;
+
         private final int width;
+
         private final int height;
+
         private final Map<String, Integer> directions = new HashMap<>();
+
         private final HashSet<String> queued = new HashSet<>();
 
         Rsi(String path) {

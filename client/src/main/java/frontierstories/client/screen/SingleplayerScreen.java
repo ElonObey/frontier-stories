@@ -18,7 +18,9 @@ import java.util.UUID;
 
 public class SingleplayerScreen extends GameScreen {
     private final SimulationContext simulationContext;
+
     private final List<InputAction> speedActions = clock().speeds().stream().map(InputActions::timeSpeed).toList();
+
     private SimulationPipeline simulation;
 
     public SingleplayerScreen(SessionSettings session, AudioService audioService, Runnable returnToMenu,

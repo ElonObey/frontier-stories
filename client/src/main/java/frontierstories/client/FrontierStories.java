@@ -26,10 +26,15 @@ public class FrontierStories extends com.badlogic.gdx.Game {
         "assets/backgrounds/background-01.png",
         "assets/backgrounds/background-02.png"
     ));
+
     private AssetManager assets;
+
     private Supplier<LoadingScreen> pending;
+
     private final AudioService audioService = new AudioService();
+
     private final SessionSettings.Display display;
+
     private final SessionSettings session;
 
     public FrontierStories(SessionSettings.Display display) {

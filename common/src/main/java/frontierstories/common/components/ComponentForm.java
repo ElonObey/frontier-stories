@@ -9,15 +9,21 @@ import java.util.List;
 import java.util.function.Function;
 
 public final class ComponentForm {
-    public record Context(PrototypeRegistry prototypes, List<Identifier> sprites, SquadRoster roster) {}
+    public record Context(PrototypeRegistry prototypes, List<Identifier> sprites, SquadRoster roster) { }
+
     public enum Kind { TEXT, NUMBER, COLOR, SELECT }
 
     public static final class Field<T> {
         private final String name;
+
         private final Kind kind;
+
         private final String initial;
+
         private final List<String> options;
+
         private final Function<String, T> parse;
+
         private String input;
 
         private Field(String name, Kind kind, String initial, List<String> options, Function<String, T> parse) {
@@ -29,19 +35,28 @@ public final class ComponentForm {
         }
 
         public String name() { return name; }
+
         public Kind kind() { return kind; }
+
         public String initial() { return initial; }
+
         public List<String> options() { return options; }
+
         public void set(String input) { this.input = input; }
+
         public T value() { return parse.apply(input); }
+
         public T orCurrent(T current) { return initial.equals(input) ? current : value(); }
     }
 
     private final List<Field<?>> fields = new ArrayList<>();
+
     private final Context context;
 
     public ComponentForm(Context context) { this.context = context; }
+
     public Context context() { return context; }
+
     public List<Field<?>> fields() { return List.copyOf(fields); }
 
     private <T> Field<T> add(Field<T> field) {

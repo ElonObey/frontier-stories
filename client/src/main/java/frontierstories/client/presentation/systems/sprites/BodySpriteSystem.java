@@ -18,9 +18,10 @@ import java.util.List;
 import java.util.Locale;
 
 public final class BodySpriteSystem extends PresentationSystem {
-    private record Rule(Identifier part, Identifier sprite, boolean tinted) {}
+    private record Rule(Identifier part, Identifier sprite, boolean tinted) { }
+
     private record Composition(BodyComponent body, AppearanceComponent appearance,
-                               SpriteComponent base, SpriteComponent result) implements Component {}
+                               SpriteComponent base, SpriteComponent result) implements Component { }
 
     private final EnumMap<BodyType, List<Rule>> rules = new EnumMap<>(BodyType.class);
 

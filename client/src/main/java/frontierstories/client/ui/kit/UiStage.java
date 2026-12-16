@@ -20,10 +20,15 @@ import com.badlogic.gdx.math.Rectangle;
 
 public final class UiStage extends Stage {
     private final BindingCapture capture = new BindingCapture();
+
     private final SessionSettings session;
+
     private UiTheme theme;
+
     private Runnable rebuild;
-    private Runnable refresh = () -> {};
+
+    private Runnable refresh = () -> { };
+
     private final Map<Class<?>, Rectangle> previousWindows = new HashMap<>();
 
     public UiStage(SessionSettings session) {

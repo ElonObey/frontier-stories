@@ -28,40 +28,73 @@ import java.util.Random;
 
 public final class UiTheme implements Disposable {
     private final List<Texture> textures = new ArrayList<>();
+
     private final BitmapFont font;
+
     private final BitmapFont smallFont;
+
     private final BitmapFont clockFont;
+
     public final Label.LabelStyle label;
+
     public final Label.LabelStyle smallLabel;
+
     public final Label.LabelStyle title;
+
     public final Label.LabelStyle clockTime;
+
     public final TextButton.TextButtonStyle accent;
+
     public final TextButton.TextButtonStyle warning;
+
     public final ProgressBar.ProgressBarStyle progress = new ProgressBar.ProgressBarStyle();
+
     public final ScrollPane.ScrollPaneStyle scrollPane = new ScrollPane.ScrollPaneStyle();
+
     public final Drawable header;
+
     public final TextButton.TextButtonStyle restore = new TextButton.TextButtonStyle();
+
     public final TextButton.TextButtonStyle close = new TextButton.TextButtonStyle();
+
     public final Drawable divider;
+
     public final Drawable arrowUp;
+
     public final Drawable arrowDown;
+
     public final Drawable panel;
+
     public final Drawable windowPanel;
+
     public final TextButton.TextButtonStyle primary;
+
     public final TextButton.TextButtonStyle danger;
+
     public final TextField.TextFieldStyle textField;
+
     public final SelectBox.SelectBoxStyle selector;
 
     private final TextureRegionDrawable white;
+
     public final float opacity;
+
     private final float textOpacity;
+
     private final float pixelsPerUnit;
+
     private final java.util.Set<Texture> fontPages = new java.util.HashSet<>();
+
     private final Color shadow;
+
     private final Color surface;
+
     private final Color raised;
+
     private final Color border;
+
     private final Color text;
+
     private final Color highlight;
 
     public UiTheme(InterfaceSettings settings) {
@@ -92,7 +125,8 @@ public final class UiTheme implements Disposable {
         var generator = new FreeTypeFontGenerator(Gdx.files.classpath("assets/fonts/oswald/Oswald.ttf"));
         try {
             var params = new FreeTypeFontGenerator.FreeTypeFontParameter();
-            params.characters = FreeTypeFontGenerator.DEFAULT_CHARS + "\u00d7ЁёАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюя";
+            params.characters = FreeTypeFontGenerator.DEFAULT_CHARS
+                + "\u00d7ЁёАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюя";
             smallFont = generateFont(generator, params, 14);
             font = generateFont(generator, params, 18);
 

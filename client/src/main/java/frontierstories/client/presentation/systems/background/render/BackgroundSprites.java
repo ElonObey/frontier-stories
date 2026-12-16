@@ -9,7 +9,9 @@ import com.badlogic.gdx.utils.Disposable;
 
 final class BackgroundSprites implements Disposable {
     private final AssetManager assets;
+
     private final SpriteBatch batch;
+
     private final Texture white;
 
     BackgroundSprites(SpriteBatch batch, AssetManager assets) {

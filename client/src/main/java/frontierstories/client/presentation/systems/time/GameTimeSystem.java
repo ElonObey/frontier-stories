@@ -10,9 +10,13 @@ import frontierstories.common.simulation.GameClock;
 
 public final class GameTimeSystem extends PresentationSystem {
     private final GameClock clock;
+
     private final Table panel = new Table();
+
     private TimeDisplay display;
+
     private TimeControls controls;
+
     private long displayedMinute = -1;
 
     public GameTimeSystem(PresentationContext context, GameClock clock) {

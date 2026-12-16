@@ -29,24 +29,43 @@ public final class LoadingScreen extends Screen {
     public enum Target { MENU, GAME }
 
     private static final float PROGRESS_DURATION = 0.65f;
+
     private static final float BACKGROUND_ALPHA = 0.55f;
+
     private final UiStage stage;
+
     private final Image background = new Image();
+
     private final String backgroundPath;
+
     private final Target target;
+
     private final Table footer = new Table();
+
     private final BitmapFont heading;
+
     private final AssetManager assets;
+
     private final Function<AssetManager, Supplier<Screen>> queue;
+
     private final Consumer<Screen> finish;
+
     private final String status = text("loading.status");
+
     private final UiLabel message;
+
     private final UiLabel percent;
+
     private final ProgressBar bar;
+
     private Supplier<Screen> destination;
+
     private float elapsed;
+
     private float progress;
+
     private float fade;
+
     private boolean failed;
 
     public LoadingScreen(SessionSettings session, Target target, String backgroundPath, AssetManager assets,

@@ -7,6 +7,7 @@ import java.util.Properties;
 
 public abstract class Settings {
     private final String path;
+
     private final Properties properties = new Properties();
 
     protected Settings(String path) {

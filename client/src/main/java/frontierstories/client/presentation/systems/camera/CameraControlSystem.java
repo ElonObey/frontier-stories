@@ -7,12 +7,22 @@ import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationSystem;
 import frontierstories.common.ecs.Entity;
 
-import static frontierstories.client.input.InputActions.*;
+import static frontierstories.client.input.InputActions.CAMERA_BOOST;
+import static frontierstories.client.input.InputActions.CAMERA_DOWN;
+import static frontierstories.client.input.InputActions.CAMERA_DRAG;
+import static frontierstories.client.input.InputActions.CAMERA_LEFT;
+import static frontierstories.client.input.InputActions.CAMERA_RIGHT;
+import static frontierstories.client.input.InputActions.CAMERA_UP;
+import static frontierstories.client.input.InputActions.CAMERA_ZOOM_IN;
+import static frontierstories.client.input.InputActions.CAMERA_ZOOM_OUT;
 
 public final class CameraControlSystem extends PresentationSystem {
     private final CameraSettings settings = new CameraSettings();
+
     private final Vector2 direction = new Vector2();
+
     private final OrthographicCamera camera;
+
     private float zoom = settings.initialZoom();
 
     public CameraControlSystem(PresentationContext context) {

@@ -8,12 +8,19 @@ public final class GraphicsSettings extends Settings {
     public enum DisplayMode { WINDOWED, BORDERLESS, FULLSCREEN }
 
     public final DisplayMode displayMode;
+
     public final int width;
+
     public final int height;
+
     public final boolean vsync;
+
     public final int fpsLimit;
+
     public final int backgroundFpsLimit;
+
     public final int msaa;
+
     public final boolean backgroundAnimation;
 
     public GraphicsSettings() {

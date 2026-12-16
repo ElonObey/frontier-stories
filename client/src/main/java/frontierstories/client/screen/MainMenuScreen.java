@@ -28,9 +28,13 @@ import static frontierstories.client.localization.Localization.text;
 
 public final class MainMenuScreen extends Screen {
     private final UiStage stage;
+
     private BitmapFont heading;
+
     private final InputMultiplexer input = new InputMultiplexer();
+
     private InputProcessor previousInput;
+
     private SettingsWindow settings;
 
     public MainMenuScreen(SessionSettings session, Runnable startGame, Texture texture) {

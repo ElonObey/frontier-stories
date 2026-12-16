@@ -8,6 +8,7 @@ import frontierstories.common.simulation.GameClock;
 
 public final class SpaceBackdropSystem extends PresentationSystem {
     private final SpaceBackdrop backdrop;
+
     private final GameClock clock;
 
     public SpaceBackdropSystem(PresentationContext context, GameClock clock, SpaceBackdrop backdrop) {

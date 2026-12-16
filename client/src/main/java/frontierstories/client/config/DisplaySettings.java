@@ -4,6 +4,7 @@ import frontierstories.common.config.Settings;
 
 public final class DisplaySettings extends Settings {
     private final float viewportWidth;
+
     private final float viewportHeight;
 
     public DisplaySettings() {

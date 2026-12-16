@@ -11,7 +11,9 @@ final class UiBatch extends SpriteBatch {
     void setTheme(UiTheme theme) {
         this.theme = theme;
     }
+
     private final Matrix4 screen = new Matrix4();
+
     private float[] glyphs = new float[0];
 
     UiBatch(UiTheme theme) {
@@ -29,8 +31,10 @@ final class UiBatch extends SpriteBatch {
         var m = screen.set(getProjectionMatrix()).mul(getTransformMatrix()).val;
         float halfWidth = Gdx.graphics.getBackBufferWidth() * 0.5f;
         float halfHeight = Gdx.graphics.getBackBufferHeight() * 0.5f;
-        float sx = halfWidth * m[Matrix4.M00], sy = halfHeight * m[Matrix4.M11];
-        float tx = halfWidth * (1f + m[Matrix4.M03]), ty = halfHeight * (1f + m[Matrix4.M13]);
+        float sx = halfWidth * m[Matrix4.M00];
+        float sy = halfHeight * m[Matrix4.M11];
+        float tx = halfWidth * (1f + m[Matrix4.M03]);
+        float ty = halfHeight * (1f + m[Matrix4.M13]);
         if (sx == 0 || sy == 0) return;
         if (glyphs.length < count) glyphs = new float[count];
         System.arraycopy(vertices, offset, glyphs, 0, count);

@@ -6,6 +6,7 @@ public record InputBinding(Type type, int code) {
     public enum Type { KEY, BUTTON, SCROLL }
 
     public static final InputBinding SCROLL_UP = new InputBinding(Type.SCROLL, -1);
+
     public static final InputBinding SCROLL_DOWN = new InputBinding(Type.SCROLL, 1);
 
     public String label() {

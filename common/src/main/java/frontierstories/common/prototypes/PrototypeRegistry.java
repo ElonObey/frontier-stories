@@ -31,11 +31,14 @@ import java.util.Map;
 
 public final class PrototypeRegistry {
     private static final String ROOT = "/data/prototypes/";
+
     private static final Gson JSON = new GsonBuilder().setStrictness(Strictness.STRICT).create();
+
     private final Map<Identifier, EntityPrototype> prototypes = new HashMap<>();
+
     private final Map<Identifier, BodyPartComponent> bodyParts = new HashMap<>();
 
-    private PrototypeRegistry() {}
+    private PrototypeRegistry() { }
 
     public static PrototypeRegistry load() {
         var registry = new PrototypeRegistry();
@@ -79,7 +82,7 @@ public final class PrototypeRegistry {
         return new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8));
     }
 
-    private record Definition(String file, Identifier id, JsonObject components) {}
+    private record Definition(String file, Identifier id, JsonObject components) { }
 
     private void loadFile(String file, List<Definition> definitions) {
         try (var reader = reader(file)) {

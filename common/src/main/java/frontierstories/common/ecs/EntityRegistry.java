@@ -6,6 +6,7 @@ import java.util.Set;
 
 public class EntityRegistry {
     private final Set<Entity> entities = new LinkedHashSet<>();
+
     private final Set<Entity> view = Collections.unmodifiableSet(entities);
 
     public Iterable<Entity> entities() {

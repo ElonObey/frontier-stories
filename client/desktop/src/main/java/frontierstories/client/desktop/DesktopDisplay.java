@@ -10,13 +10,47 @@ import org.lwjgl.opengl.GL;
 import java.util.Arrays;
 import java.util.Comparator;
 
-import static org.lwjgl.opengl.GL30.*;
+import static org.lwjgl.opengl.GL30.GL_COLOR_ATTACHMENT0;
+import static org.lwjgl.opengl.GL30.GL_COLOR_BUFFER_BIT;
+import static org.lwjgl.opengl.GL30.GL_DRAW_FRAMEBUFFER;
+import static org.lwjgl.opengl.GL30.GL_FRAMEBUFFER;
+import static org.lwjgl.opengl.GL30.GL_FRAMEBUFFER_COMPLETE;
+import static org.lwjgl.opengl.GL30.GL_MAX_SAMPLES;
+import static org.lwjgl.opengl.GL30.GL_MULTISAMPLE;
+import static org.lwjgl.opengl.GL30.GL_NEAREST;
+import static org.lwjgl.opengl.GL30.GL_READ_FRAMEBUFFER;
+import static org.lwjgl.opengl.GL30.GL_RENDERBUFFER;
+import static org.lwjgl.opengl.GL30.GL_RGBA8;
+import static org.lwjgl.opengl.GL30.glBindFramebuffer;
+import static org.lwjgl.opengl.GL30.glBindRenderbuffer;
+import static org.lwjgl.opengl.GL30.glBlitFramebuffer;
+import static org.lwjgl.opengl.GL30.glCheckFramebufferStatus;
+import static org.lwjgl.opengl.GL30.glDeleteFramebuffers;
+import static org.lwjgl.opengl.GL30.glDeleteRenderbuffers;
+import static org.lwjgl.opengl.GL30.glEnable;
+import static org.lwjgl.opengl.GL30.glFramebufferRenderbuffer;
+import static org.lwjgl.opengl.GL30.glGenFramebuffers;
+import static org.lwjgl.opengl.GL30.glGenRenderbuffers;
+import static org.lwjgl.opengl.GL30.glGetInteger;
+import static org.lwjgl.opengl.GL30.glRenderbufferStorageMultisample;
 
 final class DesktopDisplay extends Lwjgl3WindowAdapter implements SessionSettings.Display {
     private GraphicsSettings current;
+
     private boolean focused = true;
-    private int framebuffer, color, width, height, samples;
+
+    private int framebuffer;
+
+    private int color;
+
+    private int width;
+
+    private int height;
+
+    private int samples;
+
     private boolean rendering;
+
     private int maximum = -1;
 
     DesktopDisplay(GraphicsSettings settings) {
@@ -78,7 +112,8 @@ final class DesktopDisplay extends Lwjgl3WindowAdapter implements SessionSetting
     // GLFW fixes the window sample count at creation. Resolve a resizable multisample target instead.
     @Override
     public void beginFrame() {
-        int w = Gdx.graphics.getBackBufferWidth(), h = Gdx.graphics.getBackBufferHeight();
+        int w = Gdx.graphics.getBackBufferWidth();
+        int h = Gdx.graphics.getBackBufferHeight();
         int count = Math.min(current.msaa, maxSamples());
         if (count != samples || w != width || h != height) dispose();
         if (count == 0 || w <= 0 || h <= 0) return;

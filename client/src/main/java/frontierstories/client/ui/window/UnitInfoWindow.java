@@ -15,11 +15,17 @@ import static frontierstories.client.localization.Localization.text;
 
 public final class UnitInfoWindow extends ModalWindow {
     private final SquadSelection selection;
+
     private final UiLabel name;
+
     private final UiLabel skin;
+
     private final UiLabel sex;
+
     private final UiLabel squad;
+
     private final Image swatch = new Image();
+
     private AppearanceComponent appearance;
 
     public UnitInfoWindow(UiStage stage, SquadSelection selection) {

@@ -15,17 +15,25 @@ import java.util.List;
 import java.util.UUID;
 
 public final class SquadRoster {
-    private record RosterPosition(long order) implements Component {}
+    private record RosterPosition(long order) implements Component { }
+
     private static final Comparator<Entity> ORDER = Comparator.comparingLong(unit -> {
         var position = unit.get(RosterPosition.class);
         return position == null ? Long.MAX_VALUE : position.order();
     });
+
     private long nextPosition;
+
     private final EntityRegistry entities;
+
     private final UUID playerId;
+
     private final SquadSettings settings = new SquadSettings();
+
     private final List<SquadComponent> squads = new ArrayList<>();
+
     private final List<SquadComponent> view = Collections.unmodifiableList(squads);
+
     private int revision;
 
     public SquadRoster(EntityRegistry entities, UUID playerId) {
@@ -35,11 +43,17 @@ public final class SquadRoster {
     }
 
     public UUID playerId() { return playerId; }
+
     public List<SquadComponent> squads() { return view; }
+
     public int revision() { return revision; }
+
     public int capacity() { return settings.capacity; }
+
     public int maximum() { return settings.maximum; }
+
     public boolean canCreate() { return squads.size() < settings.maximum; }
+
     public boolean canDelete() { return squads.size() > settings.minimum; }
 
     public boolean owns(Entity unit) {

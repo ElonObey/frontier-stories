@@ -2,7 +2,9 @@ package frontierstories.common.config;
 
 public final class SquadSettings extends Settings {
     public final int minimum;
+
     public final int maximum;
+
     public final int capacity;
 
     public SquadSettings() {

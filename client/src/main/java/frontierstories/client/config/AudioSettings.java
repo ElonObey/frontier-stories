@@ -4,8 +4,11 @@ import frontierstories.common.config.Settings;
 
 public class AudioSettings extends Settings {
     private final boolean enabled;
+
     private final float masterVolume;
+
     private final float musicVolume;
+
     private final float musicGain;
 
     public AudioSettings() {

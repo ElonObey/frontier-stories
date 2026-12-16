@@ -37,9 +37,13 @@ import static frontierstories.client.localization.Localization.text;
 
 public final class SettingsWindow extends ModalWindow {
     private static final float FIELD_GAP = 6;
+
     private static final float FIELD_HEIGHT = 32;
+
     private static final float ROW_INSET = 8;
+
     private static final float GROUP_GAP = 14;
+
     private static final class Section {
         private final Map<String, Supplier<String>> fields = new LinkedHashMap<>();
 
@@ -59,12 +63,19 @@ public final class SettingsWindow extends ModalWindow {
     }
 
     private final Section general = new Section();
+
     private final Section ui = new Section();
+
     private final Section graphics = new Section();
+
     private final Section audio = new Section();
+
     private final UiLabel status;
+
     private final UiButton revert;
+
     private TabPanel tabs;
+
     private ControlSettings keys;
 
     public SettingsWindow(UiStage stage) {

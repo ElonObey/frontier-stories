@@ -7,6 +7,7 @@ import java.util.Objects;
 
 public class SystemRegistry<S extends System> {
     private List<S> systems = new ArrayList<>();
+
     private List<S> view = Collections.unmodifiableList(systems);
 
     public void addSystem(S system) {
