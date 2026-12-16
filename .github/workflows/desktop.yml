@@ -82,13 +82,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          tag="build-$GITHUB_RUN_NUMBER"
+          tag="build/$GITHUB_RUN_NUMBER"
           if git show-ref --verify --quiet "refs/tags/$tag"; then
             test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$GITHUB_SHA"
             exit 0
           fi
 
-          base=$(git describe --first-parent --tags --match 'build-[0-9]*' --abbrev=0 "$GITHUB_SHA" 2>/dev/null || true)
+          base=$(git describe --first-parent --tags --match 'build/[0-9]*' --abbrev=0 "$GITHUB_SHA" 2>/dev/null || true)
           if [[ -z "$base" ]]; then
             # First build: use the pushed range, or just HEAD for a manual run.
             if [[ -n "$BEFORE" ]] && git merge-base --is-ancestor "$BEFORE" "$GITHUB_SHA" 2>/dev/null; then
@@ -115,7 +115,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          tag="build-$GITHUB_RUN_NUMBER"
+          tag="build/$GITHUB_RUN_NUMBER"
           if ! draft=$(gh release view "$tag" --json isDraft --jq '.isDraft'); then
             gh release create "$tag" --verify-tag --draft --title "Build $GITHUB_RUN_NUMBER" --notes-from-tag
           elif [[ "$draft" == false ]]; then
