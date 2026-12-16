@@ -1,0 +1,10 @@
+[
+  {
+    "id": "frontierstories:pickaxe",
+    "components": {
+      "transform": {"direction": "south"},
+      "item": {"name": "Pickaxe", "weightGrams": 1000},
+      "sprite": {"layers": ["frontierstories:sprites/items/pickaxe"]}
+    }
+  }
+]

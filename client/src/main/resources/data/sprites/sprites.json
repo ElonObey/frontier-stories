@@ -1,4 +1,5 @@
 {
+  "frontierstories:sprites/items/pickaxe": {"rsi": "items/pickaxe.rsi", "state": "pickaxe"},
   "frontierstories:markings/nose/button": {"rsi": "mobs/customization/human_noses.rsi", "state": "nubby"},
   "frontierstories:markings/nose/wide": {"rsi": "mobs/customization/human_noses.rsi", "state": "blob"},
   "frontierstories:markings/nose/long": {"rsi": "mobs/customization/human_noses.rsi", "state": "schnozz"},
