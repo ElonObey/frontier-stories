@@ -99,18 +99,18 @@ record BackdropData(Settings settings, List<Layer> layers, List<DriftingObject> 
     public record Settings(float tileWidth, float tileHeight, float updatesPerSecond, float twinklePeriod,
                            float twinklePeriodStep, float pulsarPeriod, float pulsarPeriodStep, float binaryPeriod,
                            float binaryPeriodStep, float systemStarPeriod, float satelliteFlashPeriod,
-                           float satelliteFlashDuration) {}
+                           float satelliteFlashDuration) { }
 
     public record Layer(String texture, float slowness, Point velocity, boolean drawsStars, List<Twinkle> twinkles,
-                        List<Point> pulsars, List<Point> binaries, List<SolarSystem> systems) {}
+                        List<Point> pulsars, List<Point> binaries, List<SolarSystem> systems) { }
 
-    public record SolarSystem(Point center, float tilt, float inclination, List<Planet> planets, List<Integer> stars) {}
+    public record SolarSystem(Point center, float tilt, float inclination, List<Planet> planets, List<Integer> stars) { }
 
-    public record Planet(String texture, float period, float phase, float radius) {}
+    public record Planet(String texture, float period, float phase, float radius) { }
 
-    public record Point(float x, float y) {}
+    public record Point(float x, float y) { }
 
-    public record Twinkle(float x, int y) {}
+    public record Twinkle(float x, int y) { }
 
-    public record DriftingObject(Point start, Point velocity, String texture, boolean meteor) {}
+    public record DriftingObject(Point start, Point velocity, String texture, boolean meteor) { }
 }

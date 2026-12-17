@@ -4,10 +4,15 @@ import frontierstories.common.config.Settings;
 
 public final class CameraSettings extends Settings {
     private final float panSpeed;
+
     private final float boostMultiplier;
+
     private final float minZoom;
+
     private final float maxZoom;
+
     private final float initialZoom;
+
     private final float zoomFactor;
 
     public CameraSettings() {

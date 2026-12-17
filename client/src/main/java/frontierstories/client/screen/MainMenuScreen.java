@@ -18,26 +18,35 @@ import com.badlogic.gdx.utils.Scaling;
 import frontierstories.client.config.SessionSettings;
 import frontierstories.client.ui.window.SaveWindow;
 import frontierstories.common.simulation.GameState;
-import java.util.function.Consumer;
 import frontierstories.client.ui.components.VersionLabel;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.kit.button.UiButton;
 import frontierstories.client.ui.kit.panel.Divider;
 import frontierstories.client.ui.kit.text.UiLabel;
 import frontierstories.client.ui.kit.window.ConfirmationWindow;
+import frontierstories.client.ui.window.ScenarioWindow;
 import frontierstories.client.ui.window.settings.SettingsWindow;
+import frontierstories.common.simulation.Scenario;
+
+import java.util.function.Consumer;
 
 import static frontierstories.client.localization.Localization.text;
 
 public final class MainMenuScreen extends Screen {
     private final UiStage stage;
+
     private BitmapFont heading;
+
     private final InputMultiplexer input = new InputMultiplexer();
+
     private InputProcessor previousInput;
+
     private SettingsWindow settings;
+
     private final SaveWindow.Actions saves;
 
-    public MainMenuScreen(SessionSettings session, Runnable startGame, Consumer<GameState> loadGame, Texture texture) {
+    public MainMenuScreen(SessionSettings session, Consumer<Scenario> startGame,
+                          Consumer<GameState> loadGame, Texture texture) {
         stage = new UiStage(session);
         saves = new SaveWindow.Actions(stage, loadGame, null);
         stage.onRebuild(() -> {
@@ -50,7 +59,7 @@ public final class MainMenuScreen extends Screen {
         build(startGame, texture, true);
     }
 
-    private void build(Runnable startGame, Texture texture, boolean animate) {
+    private void build(Consumer<Scenario> startGame, Texture texture, boolean animate) {
         heading = stage.theme().titleFont(text("menu.gameTitle"));
         var background = new Image(texture);
         background.setFillParent(true);
@@ -67,15 +76,14 @@ public final class MainMenuScreen extends Screen {
         }
         buttons.pad(14);
         buttons.defaults().width(240).height(36).space(5);
-        buttons.add(new UiButton(text("menu.newGame"), theme.primary,
-            () -> Gdx.app.postRunnable(startGame))).height(42).row();
+        var scenarios = new ScenarioWindow(stage, scenario -> Gdx.app.postRunnable(() -> startGame.accept(scenario)));
+        buttons.add(new UiButton(text("menu.newGame"), theme.primary, scenarios::open)).height(42).row();
         buttons.add(new UiButton(text("menu.continue"), theme.primary, saves.continueAction())).row();
         buttons.add(new UiButton(text("menu.loadGame"), theme.primary, saves::openLoad)).row();
         buttons.add(new Divider(theme)).height(1).space(10).row();
         buttons.add(new UiButton(text("menu.settings"), theme.primary, this::openSettings)).row();
         buttons.add(new UiButton(text("menu.guide"), theme.primary, null)).row();
         buttons.add(new UiButton(text("menu.credits"), theme.primary, null)).row();
-        buttons.add(new UiButton(text("menu.changelog"), theme.primary, null)).row();
         buttons.add(new Divider(theme)).height(1).space(10).row();
         buttons.add(new UiButton(text("menu.quit"), theme.danger, quit::open));
 

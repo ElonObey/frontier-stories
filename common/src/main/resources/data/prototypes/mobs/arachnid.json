@@ -4,6 +4,7 @@
     "transform": {
       "direction": "south"
     },
+    "inventory": {"capacityGrams": 8000},
     "movement": {
       "speed": 64
     },
@@ -20,6 +21,10 @@
         "leftFoot": "frontierstories:arachnid/left_foot",
         "rightFoot": "frontierstories:arachnid/right_foot"
       }
+    },
+    "markings": {
+      "appendages": {"style": "spider"},
+      "fangs": {"style": "spider"}
     },
     "appearance": {
       "bodyType": "male",

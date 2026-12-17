@@ -13,11 +13,17 @@ import java.util.Set;
 public final class InputService extends InputAdapter {
     private static final class State {
         final Set<InputBinding> bindings = new HashSet<>();
+
         final Set<InputBinding> held = new HashSet<>();
+
         boolean pressed;
+
         boolean released;
+
         float value;
+
         int dragX;
+
         int dragY;
 
         void release(InputBinding binding) {
@@ -36,9 +42,13 @@ public final class InputService extends InputAdapter {
     }
 
     private final InputActionRegistry registry = new InputActionRegistry();
+
     private final Map<InputAction, State> states = new HashMap<>();
+
     private final Collection<State> actions = states.values();
+
     private int pointerX;
+
     private int pointerY;
 
     public InputService(ControlSettings settings) {

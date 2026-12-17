@@ -10,6 +10,7 @@ import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
 import frontierstories.common.prototypes.PrototypeRegistry;
 import frontierstories.common.simulation.GameState;
 import frontierstories.common.simulation.MovementSystem;
+
 import frontierstories.common.simulation.SimulationContext;
 import frontierstories.common.simulation.SimulationPipeline;
 
@@ -18,7 +19,9 @@ import java.util.function.Consumer;
 
 public class SingleplayerScreen extends GameScreen {
     private final SimulationContext simulationContext;
+
     private final List<InputAction> speedActions = clock().speeds().stream().map(InputActions::timeSpeed).toList();
+
     private SimulationPipeline simulation;
 
     public SingleplayerScreen(SessionSettings session, AudioService audioService, Runnable returnToMenu,

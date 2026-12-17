@@ -7,10 +7,11 @@ import java.util.ResourceBundle;
 
 public final class Localization {
     private static final Locale LOCALE = new LocalizationSettings().locale();
+
     private static final ResourceBundle TEXT = ResourceBundle.getBundle("i18n.localize", LOCALE,
         ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES));
 
-    private Localization() {}
+    private Localization() { }
 
     public static String text(String key) {
         return TEXT.getString(key);

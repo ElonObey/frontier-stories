@@ -15,8 +15,11 @@ import frontierstories.client.ui.kit.UiStage;
 
 public abstract class Screen extends ScreenAdapter {
     protected static final float FADE_DURATION = 0.32f;
+
     private final ExtendViewport viewport;
+
     private Texture previousFrame;
+
     private float transitionTime;
 
     protected Screen() {

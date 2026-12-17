@@ -9,8 +9,11 @@ import frontierstories.common.simulation.GameClock;
 
 public final class TimeDisplay extends Table {
     private final UiLabel year;
+
     private final UiLabel season;
+
     private final UiLabel day;
+
     private final UiLabel time;
 
     public TimeDisplay(UiTheme theme) {

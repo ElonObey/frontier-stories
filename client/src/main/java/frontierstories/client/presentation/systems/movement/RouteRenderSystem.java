@@ -16,8 +16,11 @@ import java.util.Set;
 
 public final class RouteRenderSystem extends PresentationSystem {
     private final ShapeRenderer lines = new ShapeRenderer();
+
     private final Set<Entity> selected;
+
     private final SquadInput orders;
+
     private UiTheme theme;
 
     public RouteRenderSystem(PresentationContext context, Set<Entity> selected, SquadInput orders) {
@@ -44,7 +47,8 @@ public final class RouteRenderSystem extends PresentationSystem {
             var position = member.get(TransformComponent.class);
             var motion = member.get(MovementComponent.class);
             if (position == null || motion == null) continue;
-            float x = position.x(), y = position.y();
+            float x = position.x();
+            float y = position.y();
             var destination = preview.get(member);
             if (destination == null || orders.appendingRoute()) {
                 for (var point : motion.route()) {

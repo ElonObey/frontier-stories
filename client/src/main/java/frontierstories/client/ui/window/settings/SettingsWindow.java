@@ -18,6 +18,7 @@ import frontierstories.client.input.InputBinding;
 import frontierstories.client.localization.Localization;
 import frontierstories.client.ui.kit.UiSelector;
 import frontierstories.client.ui.kit.UiStage;
+import frontierstories.client.ui.kit.UiStepper;
 import frontierstories.client.ui.kit.button.UiButton;
 import frontierstories.client.ui.kit.panel.Divider;
 import frontierstories.client.ui.kit.panel.TabPanel;
@@ -37,9 +38,13 @@ import static frontierstories.client.localization.Localization.text;
 
 public final class SettingsWindow extends ModalWindow {
     private static final float FIELD_GAP = 6;
+
     private static final float FIELD_HEIGHT = 32;
+
     private static final float ROW_INSET = 8;
+
     private static final float GROUP_GAP = 14;
+
     private static final class Section {
         private final Map<String, Supplier<String>> fields = new LinkedHashMap<>();
 
@@ -59,12 +64,19 @@ public final class SettingsWindow extends ModalWindow {
     }
 
     private final Section general = new Section();
+
     private final Section ui = new Section();
+
     private final Section graphics = new Section();
+
     private final Section audio = new Section();
+
     private final UiLabel status;
+
     private final UiButton revert;
+
     private TabPanel tabs;
+
     private ControlSettings keys;
 
     public SettingsWindow(UiStage stage) {
@@ -245,31 +257,20 @@ public final class SettingsWindow extends ModalWindow {
         var desktop = Gdx.graphics.getDisplayMode();
         var nativeSize = new Resolution(desktop.width, desktop.height);
         if (!modes.contains(nativeSize)) modes.add(nativeSize);
-        var full = new UiSelector<>(stage.theme(), modes, modes.contains(configured) ? configured : nativeSize,
+        var resolution = new UiSelector<>(stage.theme(), modes, modes.contains(configured) ? configured : nativeSize,
             Resolution::toString);
-        var width = numeric(config.width);
-        var height = numeric(config.height);
-        var dimensions = new Table();
-        dimensions.add(width).minWidth(0).growX().height(FIELD_HEIGHT);
-        dimensions.add(new UiLabel("x", stage.theme().label, Align.center)).pad(0, 6, 0, 6);
-        dimensions.add(height).minWidth(0).growX().height(FIELD_HEIGHT);
-        var resolution = new Table();
+        var row = new Table();
+        page.add(row).growX().row();
         Runnable syncMode = () -> {
-            resolution.clearChildren();
-            Actor widget = switch (mode.value()) {
-                case FULLSCREEN -> full;
-                case WINDOWED -> dimensions;
-                case BORDERLESS -> new UiLabel(nativeSize.toString(), stage.theme().label, Align.center);
-            };
-            resolution.add(widget).minWidth(0).growX().height(FIELD_HEIGHT);
+            row.clearChildren();
+            if (mode.value() != DisplayMode.WINDOWED) control(row, "graphics.resolution", resolution);
         };
         syncMode.run();
         mode.onChange(syncMode);
-        control(page, "graphics.resolution", resolution);
-        graphics.add("width", () -> mode.value() == DisplayMode.FULLSCREEN ? Integer.toString(full.value().width())
-            : integer(width, "graphics.resolution", 640, Math.max(16384, config.width)));
-        graphics.add("height", () -> mode.value() == DisplayMode.FULLSCREEN ? Integer.toString(full.value().height())
-            : integer(height, "graphics.resolution", 360, Math.max(16384, config.height)));
+        graphics.add("width", () -> Integer.toString(mode.value() == DisplayMode.WINDOWED
+            ? config.width : resolution.value().width()));
+        graphics.add("height", () -> Integer.toString(mode.value() == DisplayMode.WINDOWED
+            ? config.height : resolution.value().height()));
         group(page, "settings.group.framerate");
         toggle(page, graphics, "vsync", "graphics.vsync", config.vsync);
         fps(page, "fpsLimit", config.fpsLimit);
@@ -310,20 +311,22 @@ public final class SettingsWindow extends ModalWindow {
 
     private void percent(Table page, Section section, String key, String label, int value, int min, int max) {
         var field = numeric(value);
-        var widget = new Table();
-        widget.add(field).minWidth(0).growX().height(FIELD_HEIGHT);
-        widget.add(new UiLabel("%", stage.theme().label, Align.right)).padLeft(6);
-        control(page, label, widget);
+        var widget = new UiStepper(stage.theme(), field, min, max);
+        controlWithHint(page, label, widget, "%");
         section.add(key, () -> integer(field, label, min, max));
     }
 
     private void fps(Table page, String key, int value) {
         var field = numeric(value);
-        var widget = new Table();
-        widget.add(field).minWidth(0).growX().height(FIELD_HEIGHT);
-        widget.add(new UiLabel("0 = " + text("graphics.unlimited"), stage.theme().smallLabel, Align.right)).padLeft(6);
-        control(page, "graphics." + key, widget);
+        var widget = new UiStepper(stage.theme(), field, 0, Integer.MAX_VALUE);
+        controlWithHint(page, "graphics." + key, widget, "0 = " + text("graphics.unlimited"));
         graphics.add(key, () -> integer(field, "graphics." + key, 0, Integer.MAX_VALUE));
+    }
+
+    private void controlWithHint(Table page, String label, UiStepper widget, String hint) {
+        var line = settingsRow(page, text(label));
+        line.add(new UiLabel(hint, stage.theme().smallLabel, Align.right)).padRight(FIELD_GAP);
+        line.add(widget).width(220).height(FIELD_HEIGHT);
     }
 
     private String integer(TextField field, String label, int min, int max) {

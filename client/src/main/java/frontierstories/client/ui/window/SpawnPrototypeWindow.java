@@ -21,9 +21,13 @@ import static frontierstories.client.localization.Localization.text;
 
 public final class SpawnPrototypeWindow extends ModalWindow {
     private final DeveloperInput tools;
+
     private final Map<Identifier, UiButton> buttons = new LinkedHashMap<>();
+
     private final UiLabel hint;
+
     private final Table results = new Table();
+
     private final TextField search;
 
     public SpawnPrototypeWindow(UiStage stage, DeveloperInput tools) {

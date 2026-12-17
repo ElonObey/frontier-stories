@@ -20,7 +20,8 @@ public record MovementComponent(float speed, float velocityX, float velocityY, L
         return entity -> {
             var current = initial == null ? start : entity.get(MovementComponent.class);
             var path = points.equals(route.value()) ? current.route() : parseRoute(route.value());
-            float x = vx.orCurrent(current.velocityX()), y = vy.orCurrent(current.velocityY());
+            float x = vx.orCurrent(current.velocityX());
+            float y = vy.orCurrent(current.velocityY());
             if (path.isEmpty() && (x != current.velocityX() || y != current.velocityY()) && (x != 0 || y != 0)) {
                 throw new IllegalArgumentException("editor.velocityRoute");
             }

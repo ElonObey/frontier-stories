@@ -17,11 +17,17 @@ import static frontierstories.client.presentation.systems.background.render.Back
 
 public final class SpaceBackdrop implements Disposable {
     private final SpriteBatch batch = new SpriteBatch();
+
     private final Matrix4 backdropProjection = new Matrix4();
+
     private final BackgroundSprites sprites;
+
     private final BackgroundStars stars;
+
     private final BackgroundDrift drift;
+
     private final List<Layer> layers;
+
     private final float updatesPerSecond;
 
     public static Supplier<SpaceBackdrop> queue(AssetManager assets) {

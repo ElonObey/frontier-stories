@@ -12,7 +12,7 @@ import frontierstories.common.event.EventRegistry.Subscription;
 import java.util.UUID;
 
 public final class MovementSystem implements SimulationSystem {
-    public record Order(UUID playerId, Entity member, Target target, boolean append) {}
+    public record Order(UUID playerId, Entity member, Target target, boolean append) { }
 
     private final Subscription orders;
 
@@ -43,15 +43,18 @@ public final class MovementSystem implements SimulationSystem {
 
     private static void move(Entity entity, TransformComponent transform, MovementComponent motion,
                              int steps, float dt) {
-        float x = transform.x(), y = transform.y();
-        float vx = motion.velocityX(), vy = motion.velocityY();
+        float x = transform.x();
+        float y = transform.y();
+        float vx = motion.velocityX();
+        float vy = motion.velocityY();
         float acceleration = motion.speed() * 5f;
         var route = motion.route();
         int next = 0;
         var direction = transform.direction();
         for (int i = 0; i < steps; i++) {
             var target = route.get(next);
-            float dx = target.x() - x, dy = target.y() - y;
+            float dx = target.x() - x;
+            float dy = target.y() - y;
             float distance = (float) Math.hypot(dx, dy);
             if (distance <= 2f) {
                 x = target.x();
@@ -65,7 +68,8 @@ public final class MovementSystem implements SimulationSystem {
             float changeY = dy / distance * speed - vy;
             float change = (float) Math.hypot(changeX, changeY);
             float factor = change > acceleration * dt ? acceleration * dt / change : 1f;
-            float nextX = vx + changeX * factor, nextY = vy + changeY * factor;
+            float nextX = vx + changeX * factor;
+            float nextY = vy + changeY * factor;
             x += (vx + nextX) * 0.5f * dt;
             y += (vy + nextY) * 0.5f * dt;
             vx = nextX;

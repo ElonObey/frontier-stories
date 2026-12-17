@@ -7,7 +7,9 @@ import java.util.Objects;
 
 public abstract class SystemPipeline<S extends System> {
     private EntityRegistry entityRegistry;
+
     private EventBus events;
+
     private SystemRegistry<S> registry = new SystemRegistry<>();
 
     protected SystemPipeline(EntityRegistry entityRegistry, EventBus events) {

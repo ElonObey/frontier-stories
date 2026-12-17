@@ -1,0 +1,46 @@
+package frontierstories.client.ui.window;
+
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.utils.Align;
+import frontierstories.client.ui.kit.UiSelector;
+import frontierstories.client.ui.kit.UiStage;
+import frontierstories.client.ui.kit.button.UiButton;
+import frontierstories.client.ui.kit.text.UiLabel;
+import frontierstories.client.ui.kit.window.ModalWindow;
+import frontierstories.common.simulation.Scenario;
+
+import java.util.function.Consumer;
+
+import static frontierstories.client.localization.Localization.text;
+
+public final class ScenarioWindow extends ModalWindow {
+    private static final float WIDTH = 340;
+
+    public ScenarioWindow(UiStage stage, Consumer<Scenario> startGame) {
+        super(stage, WIDTH, text("scenario.title"));
+        var theme = stage.theme();
+        var scenarios = Scenario.load();
+        var picker = new UiSelector<>(theme, scenarios, scenarios.getFirst(), Scenario::name);
+        content.top();
+        var description = new UiLabel(picker.value().description(), theme.label, Align.left);
+        description.setWrap(true);
+        description.setWidth(WIDTH);
+        if (scenarios.size() == 1) {
+            content.add(new UiLabel(picker.value().name(), theme.title, Align.left)).growX().row();
+        } else {
+            picker.onChange(() -> description.setText(picker.value().description()));
+            content.add(picker).minWidth(0).growX().height(36).row();
+        }
+        content.add(description).growX().padTop(8).row();
+
+        var actions = new Table();
+        actions.defaults().minWidth(0).prefWidth(0).growX().uniformX().height(36).space(6);
+        actions.add(new UiButton(text("ui.cancel"), theme.primary, this::requestClose));
+        actions.add(new UiButton(text("scenario.start"), theme.accent, () -> {
+            requestClose();
+            startGame.accept(picker.value());
+        }));
+        content.add(actions).growX().padTop(16);
+    }
+
+}

@@ -9,8 +9,11 @@ import java.util.List;
 
 public class BackgroundMusic implements Disposable {
     private final Array<MusicPlaylist.Track> tracks;
+
     private float gain;
+
     private Music player;
+
     private int trackIndex;
 
     public BackgroundMusic(List<MusicPlaylist.Track> playlist, float gain) {

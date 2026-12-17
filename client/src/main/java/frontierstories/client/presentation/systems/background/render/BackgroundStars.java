@@ -8,17 +8,27 @@ import static frontierstories.client.presentation.systems.background.render.Back
 
 final class BackgroundStars {
     private static final float TAU = (float) (2 * Math.PI);
+
     private static final float DRAW_MARGIN = 110;
 
     private final BackgroundSprites sprites;
+
     private final float tileWidth;
+
     private final float tileHeight;
+
     private final float twinklePeriod;
+
     private final float twinklePeriodStep;
+
     private final float pulsarPeriod;
+
     private final float pulsarPeriodStep;
+
     private final float binaryPeriod;
+
     private final float binaryPeriodStep;
+
     private final float systemStarPeriod;
 
     BackgroundStars(BackgroundSprites sprites, Settings settings) {

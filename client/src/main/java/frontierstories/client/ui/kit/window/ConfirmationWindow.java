@@ -6,7 +6,7 @@ import frontierstories.client.ui.kit.button.UiButton;
 import static frontierstories.client.localization.Localization.text;
 
 public final class ConfirmationWindow extends ModalWindow {
-public ConfirmationWindow(UiStage stage, String question, String confirmText,
+    public ConfirmationWindow(UiStage stage, String question, String confirmText,
                               Runnable onConfirm) {
         super(stage, 270, question);
         var theme = stage.theme();

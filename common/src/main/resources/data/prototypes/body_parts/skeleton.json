@@ -4,6 +4,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "head"},
+      "item": {"name": "Skeleton head", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/skeleton/head", "rgb": "#FFF9E2"}]}
     }
   },
@@ -12,6 +13,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "torso"},
+      "item": {"name": "Skeleton torso", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/skeleton/torso_m", "rgb": "#FFF9E2"}]}
     }
   },
@@ -20,6 +22,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftArm"},
+      "item": {"name": "Skeleton left arm", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/skeleton/l_arm", "rgb": "#FFF9E2"}]}
     }
   },
@@ -28,6 +31,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightArm"},
+      "item": {"name": "Skeleton right arm", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/skeleton/r_arm", "rgb": "#FFF9E2"}]}
     }
   },
@@ -36,6 +40,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftHand"},
+      "item": {"name": "Skeleton left hand", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/skeleton/l_hand", "rgb": "#FFF9E2"}]}
     }
   },
@@ -44,6 +49,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightHand"},
+      "item": {"name": "Skeleton right hand", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/skeleton/r_hand", "rgb": "#FFF9E2"}]}
     }
   },
@@ -52,6 +58,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftLeg"},
+      "item": {"name": "Skeleton left leg", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/skeleton/l_leg", "rgb": "#FFF9E2"}]}
     }
   },
@@ -60,6 +67,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightLeg"},
+      "item": {"name": "Skeleton right leg", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/skeleton/r_leg", "rgb": "#FFF9E2"}]}
     }
   },
@@ -68,6 +76,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftFoot"},
+      "item": {"name": "Skeleton left foot", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/skeleton/l_foot", "rgb": "#FFF9E2"}]}
     }
   },
@@ -76,6 +85,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightFoot"},
+      "item": {"name": "Skeleton right foot", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/skeleton/r_foot", "rgb": "#FFF9E2"}]}
     }
   }

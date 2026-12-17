@@ -8,6 +8,7 @@ import frontierstories.common.ecs.Entity;
 
 public final class SpriteRenderSystem extends PresentationSystem {
     private final SpriteBatch batch = new SpriteBatch();
+
     private final SpriteRegistry sprites;
 
     public SpriteRenderSystem(PresentationContext context, SpriteRegistry sprites) {

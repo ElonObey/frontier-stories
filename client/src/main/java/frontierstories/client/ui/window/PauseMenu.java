@@ -26,7 +26,6 @@ public final class PauseMenu extends ModalWindow {
         content.add(new UiButton(text("menu.settings"), theme.primary, this::openSettings)).row();
         disabled(text("menu.guide"));
         disabled(text("menu.credits"));
-        disabled(text("menu.changelog"));
         divider();
         var leave = new ConfirmationWindow(stage, text("menu.confirmReturn"), text("menu.mainMenu"),
             () -> Gdx.app.postRunnable(returnToMenu));

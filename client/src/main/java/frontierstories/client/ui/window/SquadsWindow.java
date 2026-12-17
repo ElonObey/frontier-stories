@@ -26,15 +26,29 @@ import static frontierstories.client.localization.Localization.text;
 
 public final class SquadsWindow extends ModalWindow {
     private final SquadSelection selection;
+
     private final SquadRoster roster;
+
     private final TextField name;
-    private final UiButton create, rename, delete;
+
+    private final UiButton create;
+
+    private final UiButton rename;
+
+    private final UiButton delete;
+
     private final UiLabel count;
+
     private final Table rows = new Table();
+
     private SquadComponent displayed;
+
     private final List<Entity> current = new ArrayList<>();
+
     private final List<NameComponent> names = new ArrayList<>();
+
     private List<Entity> units = List.of();
+
     private int revision = -1;
 
     public SquadsWindow(UiStage stage, SquadSelection selection) {

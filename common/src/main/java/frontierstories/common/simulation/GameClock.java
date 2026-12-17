@@ -6,8 +6,11 @@ import java.util.List;
 
 public final class GameClock {
     private final GameClockSettings settings = new GameClockSettings();
+
     private double elapsedSeconds;
+
     private float speed = settings.defaultSpeed;
+
     private float resumeSpeed = speed > 0 ? speed : settings.speeds.stream()
         .filter(value -> value > 0).findFirst().orElseThrow();
 
@@ -67,5 +70,5 @@ public final class GameClock {
         setSpeed(speed == 0 ? resumeSpeed : 0);
     }
 
-    public record Date(long year, String season, int day, int hour, int minute) {}
+    public record Date(long year, String season, int day, int hour, int minute) { }
 }

@@ -10,8 +10,11 @@ import frontierstories.client.presentation.PresentationContext;
 
 public final class SelectionOverlay extends Actor {
     private final SquadInput input;
+
     private final Drawable accent;
+
     private final Vector2 first = new Vector2();
+
     private final Vector2 last = new Vector2();
 
     public SelectionOverlay(PresentationContext context, SquadInput input) {

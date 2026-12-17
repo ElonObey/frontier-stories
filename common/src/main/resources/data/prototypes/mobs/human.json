@@ -4,6 +4,7 @@
     "transform": {
       "direction": "south"
     },
+    "inventory": {"capacityGrams": 8000},
     "movement": {
       "speed": 64
     },
@@ -21,6 +22,7 @@
         "rightFoot": "frontierstories:human/right_foot"
       }
     },
+    "markings": {},
     "appearance": {
       "bodyType": "male",
       "skinColor": "#E8BD9D"

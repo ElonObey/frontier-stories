@@ -4,6 +4,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "head"},
+      "item": {"name": "Reptilian head", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/reptilian/head_m", "rgb": "#34A223"}, "frontierstories:sprites/reptilian/eyes"]}
     }
   },
@@ -12,6 +13,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "torso"},
+      "item": {"name": "Reptilian torso", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/reptilian/torso_m", "rgb": "#34A223"}]}
     }
   },
@@ -20,6 +22,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftArm"},
+      "item": {"name": "Reptilian left arm", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/reptilian/l_arm", "rgb": "#34A223"}]}
     }
   },
@@ -28,6 +31,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightArm"},
+      "item": {"name": "Reptilian right arm", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/reptilian/r_arm", "rgb": "#34A223"}]}
     }
   },
@@ -36,6 +40,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftHand"},
+      "item": {"name": "Reptilian left hand", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/reptilian/l_hand", "rgb": "#34A223"}]}
     }
   },
@@ -44,6 +49,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightHand"},
+      "item": {"name": "Reptilian right hand", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/reptilian/r_hand", "rgb": "#34A223"}]}
     }
   },
@@ -52,6 +58,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftLeg"},
+      "item": {"name": "Reptilian left leg", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/reptilian/l_leg", "rgb": "#34A223"}]}
     }
   },
@@ -60,6 +67,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightLeg"},
+      "item": {"name": "Reptilian right leg", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/reptilian/r_leg", "rgb": "#34A223"}]}
     }
   },
@@ -68,6 +76,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftFoot"},
+      "item": {"name": "Reptilian left foot", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/reptilian/l_foot", "rgb": "#34A223"}]}
     }
   },
@@ -76,6 +85,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightFoot"},
+      "item": {"name": "Reptilian right foot", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/reptilian/r_foot", "rgb": "#34A223"}]}
     }
   }

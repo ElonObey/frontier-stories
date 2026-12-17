@@ -4,6 +4,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "head"},
+      "item": {"name": "Slime head", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/slime/head", "rgb": "#B8B8B8"}, "frontierstories:sprites/slime/eyes"]}
     }
   },
@@ -12,6 +13,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "torso"},
+      "item": {"name": "Slime torso", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/slime/torso_m", "rgb": "#B8B8B8"}]}
     }
   },
@@ -20,6 +22,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftArm"},
+      "item": {"name": "Slime left arm", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/slime/l_arm", "rgb": "#B8B8B8"}]}
     }
   },
@@ -28,6 +31,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightArm"},
+      "item": {"name": "Slime right arm", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/slime/r_arm", "rgb": "#B8B8B8"}]}
     }
   },
@@ -36,6 +40,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftHand"},
+      "item": {"name": "Slime left hand", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/slime/l_hand", "rgb": "#B8B8B8"}]}
     }
   },
@@ -44,6 +49,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightHand"},
+      "item": {"name": "Slime right hand", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/slime/r_hand", "rgb": "#B8B8B8"}]}
     }
   },
@@ -52,6 +58,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftLeg"},
+      "item": {"name": "Slime left leg", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/slime/l_leg", "rgb": "#B8B8B8"}]}
     }
   },
@@ -60,6 +67,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightLeg"},
+      "item": {"name": "Slime right leg", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/slime/r_leg", "rgb": "#B8B8B8"}]}
     }
   },
@@ -68,6 +76,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftFoot"},
+      "item": {"name": "Slime left foot", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/slime/l_foot", "rgb": "#B8B8B8"}]}
     }
   },
@@ -76,6 +85,7 @@
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightFoot"},
+      "item": {"name": "Slime right foot", "weightGrams": 1000},
       "sprite": {"layers": [{"sprite": "frontierstories:sprites/slime/r_foot", "rgb": "#B8B8B8"}]}
     }
   }

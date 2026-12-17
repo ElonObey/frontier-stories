@@ -4,6 +4,7 @@
     "transform": {
       "direction": "south"
     },
+    "inventory": {"capacityGrams": 8000},
     "movement": {
       "speed": 64
     },
@@ -20,6 +21,11 @@
         "leftFoot": "frontierstories:vulpkanin/left_foot",
         "rightFoot": "frontierstories:vulpkanin/right_foot"
       }
+    },
+    "markings": {
+      "tail": {"style": "plume"},
+      "ears": {"style": "pointed"},
+      "snout": {"style": "muzzle"}
     },
     "appearance": {
       "bodyType": "male",

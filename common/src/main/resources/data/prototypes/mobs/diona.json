@@ -4,6 +4,7 @@
     "transform": {
       "direction": "south"
     },
+    "inventory": {"capacityGrams": 8000},
     "movement": {
       "speed": 64
     },
@@ -20,6 +21,9 @@
         "leftFoot": "frontierstories:diona/left_foot",
         "rightFoot": "frontierstories:diona/right_foot"
       }
+    },
+    "markings": {
+      "vines": {"style": "diona", "rgb": "#5F7039"}
     },
     "appearance": {
       "bodyType": "male",

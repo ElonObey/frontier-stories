@@ -17,18 +17,31 @@ import java.util.UUID;
 
 public final class SquadInput extends InputAdapter {
     private static final float SPACING = 48f;
+
     private static final float DRAG_THRESHOLD = 6f;
+
     private final PresentationContext context;
+
     private final UUID playerId;
+
     private final SquadSelection selection;
+
     private boolean selecting;
+
     private boolean extend;
+
     private final Vector2 start = new Vector2();
+
     private final Vector2 pointer = new Vector2();
+
     private final Vector2 origin = new Vector2();
+
     private final Vector2 world = new Vector2();
+
     private List<Entity> ordered = List.of();
+
     private boolean dragging;
+
     private int activeButton = -1;
 
     public SquadInput(PresentationContext context, UUID playerId, SquadSelection selection) {

@@ -4,6 +4,7 @@
     "transform": {
       "direction": "south"
     },
+    "inventory": {"capacityGrams": 8000},
     "movement": {
       "speed": 64
     },
@@ -20,6 +21,10 @@
         "leftFoot": "frontierstories:reptilian/left_foot",
         "rightFoot": "frontierstories:reptilian/right_foot"
       }
+    },
+    "markings": {
+      "tail": {"style": "smooth"},
+      "snout": {"style": "round"}
     },
     "appearance": {
       "bodyType": "male",

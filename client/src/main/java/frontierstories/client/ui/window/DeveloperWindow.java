@@ -15,10 +15,15 @@ import static frontierstories.client.localization.Localization.text;
 
 public final class DeveloperWindow extends ModalWindow {
     private final DeveloperInput tools;
+
     private final UiButton spawn;
+
     private final SpawnPrototypeWindow prototypes;
+
     private final UiButton delete;
+
     private final UiButton edit;
+
     private final UiLabel hint;
 
     public DeveloperWindow(UiStage stage, DeveloperInput tools, Consumer<Entity> openEditor) {

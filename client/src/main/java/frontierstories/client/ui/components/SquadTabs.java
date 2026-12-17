@@ -10,11 +10,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class SquadTabs extends WidgetGroup {
-    private static final float WIDTH = 140, HEIGHT = 30, GAP = 4;
+    private static final float WIDTH = 140;
+
+    private static final float HEIGHT = 30;
+
+    private static final float GAP = 4;
+
     private final UiTheme theme;
+
     private final SquadSelection selection;
+
     private final List<UiButton> tabs = new ArrayList<>();
+
     private int revision = -1;
+
     private int columns = 1;
 
     public SquadTabs(UiTheme theme, SquadSelection selection) {

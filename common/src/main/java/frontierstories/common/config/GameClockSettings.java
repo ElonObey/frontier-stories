@@ -5,11 +5,17 @@ import java.util.List;
 
 public final class GameClockSettings extends Settings {
     public final int startYear;
+
     public final int hoursPerDay;
+
     public final int daysPerSeason;
+
     public final float secondsPerHour;
+
     public final List<String> seasons;
+
     public final List<Float> speeds;
+
     public final float defaultSpeed;
 
     public GameClockSettings() {

@@ -8,26 +8,35 @@ import frontierstories.common.ecs.Component;
 import frontierstories.common.ecs.EntityRegistry;
 
 import java.io.IOException;
-import java.nio.file.*;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 public final class GameState {
     private static final Gson JSON = new Gson();
+
     private static final List<Class<? extends Component>> TYPES = new ArrayList<>();
+
     static {
         for (var type : ComponentType.TYPES) TYPES.add(type.type());
         TYPES.add(SquadRoster.RosterPosition.class);
     }
 
-    public record View(float x, float y, float zoom) {}
+    public record View(float x, float y, float zoom) { }
+
     private record Snapshot(int version, UUID player, double elapsed, float speed, float resumeSpeed,
-                            View view, List<SquadComponent> squads, List<JsonObject> entities) {}
+                            View view, List<SquadComponent> squads, List<JsonObject> entities) { }
 
     public final EntityRegistry entities = new EntityRegistry();
+
     public final GameClock clock = new GameClock();
+
     public final SquadRoster roster;
+
     public final View initialView;
 
     public GameState() {

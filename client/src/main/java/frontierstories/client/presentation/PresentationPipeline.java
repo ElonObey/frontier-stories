@@ -6,6 +6,7 @@ import frontierstories.common.ecs.SystemPipeline;
 
 public class PresentationPipeline extends SystemPipeline<PresentationSystem> {
     private final AudioService audioService;
+
     private final Viewport viewport;
 
     public PresentationPipeline(PresentationContext context) {

@@ -12,12 +12,19 @@ public final class InterfaceSettings extends Settings {
     );
 
     private final int scalePercent;
+
     private final boolean showFps;
+
     private final int maxWindowSizePercent;
+
     private final int interfaceOpacityPercent;
+
     private final int textOpacityPercent;
+
     private final int windowOpacityPercent;
+
     private final boolean rememberWindowPositions;
+
     private final boolean rememberWindowSizes;
 
     public InterfaceSettings() {

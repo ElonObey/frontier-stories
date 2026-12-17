@@ -9,7 +9,9 @@ import java.util.function.Consumer;
 
 public class EventBus {
     private Queue<Object> pending = new ArrayDeque<>();
+
     private EventRegistry registry = new EventRegistry();
+
     private boolean dispatching;
 
     public <E> Subscription subscribe(Class<E> type, Consumer<? super E> handler) {

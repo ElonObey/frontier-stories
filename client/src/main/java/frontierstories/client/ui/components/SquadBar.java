@@ -26,16 +26,30 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class SquadBar extends WidgetGroup {
-    private static final float WIDTH = 140, HEIGHT = 30, GAP = 2;
+    private static final float WIDTH = 140;
+
+    private static final float HEIGHT = 30;
+
+    private static final float GAP = 2;
+
     private final SpriteRegistry sprites;
+
     private final Camera camera;
+
     private final UiTheme theme;
+
     private final Button.ButtonStyle primaryStyle;
+
     private final Button.ButtonStyle secondaryStyle;
+
     private final Label.LabelStyle primaryName;
+
     private final List<Entity> visible = new ArrayList<>();
+
     private final List<Card> cards = new ArrayList<>();
+
     private final SquadSelection selection;
+
     private final InputService input;
 
     public SquadBar(UiTheme theme, SpriteRegistry sprites, Camera camera,
@@ -168,5 +182,5 @@ public final class SquadBar extends WidgetGroup {
         return new Card(member, button, name);
     }
 
-    private record Card(Entity member, Button button, UiLabel name) {}
+    private record Card(Entity member, Button button, UiLabel name) { }
 }

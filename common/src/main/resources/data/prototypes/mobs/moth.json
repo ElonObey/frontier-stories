@@ -4,6 +4,7 @@
     "transform": {
       "direction": "south"
     },
+    "inventory": {"capacityGrams": 8000},
     "movement": {
       "speed": 64
     },
@@ -20,6 +21,10 @@
         "leftFoot": "frontierstories:moth/left_foot",
         "rightFoot": "frontierstories:moth/right_foot"
       }
+    },
+    "markings": {
+      "wings": {"style": "moth"},
+      "antennae": {"style": "moth"}
     },
     "appearance": {
       "bodyType": "male",

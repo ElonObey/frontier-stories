@@ -9,10 +9,15 @@ import static frontierstories.client.presentation.systems.background.render.Back
 
 final class BackgroundDrift {
     private final BackgroundSprites sprites;
+
     private final float tileWidth;
+
     private final float tileHeight;
+
     private final float satelliteFlashPeriod;
+
     private final float satelliteFlashDuration;
+
     private final List<DriftingObject> objects;
 
     BackgroundDrift(BackgroundSprites sprites, List<DriftingObject> objects, Settings settings) {

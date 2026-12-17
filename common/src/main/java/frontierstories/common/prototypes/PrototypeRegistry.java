@@ -10,6 +10,9 @@ import frontierstories.common.components.AppearanceComponent;
 import frontierstories.common.components.BodyComponent;
 import frontierstories.common.components.BodyPartComponent;
 import frontierstories.common.components.ComponentForm;
+import frontierstories.common.components.InventoryComponent;
+import frontierstories.common.components.ItemComponent;
+import frontierstories.common.components.MarkingsComponent;
 import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.SpriteComponent;
 import frontierstories.common.components.TransformComponent;
@@ -31,11 +34,14 @@ import java.util.Map;
 
 public final class PrototypeRegistry {
     private static final String ROOT = "/data/prototypes/";
+
     private static final Gson JSON = new GsonBuilder().setStrictness(Strictness.STRICT).create();
+
     private final Map<Identifier, EntityPrototype> prototypes = new HashMap<>();
+
     private final Map<Identifier, BodyPartComponent> bodyParts = new HashMap<>();
 
-    private PrototypeRegistry() {}
+    private PrototypeRegistry() { }
 
     public static PrototypeRegistry load() {
         var registry = new PrototypeRegistry();
@@ -79,7 +85,7 @@ public final class PrototypeRegistry {
         return new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8));
     }
 
-    private record Definition(String file, Identifier id, JsonObject components) {}
+    private record Definition(String file, Identifier id, JsonObject components) { }
 
     private void loadFile(String file, List<Definition> definitions) {
         try (var reader = reader(file)) {
@@ -129,11 +135,27 @@ public final class PrototypeRegistry {
         }
     }
 
+    private static int grams(JsonObject data, String field) {
+        var value = data.get(field);
+        if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) {
+            throw new IllegalArgumentException("Expected grams for " + field);
+        }
+        return value.getAsBigDecimal().intValueExact();
+    }
+
     private ComponentFactory component(Identifier prototypeId, String type, JsonObject data) {
         return switch (type) {
             case "bodyPart" -> {
                 var part = bodyParts.get(prototypeId);
                 yield (x, y) -> part;
+            }
+            case "inventory" -> {
+                var inventory = new InventoryComponent(grams(data, "capacityGrams"), List.of());
+                yield (x, y) -> inventory;
+            }
+            case "item" -> {
+                var item = new ItemComponent(requiredString(data, "name"), grams(data, "weightGrams"));
+                yield (x, y) -> item;
             }
             case "movement" -> {
                 var value = data.get("speed");
@@ -183,6 +205,17 @@ public final class PrototypeRegistry {
                 }
                 var body = BodyComponent.validated(parts, this);
                 yield (x, y) -> body;
+            }
+            case "markings" -> {
+                var marks = new EnumMap<MarkingsComponent.Slot, MarkingsComponent.Mark>(MarkingsComponent.Slot.class);
+                for (var entry : data.entrySet()) {
+                    var slot = MarkingsComponent.Slot.valueOf(entry.getKey().toUpperCase(Locale.ROOT));
+                    var mark = entry.getValue().getAsJsonObject();
+                    Integer color = mark.has("rgb") ? ComponentForm.parseColor(requiredString(mark, "rgb")) : null;
+                    marks.put(slot, new MarkingsComponent.Mark(requiredString(mark, "style"), color));
+                }
+                var markings = new MarkingsComponent(marks);
+                yield (x, y) -> markings;
             }
             case "appearance" -> {
                 var body = AppearanceComponent.BodyType.valueOf(

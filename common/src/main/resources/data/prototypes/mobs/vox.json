@@ -4,6 +4,7 @@
     "transform": {
       "direction": "south"
     },
+    "inventory": {"capacityGrams": 8000},
     "movement": {
       "speed": 64
     },
@@ -20,6 +21,11 @@
         "leftFoot": "frontierstories:vox/left_foot",
         "rightFoot": "frontierstories:vox/right_foot"
       }
+    },
+    "markings": {
+      "tail": {"style": "feather"},
+      "snout": {"style": "beak", "rgb": "#937E3D"},
+      "scales": {"style": "vox", "rgb": "#937E3D"}
     },
     "appearance": {
       "bodyType": "male",

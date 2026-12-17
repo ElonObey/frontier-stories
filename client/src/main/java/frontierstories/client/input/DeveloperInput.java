@@ -14,11 +14,17 @@ import java.util.function.Consumer;
 
 public final class DeveloperInput extends InputAdapter {
     private final PresentationContext context;
+
     private final PrototypeRegistry prototypes;
+
     private final SpriteRegistry sprites;
+
     private final Vector2 point = new Vector2();
+
     private Identifier prototype;
+
     private boolean deleting;
+
     private Consumer<Entity> editor;
 
     public DeveloperInput(PresentationContext context, PrototypeRegistry prototypes, SpriteRegistry sprites) {
@@ -32,7 +38,9 @@ public final class DeveloperInput extends InputAdapter {
     }
 
     public Identifier prototype() { return prototype; }
+
     public boolean deleting() { return deleting; }
+
     public boolean editing() { return editor != null; }
 
     public void toggleEdit(Consumer<Entity> openEditor) {

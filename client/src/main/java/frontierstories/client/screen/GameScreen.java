@@ -40,31 +40,54 @@ import frontierstories.common.simulation.GameState;
 import frontierstories.client.ui.window.SaveWindow;
 import java.util.function.Consumer;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import frontierstories.common.simulation.InventorySystem;
 import frontierstories.common.simulation.SquadRoster;
 
 import java.util.UUID;
 
 public abstract class GameScreen extends Screen {
     private final EventBus events = new EventBus();
+
     private final GameClock clock;
+
     private final EntityRegistry entityRegistry;
+
     private final GameState state;
+
     private final Consumer<GameState> loadGame;
+
+    private final InventorySystem inventory;
+
     private final InputService input;
+
     private final InputMultiplexer processors = new InputMultiplexer();
+
     private InputProcessor previousInput;
+
     private final AudioService audioService;
+
     private final SessionSettings session;
+
     private final Runnable returnToMenu;
+
     private final SpaceBackdrop backdrop;
+
     private final SpriteRegistry sprites;
+
     private final PrototypeRegistry prototypes;
+
     private DeveloperInput developer;
+
     private final UUID localPlayerId;
+
     protected final SquadRoster roster;
+
     private SquadInput squadInput;
+
     private UiStage stage;
+
     private PauseMenu pauseMenu;
+
     private PresentationPipeline presentation;
 
     protected GameScreen(SessionSettings session, AudioService audioService, GameState state, Runnable returnToMenu,
@@ -75,6 +98,7 @@ public abstract class GameScreen extends Screen {
         this.state = state;
         this.loadGame = loadGame;
         entityRegistry = state.entities;
+        inventory = new InventorySystem(entityRegistry);
         roster = state.roster;
         localPlayerId = roster.playerId();
         if (state.initialView != null) {
@@ -168,7 +192,8 @@ public abstract class GameScreen extends Screen {
         right.add(time.panel()).expand().bottom().right().padBottom(6);
         hud.add(right).fillY().padRight(12).row();
         var developerWindow = session.general().developerMode() ? createDeveloper(context) : null;
-        var bar = new GameBar(stage, selection, developerWindow == null ? null : developerWindow::open, pauseMenu::open);
+        var bar = new GameBar(stage, selection, inventory,
+            developerWindow == null ? null : developerWindow::open, pauseMenu::open);
         hud.add(bar).colspan(2).growX();
         stage.addActor(new SelectionOverlay(context, squadInput));
         stage.addActor(hud);

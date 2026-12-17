@@ -12,9 +12,13 @@ import java.util.Set;
 
 public final class SquadSelection {
     private final SquadRoster roster;
+
     private int activeIndex;
+
     private final SpriteRegistry sprites;
+
     private final LinkedHashSet<Entity> selected = new LinkedHashSet<>();
+
     private final Set<Entity> view = Collections.unmodifiableSet(selected);
 
     public SquadSelection(SquadRoster roster, SpriteRegistry sprites) {
@@ -89,8 +93,10 @@ public final class SquadSelection {
     void selectWorld(Iterable<Entity> entities, float x, float y, float endX, float endY,
                      boolean box, boolean extend) {
         if (box && !extend) selected.clear();
-        float left = Math.min(x, endX), right = Math.max(x, endX);
-        float top = Math.min(y, endY), bottom = Math.max(y, endY);
+        float left = Math.min(x, endX);
+        float right = Math.max(x, endX);
+        float top = Math.min(y, endY);
+        float bottom = Math.max(y, endY);
         Entity hit = null;
         for (var member : entities) {
             if (!inActiveSquad(member)) continue;

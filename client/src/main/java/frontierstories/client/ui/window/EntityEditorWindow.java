@@ -24,9 +24,13 @@ import static frontierstories.client.localization.Localization.text;
 
 public final class EntityEditorWindow extends ModalWindow {
     private final EntityRegistry entities;
+
     private final ComponentForm.Context context;
+
     private final UiLabel status;
+
     private Entity entity;
+
     private final Set<ComponentType<?>> installed = new HashSet<>();
 
     public EntityEditorWindow(UiStage stage, EntityRegistry entities, PrototypeRegistry prototypes,

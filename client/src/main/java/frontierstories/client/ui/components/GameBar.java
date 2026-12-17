@@ -5,18 +5,28 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import frontierstories.client.input.SquadSelection;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.kit.button.UiButton;
+import frontierstories.client.ui.window.InventoryWindow;
 import frontierstories.client.ui.window.SquadsWindow;
 import frontierstories.client.ui.window.UnitInfoWindow;
+import frontierstories.common.simulation.InventorySystem;
 
 import static frontierstories.client.localization.Localization.text;
 
 public final class GameBar extends Table {
     private final UnitInfoWindow info;
+
     private final UiButton infoButton;
+
     private final SquadsWindow squads;
+
     private final Cell<UiButton> developerCell;
 
-    public GameBar(UiStage stage, SquadSelection selection, Runnable openDeveloper, Runnable openMenu) {
+    private final InventoryWindow inventory;
+
+    private final UiButton inventoryButton;
+
+    public GameBar(UiStage stage, SquadSelection selection, InventorySystem items,
+                   Runnable openDeveloper, Runnable openMenu) {
         var theme = stage.theme();
         info = new UnitInfoWindow(stage, selection);
         infoButton = new UiButton(text("unit.info"), theme.primary, info::open);
@@ -24,6 +34,10 @@ public final class GameBar extends Table {
         pad(0, 12, 12, 12);
         defaults().size(100, 34).space(6);
         add(infoButton);
+        inventory = new InventoryWindow(stage, selection, items);
+        inventoryButton = new UiButton(text("inventory.title"), theme.primary, inventory::open);
+        inventoryButton.setDisabled(!inventory.available());
+        add(inventoryButton).width(118);
         squads = new SquadsWindow(stage, selection);
         add(new UiButton(text("squads.title"), theme.primary, squads::open));
         developerCell = add((UiButton) null);
@@ -40,12 +54,14 @@ public final class GameBar extends Table {
 
     public void restoreWindows(UiStage stage) {
         if (stage.wasOpen(UnitInfoWindow.class)) info.open();
+        if (stage.wasOpen(InventoryWindow.class)) inventory.open();
         if (stage.wasOpen(SquadsWindow.class)) squads.open();
     }
 
     @Override
     public void act(float delta) {
         infoButton.setDisabled(!info.available());
+        inventoryButton.setDisabled(!inventory.available());
         super.act(delta);
     }
 }
